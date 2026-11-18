@@ -1,0 +1,252 @@
+"""Market-intelligence API (read-only; the same access for every user). All numbers come from src/domain/market.py.
+  GET  /api/market/options     filter choices (banks, amounts, tenors, policies ...) for the dataset in use
+  GET  /api/market/overview    headline numbers, findings and the overview charts
+  GET  /api/market/heatmap     amount x tenor heatmap + filtered scenario table
+  GET  /api/market/curves      rate curves, cost-to-lead and the bank-by-tenor gap heatmap
+  GET  /api/market/simulate    pricing simulator for one amount (adj_bps -100..300)
+  GET  /api/market/compare     banks side by side for one amount and tenor
+  GET  /api/market/slabs       rate ladder: every bank's original slabs in an amount range
+  POST /api/market/ask         grounded question about one chart or the whole dashboard
+Common filters: mode=live|raw, policy, statuses, banks, amounts, tenors, position, severity, group."""
+import threading
+from collections import OrderedDict
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+
+from src.agent import market_qa
+from src.api import web
+from src.api.security import require_viewer
+from src.config import settings as S
+from src.domain import market as M
+from src.domain import market_charts as MC
+from src.domain.buckets import amount_buckets, bucket_for, label_for
+from src.domain.parsing import fmt_day
+from src.utils.helpers import clean
+
+router = APIRouter(prefix="/api/market", dependencies=[Depends(require_viewer)])
+ADJ_MIN, ADJ_MAX, ADJ_STEP = -100, 300, 5
+_CACHE: "OrderedDict[tuple, dict]" = OrderedDict()   # scenario tables per (dataset run, filters); a new refresh/upload has a new run id
+_CACHE_MAX, _CACHE_LOCK = 64, threading.Lock()
+
+
+def _scenarios(rid, df, amounts, tenors, statuses, policy, adj_bps, banks):
+    key = (rid, tuple(amounts or ()), tuple(tenors), tuple(statuses), policy, float(adj_bps), tuple(sorted(banks)) if banks else None)
+    with _CACHE_LOCK:
+        hit = _CACHE.get(key)
+        if hit is not None:
+            _CACHE.move_to_end(key)
+    if hit is None:
+        hit = M.scenarios(df, amounts, tenors, statuses, policy, adj_bps, banks)
+        with _CACHE_LOCK:
+            _CACHE[key] = hit
+            while len(_CACHE) > _CACHE_MAX:
+                _CACHE.popitem(last=False)
+    return {k: v.copy() for k, v in hit.items()}           # callers get their own copy, the cached tables never change
+
+
+def _floats(s: Optional[str], default):
+    try:
+        return [float(x) for x in s.split(",") if x.strip()] if s else list(default)
+    except ValueError:
+        raise HTTPException(422, "amounts/tenors must be numbers separated by commas")
+
+
+class Ctx:
+    """One request's resolved filters + computed scenario tables."""
+
+    def __init__(self, mode, policy, statuses, banks, amounts, tenors, adj_bps=0.0, amount=None):
+        if policy not in M.POLICIES:
+            raise HTTPException(422, f"policy must be one of {M.POLICIES}")
+        if not ADJ_MIN <= adj_bps <= ADJ_MAX or adj_bps % ADJ_STEP:
+            raise HTTPException(422, f"adj_bps must be between {ADJ_MIN} and {ADJ_MAX} in steps of {ADJ_STEP}")
+        self.mode, self.policy = web._mode(mode), policy
+        self.rid, self.df, _ = web._need_data(self.mode)
+        self.statuses = web._statuses(self.df, statuses)
+        self.banks = [b for b in banks.split(",") if b] if banks else None
+        wanted = _floats(amounts, [])                                  # empty = every fixed bucket at its representative amount
+        reps = [b.rep for b in amount_buckets()]
+        if not wanted and amount is not None and float(amount) not in reps:
+            wanted = reps + [float(amount)]                           # a specific amount is matched exactly, next to the buckets
+        self.tenors = [int(t) for t in _floats(tenors, S.MARKET_TENORS)]
+        self.adj = adj_bps
+        r = _scenarios(self.rid, self.df, wanted, self.tenors, self.statuses, policy, adj_bps, self.banks)
+        self.rows, self.scen = r["rows"], r["scen"]
+        if self.scen.empty:
+            raise HTTPException(404, "no comparable data for these filters")
+        self.buckets = amount_buckets()
+        self.amounts = sorted(set(self.scen.amount))
+        on_grid = self.scen[self.scen.amount.isin(reps)]
+        self.grid = on_grid if len(on_grid) else self.scen             # page-wide charts and tables: the fixed buckets only
+
+    def filters(self):
+        return dict(mode=self.mode, policy=self.policy, statuses=self.statuses, banks=self.banks or "all", amounts=self.amounts, tenors=self.tenors)
+
+    def band(self, amount) -> str:
+        """'₹5–10 Cr' for a bucket's representative amount, otherwise the exact amount."""
+        return label_for(amount, self.buckets)
+
+    def pick(self, amount, tenor=None):
+        """An amount computed in this view as is; otherwise the representative amount of the fixed bucket it falls in."""
+        amount = float(amount)
+        a = amount if amount in self.amounts else bucket_for(self.buckets, amount).rep
+        if a not in self.amounts:
+            a = min(self.amounts, key=lambda x: abs(x - amount))
+        return (a, None) if tenor is None else (a, min(self.tenors, key=lambda x: abs(x - tenor)))
+
+
+def ctx(mode: str = "live", policy: str = "callable", statuses: Optional[str] = None, banks: Optional[str] = None, amounts: Optional[str] = None,
+        tenors: Optional[str] = None, adj_bps: float = 0.0, amount: Optional[float] = None) -> Ctx:
+    return Ctx(mode, policy, statuses, banks, amounts, tenors, adj_bps, amount)
+
+
+def _table(scen, position=None, severity=None, group=None, limit=500):
+    s = M.filter_scen(scen, position, severity, group)
+    cols = ["scenario_id", "amount", "amount_band", "peers_varying_in_bucket", "tenor_days", "tenor_label", "tenor_group", "sb_rate", "sb_rank", "ranked", "peer_count", "peer_median", "peer_max", "peer_min",
+            "best_peer_bank", "position", "gap_median_bps", "gap_best_bps", "bps_to_median", "bps_to_lead", "severity", "sufficiency", "peer_dispersion_bps",
+            "proj_rank", "adj_cost_lakh", "cost_to_lead_lakh"]
+    return web._records(s[cols].sort_values(["amount", "tenor_days"]), limit)
+
+
+@router.get("/options")
+def options(mode: str = "live"):
+    _, df, _ = web._need_data(mode)
+    banks = sorted(df.bank.unique(), key=lambda b: (b != "Sberbank", b))
+    buckets = amount_buckets()
+    return clean(dict(banks=banks, peers=[b for b in banks if b != "Sberbank"], amounts=[b.rep for b in buckets],
+                      amount_bands=[dict(value=b.rep, lo=b.lo, hi=None if b.hi == float("inf") else b.hi, label=b.label) for b in buckets], tenors=[dict(days=d, label=fmt_day(d)) for d in S.MARKET_TENORS],
+                      policies=list(M.POLICIES), default_policy="callable", positions=list(M.POSITIONS), severities=list(M.SEVERITIES),
+                      groups=[g[0] for g in M.TENOR_GROUPS], statuses=[s for s in S.STATUSES if s in set(df.status)], default_statuses=[s for s in S.DEFAULT_STATUSES if s in set(df.status)],
+                      simulator=dict(min=ADJ_MIN, max=ADJ_MAX, step=ADJ_STEP),
+                      thresholds=dict(competitive_pp=S.COMPETITIVE_TOLERANCE_PP, severity_low_bps=S.SEVERITY_LOW_BPS, severity_medium_bps=S.SEVERITY_MEDIUM_BPS,
+                                      fresh_days=S.FRESH_DAYS, aging_days=S.AGING_DAYS, tier_high=S.TIER_HIGH_PCT, tier_medium=S.TIER_MEDIUM_PCT)))
+
+
+@router.get("/overview")
+def overview(amount: float = 10, tenor: int = 90, position: Optional[str] = None, severity: Optional[str] = None, group: Optional[str] = None, c: Ctx = Depends(ctx)):
+    amount, tenor = c.pick(amount, tenor)
+    scen = M.filter_scen(c.grid, position, severity, group)
+    sel = M.filter_scen(c.scen, position, severity, group)
+    q = web._summary(c.mode)
+    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), tenor=tenor), source=dict(mode=c.mode, run_id=c.rid, as_of=q["as_of"], updated=q["updated"]),
+                      headline=M.headline(sel if len(sel) else c.scen, amount, tenor), findings=MC.findings(scen),
+                      charts=dict(curve=MC.curve(c.scen, amount), position=MC.position_mix(scen), heatmap=MC.gap_heatmap(scen if len(scen) else c.grid), lead_cost=MC.lead_cost(c.scen, amount)),
+                      weakest=_table(scen[scen.position == "Lagging"].sort_values("gap_median_bps").head(8) if len(scen) else scen)))
+
+
+@router.get("/heatmap")
+def heatmap(metric: str = "gap_median_bps", position: Optional[str] = None, severity: Optional[str] = None, group: Optional[str] = None, c: Ctx = Depends(ctx)):
+    if metric not in ("gap_median_bps", "gap_best_bps", "bps_to_lead"):
+        raise HTTPException(422, "metric must be gap_median_bps, gap_best_bps or bps_to_lead")
+    scen = M.filter_scen(c.grid, position, severity, group)          # the chart and the table show the same filtered scenarios
+    return clean(dict(filters=c.filters(), chart=MC.gap_heatmap(scen if len(scen) else c.grid, metric), table=_table(c.grid, position, severity, group)))
+
+
+@router.get("/curves")
+def curves(amount: float = 10, c: Ctx = Depends(ctx)):
+    amount, _ = c.pick(amount)
+    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount)), charts=dict(curve=MC.curve(c.scen, amount), lead_cost=MC.lead_cost(c.scen, amount)),
+                      table=_table(c.scen[c.scen.amount == amount])))
+
+
+@router.get("/simulate")
+def simulate(amount: float = 10, tenor: int = 90, c: Ctx = Depends(ctx)):
+    amount, tenor = c.pick(amount, tenor)
+    one = c.scen[(c.scen.amount == amount) & (c.scen.tenor_days == tenor)].iloc[0]
+    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), cost_basis=float(one["cost_basis_cr"]), tenor=tenor, adj_bps=c.adj), scenario=one.to_dict(),
+                      note="Cost = amount(Rs Cr) x bps x days / 36500 (simple interest, actual/365). Rank counts peers paying strictly more; a tie shares the better rank.",
+                      charts=dict(rank=MC.sim_rank(c.scen, amount, c.adj), cost=MC.sim_cost(c.scen, amount, c.adj)), table=_table(c.scen[c.scen.amount == amount])))
+
+
+@router.get("/compare")
+def compare(amount: float = 10, tenor: int = 90, c: Ctx = Depends(ctx)):
+    amount, tenor = c.pick(amount, tenor)
+    r = c.rows[(c.rows.amount == amount) & (c.rows.tenor_days == tenor)].copy()
+    r["rank"] = r.rate.rank(ascending=False, method="min")
+    cols = ["bank", "product", "rate", "rank", "gap_bps", "bucket_rate_min", "bucket_rate_max", "bucket_rates", "rate_tier", "match_quality", "freshness",
+            "effective", "status", "product_note", "matched_records"]
+    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), tenor=tenor), chart=MC.bank_bars(c.rows, amount, tenor), table=web._records(r.sort_values("rate", ascending=False, na_position="last")[cols])))
+
+
+@router.get("/pricing")
+def pricing(amount: float = 10, tenor: int = 90, mode: str = "live", policy: str = "callable", statuses: Optional[str] = None, banks: Optional[str] = None):
+    """Sberbank's own pricing (the reference workbook's Sheet1 charts), on every published period boundary (60, 75, 89, 90, 91, 120 days ...)."""
+    c = Ctx(mode, policy, statuses, banks, None, ",".join(str(d) for d in S.TENOR_GRID), 0.0, amount)
+    amount, _ = c.pick(amount)
+    tenor = min(c.tenors, key=lambda x: abs(x - tenor))
+    reps = [b.rep for b in c.buckets if b.rep in c.amounts]
+    labels = {a: c.band(a) for a in c.amounts}
+    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), tenor=tenor),
+                      charts=dict(detail=MC.detail_curve(c.rows, amount), by_size=MC.sber_by_size(c.rows, reps, tenor, labels),
+                                  size_curves=MC.sber_size_curves(c.rows, reps, labels))))
+
+
+@router.get("/slabs")
+def slabs(amount: float = 15, tenor: int = 90, scope: str = "bucket", mode: str = "live", policy: str = "callable",
+          statuses: Optional[str] = None, banks: Optional[str] = None):
+    """Every bank's ORIGINAL slabs at one tenor, as a step chart + table: inside the fixed bucket that contains `amount` (scope=bucket)
+    or across all amounts (scope=all). Nothing is averaged; open-ended slabs stop at the highest boundary any bank shown publishes."""
+    if policy not in M.POLICIES:
+        raise HTTPException(422, f"policy must be one of {M.POLICIES}")
+    if scope not in ("bucket", "all"):
+        raise HTTPException(422, "scope must be bucket or all")
+    _, df, _ = web._need_data(web._mode(mode))
+    st = web._statuses(df, statuses)
+    chosen = [b for b in banks.split(",") if b] if banks else None
+    if scope == "all":
+        lo, hi, label = 0.0, float("inf"), "all amounts"
+    else:
+        k = bucket_for(amount_buckets(), float(amount))
+        lo, hi, label = k.lo, k.hi, k.label
+    spec, table = MC.slab_ladder(df, lo, hi, int(tenor), st, policy, chosen, label)
+    if not spec["series"]:
+        raise HTTPException(404, "no published rates for these filters")
+    return clean(dict(selected=dict(scope=scope, range=label, tenor=int(tenor), tenor_label=fmt_day(int(tenor))), chart=spec, table=table))
+
+
+class Ask(BaseModel):
+    question: str
+    scope: str = "dashboard"                      # chart | dashboard
+    chart: Optional[dict] = None
+    amount: float = 10
+    tenor: int = 90
+    mode: str = "live"
+    policy: str = "callable"
+    statuses: Optional[str] = None
+    banks: Optional[str] = None
+    amounts: Optional[str] = None
+    tenors: Optional[str] = None
+    adj_bps: float = 0.0                          # pricing simulator: the same rate change the page shows
+    position: Optional[str] = None                # the same scenario filters as the page (overview / heatmap)
+    severity: Optional[str] = None
+    group: Optional[str] = None
+
+
+@router.post("/ask")
+def ask(b: Ask):
+    q = b.question.strip()
+    if not q or len(q) > 600:
+        raise HTTPException(422, "question must be 1-600 characters")
+    c = ctx(b.mode, b.policy, b.statuses, b.banks, b.amounts, b.tenors, b.adj_bps, b.amount)   # same filters (and simulator change) as the page
+    amount, tenor = c.pick(b.amount, b.tenor)
+    scen = M.filter_scen(c.grid, b.position, b.severity, b.group)
+    scen = scen if len(scen) else c.grid                           # same fallback as the overview page
+    sel = M.filter_scen(c.scen, b.position, b.severity, b.group)
+    sel = sel if len(sel) else c.scen                              # the selected amount (exact or a bucket) for the headline
+    if b.scope == "chart":
+        if not b.chart or "series" not in b.chart:
+            raise HTTPException(422, "chart is required for scope=chart")
+        context = market_qa.chart_context(b.chart, c.filters(), dict(selected=dict(amount=amount, band=c.band(amount), tenor=fmt_day(tenor)), headline=clean(M.headline(sel, amount, tenor))))
+    else:
+        compact = web._records(scen[["scenario_id", "sb_rate", "sb_rank", "ranked", "peer_median", "peer_max", "best_peer_bank", "position", "gap_median_bps", "bps_to_lead", "severity"]], 80)
+        context = dict(scope="dashboard", filters=dict(c.filters(), position=b.position, severity=b.severity, group=b.group),
+                       headline=clean(M.headline(sel, amount, tenor)), findings=MC.findings(scen), scenarios=compact)
+    if c.adj:                                                 # pricing simulator: the before/after numbers the page shows
+        one = c.scen[(c.scen.amount == amount) & (c.scen.tenor_days == tenor)]
+        sim_cols = ["scenario_id", "sb_rate", "sb_rate_adj", "sb_rank", "proj_rank", "ranked", "gap_median_bps", "adj_gap_median_bps", "adj_cost_lakh", "cost_to_lead_lakh"]
+        context["simulation"] = dict(change_bps=c.adj, note="sb_rate = today, sb_rate_adj = after the change; sb_rank = today, proj_rank = after; costs in Rs lakh",
+                                     selected=web._records(one[sim_cols])[0] if len(one) else None,
+                                     scenarios=web._records(c.scen[c.scen.amount == amount][sim_cols], 40))
+    res = market_qa.answer(web.svc.llm, q, context)
+    return clean(dict(question=q, scope=b.scope, **res))

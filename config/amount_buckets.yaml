@@ -1,0 +1,14 @@
+# Fixed deposit-amount buckets used by every dashboard, chart and comparison table (edit here - no code change).
+# Rs crore. A bucket is [from, to): 'from' included, 'to' excluded; leave 'to' empty for "and above".
+# 'at' is the representative deposit amount: each bank's chart value is its EXACT published rate for a deposit of this size
+# (read from the bank's original slab - never averaged, never the highest of several slabs). If a bank pays more than one rate
+# inside the bucket, the app shows that range and flags it. Choose 'at' strictly inside the bucket.
+# Boundaries follow common Indian bank bulk-deposit slabs (the RBI bulk-deposit threshold is Rs 3 crore).
+buckets:
+  - {from: 0,   to: 3,   at: 2}       # below the bulk-deposit threshold
+  - {from: 3,   to: 5,   at: 4}
+  - {from: 5,   to: 10,  at: 7.5}
+  - {from: 10,  to: 25,  at: 15}
+  - {from: 25,  to: 50,  at: 35}
+  - {from: 50,  to: 100, at: 75}
+  - {from: 100, to: ,    at: 150}     # Rs 100 crore and above

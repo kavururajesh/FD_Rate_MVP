@@ -1,0 +1,1193 @@
+source_id,bank,product,series,status,effective,amt_label,tenor_label,amt_lo,amt_hi,d_lo,d_hi,rate
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,7–14 days,0.0,3.0,7,14,0.25
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,7–14 days,3.0,10.0,7,14,3.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,7–14 days,10.0,25.0,7,14,3.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,7–14 days,25.0,75.0,7,14,3.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,7–14 days,75.0,100.0,7,14,3.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,7–14 days,100.0,1000000000.0,7,14,3.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,15–30 days,0.0,3.0,15,30,0.5
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,15–30 days,3.0,10.0,15,30,4.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,15–30 days,10.0,25.0,15,30,4.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,15–30 days,25.0,75.0,15,30,4.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,15–30 days,75.0,100.0,15,30,4.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,15–30 days,100.0,1000000000.0,15,30,4.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,31–90 days,0.0,3.0,31,90,0.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,31–90 days,3.0,10.0,31,90,6.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,31–90 days,10.0,25.0,31,90,7.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,31–90 days,25.0,75.0,31,90,7.7
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,31–90 days,75.0,100.0,31,90,8.25
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,31–90 days,100.0,1000000000.0,31,90,8.5
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,91–180 days,0.0,3.0,91,180,5.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,91–180 days,3.0,10.0,91,180,6.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,91–180 days,10.0,25.0,91,180,7.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,91–180 days,25.0,75.0,91,180,7.7
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,91–180 days,75.0,100.0,91,180,8.25
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,91–180 days,100.0,1000000000.0,91,180,8.5
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,181–240 days,0.0,3.0,181,240,1.25
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,181–240 days,3.0,10.0,181,240,6.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,181–240 days,10.0,25.0,181,240,7.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,181–240 days,25.0,75.0,181,240,7.7
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,181–240 days,75.0,100.0,181,240,8.25
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,181–240 days,100.0,1000000000.0,181,240,8.5
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,241 days–<1 year,0.0,3.0,241,364,1.25
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,241 days–<1 year,3.0,10.0,241,364,4.5
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,241 days–<1 year,10.0,25.0,241,364,7.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,241 days–<1 year,25.0,75.0,241,364,4.5
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,241 days–<1 year,75.0,100.0,241,364,4.5
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,241 days–<1 year,100.0,1000000000.0,241,364,4.5
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,1–<2 years,0.0,3.0,365,729,2.7
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,1–<2 years,3.0,10.0,365,729,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,1–<2 years,10.0,25.0,365,729,7.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,1–<2 years,25.0,75.0,365,729,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,1–<2 years,75.0,100.0,365,729,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,1–<2 years,100.0,1000000000.0,365,729,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,2–<3 years,0.0,3.0,730,1094,2.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,2–<3 years,3.0,10.0,730,1094,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,2–<3 years,10.0,25.0,730,1094,7.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,2–<3 years,25.0,75.0,730,1094,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,2–<3 years,75.0,100.0,730,1094,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,2–<3 years,100.0,1000000000.0,730,1094,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,3–<5 years,0.0,3.0,1095,1824,2.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,3–<5 years,3.0,10.0,1095,1824,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,3–<5 years,10.0,25.0,1095,1824,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,3–<5 years,25.0,75.0,1095,1824,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,3–<5 years,75.0,100.0,1095,1824,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,3–<5 years,100.0,1000000000.0,1095,1824,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,<₹3Cr,5–<10 years,0.0,3.0,1825,3649,2.75
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹3Cr–<₹10Cr,5–<10 years,3.0,10.0,1825,3649,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹10Cr–<₹25Cr,5–<10 years,10.0,25.0,1825,3649,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹25Cr–<₹75Cr,5–<10 years,25.0,75.0,1825,3649,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹75Cr–<₹100Cr,5–<10 years,75.0,100.0,1825,3649,4.0
+sber_corporate,Sberbank,corporate,Sberbank corporate,current,2026-10-21,₹100Cr+,5–<10 years,100.0,1000000000.0,1825,3649,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,7–14d,5.0,5.25,7,14,3.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,7–14d,5.25,5.5,7,14,3.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,7–14d,5.5,24.75,7,14,3.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,7–14d,24.75,25.0,7,14,3.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,7–14d,25.0,100.0,7,14,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,7–14d,100.0,200.0,7,14,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,7–14d,200.0,300.0,7,14,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,7–14d,300.0,400.0,7,14,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,7–14d,400.0,500.0,7,14,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,7–14d,500.0,1000.0,7,14,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,7–14d,1000.0,1000000000.0,7,14,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,15–29d,5.0,5.25,15,29,3.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,15–29d,5.25,5.5,15,29,3.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,15–29d,5.5,24.75,15,29,3.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,15–29d,24.75,25.0,15,29,3.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,15–29d,25.0,100.0,15,29,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,15–29d,100.0,200.0,15,29,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,15–29d,200.0,300.0,15,29,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,15–29d,300.0,400.0,15,29,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,15–29d,400.0,500.0,15,29,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,15–29d,500.0,1000.0,15,29,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,15–29d,1000.0,1000000000.0,15,29,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,30–45d,5.0,5.25,30,45,4.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,30–45d,5.25,5.5,30,45,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,30–45d,5.5,24.75,30,45,4.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,30–45d,24.75,25.0,30,45,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,30–45d,25.0,100.0,30,45,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,30–45d,100.0,200.0,30,45,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,30–45d,200.0,300.0,30,45,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,30–45d,300.0,400.0,30,45,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,30–45d,400.0,500.0,30,45,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,30–45d,500.0,1000.0,30,45,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,30–45d,1000.0,1000000000.0,30,45,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,46–60d,5.0,5.25,46,60,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,46–60d,5.25,5.5,46,60,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,46–60d,5.5,24.75,46,60,4.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,46–60d,24.75,25.0,46,60,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,46–60d,25.0,100.0,46,60,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,46–60d,100.0,200.0,46,60,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,46–60d,200.0,300.0,46,60,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,46–60d,300.0,400.0,46,60,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,46–60d,400.0,500.0,46,60,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,46–60d,500.0,1000.0,46,60,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,46–60d,1000.0,1000000000.0,46,60,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,61–88d,5.0,5.25,61,88,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,61–88d,5.25,5.5,61,88,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,61–88d,5.5,24.75,61,88,5.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,61–88d,24.75,25.0,61,88,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,61–88d,25.0,100.0,61,88,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,61–88d,100.0,200.0,61,88,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,61–88d,200.0,300.0,61,88,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,61–88d,300.0,400.0,61,88,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,61–88d,400.0,500.0,61,88,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,61–88d,500.0,1000.0,61,88,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,61–88d,1000.0,1000000000.0,61,88,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,89–120d,5.0,5.25,89,120,5.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,89–120d,5.25,5.5,89,120,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,89–120d,5.5,24.75,89,120,5.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,89–120d,24.75,25.0,89,120,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,89–120d,25.0,100.0,89,120,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,89–120d,100.0,200.0,89,120,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,89–120d,200.0,300.0,89,120,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,89–120d,300.0,400.0,89,120,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,89–120d,400.0,500.0,89,120,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,89–120d,500.0,1000.0,89,120,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,89–120d,1000.0,1000000000.0,89,120,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,121–150d,5.0,5.25,121,150,5.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,121–150d,5.25,5.5,121,150,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,121–150d,5.5,24.75,121,150,5.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,121–150d,24.75,25.0,121,150,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,121–150d,25.0,100.0,121,150,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,121–150d,100.0,200.0,121,150,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,121–150d,200.0,300.0,121,150,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,121–150d,300.0,400.0,121,150,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,121–150d,400.0,500.0,121,150,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,121–150d,500.0,1000.0,121,150,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,121–150d,1000.0,1000000000.0,121,150,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,151d–6m,5.0,5.25,151,180,5.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,151d–6m,5.25,5.5,151,180,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,151d–6m,5.5,24.75,151,180,5.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,151d–6m,24.75,25.0,151,180,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,151d–6m,25.0,100.0,151,180,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,151d–6m,100.0,200.0,151,180,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,151d–6m,200.0,300.0,151,180,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,151d–6m,300.0,400.0,151,180,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,151d–6m,400.0,500.0,151,180,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,151d–6m,500.0,1000.0,151,180,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,151d–6m,1000.0,1000000000.0,151,180,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,6m1d–9m,5.0,5.25,181,270,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,6m1d–9m,5.25,5.5,181,270,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,6m1d–9m,5.5,24.75,181,270,5.75
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,6m1d–9m,24.75,25.0,181,270,4.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,6m1d–9m,25.0,100.0,181,270,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,6m1d–9m,100.0,200.0,181,270,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,6m1d–9m,200.0,300.0,181,270,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,6m1d–9m,300.0,400.0,181,270,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,6m1d–9m,400.0,500.0,181,270,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,6m1d–9m,500.0,1000.0,181,270,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,6m1d–9m,1000.0,1000000000.0,181,270,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,9m1d–<1y,5.0,5.25,271,364,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,9m1d–<1y,5.25,5.5,271,364,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,9m1d–<1y,5.5,24.75,271,364,6.0
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,9m1d–<1y,24.75,25.0,271,364,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,9m1d–<1y,25.0,100.0,271,364,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,9m1d–<1y,100.0,200.0,271,364,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,9m1d–<1y,200.0,300.0,271,364,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,9m1d–<1y,300.0,400.0,271,364,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,9m1d–<1y,400.0,500.0,271,364,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,9m1d–<1y,500.0,1000.0,271,364,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,9m1d–<1y,1000.0,1000000000.0,271,364,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,1y–<15m,5.0,5.25,365,449,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,1y–<15m,5.25,5.5,365,449,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,1y–<15m,5.5,24.75,365,449,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,1y–<15m,24.75,25.0,365,449,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,1y–<15m,25.0,100.0,365,449,6.8
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,1y–<15m,100.0,200.0,365,449,6.8
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,1y–<15m,200.0,300.0,365,449,6.8
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,1y–<15m,300.0,400.0,365,449,6.8
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,1y–<15m,400.0,500.0,365,449,6.8
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,1y–<15m,500.0,1000.0,365,449,6.8
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,1y–<15m,1000.0,1000000000.0,365,449,6.8
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,15m–<18m,5.0,5.25,450,539,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,15m–<18m,5.25,5.5,450,539,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,15m–<18m,5.5,24.75,450,539,6.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,15m–<18m,24.75,25.0,450,539,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,15m–<18m,25.0,100.0,450,539,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,15m–<18m,100.0,200.0,450,539,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,15m–<18m,200.0,300.0,450,539,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,15m–<18m,300.0,400.0,450,539,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,15m–<18m,400.0,500.0,450,539,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,15m–<18m,500.0,1000.0,450,539,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,15m–<18m,1000.0,1000000000.0,450,539,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,18m–<21m,5.0,5.25,540,629,6.4
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,18m–<21m,5.25,5.5,540,629,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,18m–<21m,5.5,24.75,540,629,6.4
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,18m–<21m,24.75,25.0,540,629,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,18m–<21m,25.0,100.0,540,629,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,18m–<21m,100.0,200.0,540,629,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,18m–<21m,200.0,300.0,540,629,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,18m–<21m,300.0,400.0,540,629,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,18m–<21m,400.0,500.0,540,629,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,18m–<21m,500.0,1000.0,540,629,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,18m–<21m,1000.0,1000000000.0,540,629,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,21m–2y,5.0,5.25,630,730,6.4
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,21m–2y,5.25,5.5,630,730,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,21m–2y,5.5,24.75,630,730,6.4
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,21m–2y,24.75,25.0,630,730,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,21m–2y,25.0,100.0,630,730,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,21m–2y,100.0,200.0,630,730,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,21m–2y,200.0,300.0,630,730,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,21m–2y,300.0,400.0,630,730,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,21m–2y,400.0,500.0,630,730,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,21m–2y,500.0,1000.0,630,730,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,21m–2y,1000.0,1000000000.0,630,730,6.65
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,2y1d–3y,5.0,5.25,731,1095,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,2y1d–3y,5.25,5.5,731,1095,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,2y1d–3y,5.5,24.75,731,1095,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,2y1d–3y,24.75,25.0,731,1095,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,2y1d–3y,25.0,100.0,731,1095,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,2y1d–3y,100.0,200.0,731,1095,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,2y1d–3y,200.0,300.0,731,1095,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,2y1d–3y,300.0,400.0,731,1095,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,2y1d–3y,400.0,500.0,731,1095,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,2y1d–3y,500.0,1000.0,731,1095,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,2y1d–3y,1000.0,1000000000.0,731,1095,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,3y1d–5y,5.0,5.25,1096,1825,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,3y1d–5y,5.25,5.5,1096,1825,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,3y1d–5y,5.5,24.75,1096,1825,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,3y1d–5y,24.75,25.0,1096,1825,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,3y1d–5y,25.0,100.0,1096,1825,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,3y1d–5y,100.0,200.0,1096,1825,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,3y1d–5y,200.0,300.0,1096,1825,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,3y1d–5y,300.0,400.0,1096,1825,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,3y1d–5y,400.0,500.0,1096,1825,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,3y1d–5y,500.0,1000.0,1096,1825,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,3y1d–5y,1000.0,1000000000.0,1096,1825,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5–<5.25Cr,5y1d–10y,5.0,5.25,1826,3650,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.25–<5.50Cr,5y1d–10y,5.25,5.5,1826,3650,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹5.50–<24.75Cr,5y1d–10y,5.5,24.75,1826,3650,6.5
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹24.75–<25Cr,5y1d–10y,24.75,25.0,1826,3650,4.25
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹25–<100Cr,5y1d–10y,25.0,100.0,1826,3650,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹100–<200Cr,5y1d–10y,100.0,200.0,1826,3650,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹200–<300Cr,5y1d–10y,200.0,300.0,1826,3650,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹300–<400Cr,5y1d–10y,300.0,400.0,1826,3650,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹400–<500Cr,5y1d–10y,400.0,500.0,1826,3650,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹500–<1000Cr,5y1d–10y,500.0,1000.0,1826,3650,6.7
+hdfc_withdrawable,HDFC,withdrawable,HDFC withdrawable,proxy,2026-10-21,₹1000Cr+,5y1d–10y,1000.0,1000000000.0,1826,3650,6.7
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,7–10d,3.0,3.500000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,7–10d,3.500000001,4.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,7–10d,4.000000001,5.600000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,7–10d,5.600000001,5.750000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,7–10d,5.750000001,10.600000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,7–10d,10.600000001,10.750000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,7–10d,10.750000001,15.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,7–10d,15.000000001,25.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,7–10d,25.000000001,35.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,7–10d,35.000000001,50.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,7–10d,50.000000001,75.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,7–10d,75.000000001,105.700000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,7–10d,105.700000001,106.500000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,7–10d,106.500000001,150.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,7–10d,150.000000001,200.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,7–10d,200.000000001,225.000000001,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,7–10d,225.000000001,1000000000.0,7,10,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,11–14d,3.0,3.500000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,11–14d,3.500000001,4.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,11–14d,4.000000001,5.600000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,11–14d,5.600000001,5.750000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,11–14d,5.750000001,10.600000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,11–14d,10.600000001,10.750000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,11–14d,10.750000001,15.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,11–14d,15.000000001,25.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,11–14d,25.000000001,35.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,11–14d,35.000000001,50.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,11–14d,50.000000001,75.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,11–14d,75.000000001,105.700000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,11–14d,105.700000001,106.500000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,11–14d,106.500000001,150.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,11–14d,150.000000001,200.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,11–14d,200.000000001,225.000000001,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,11–14d,225.000000001,1000000000.0,11,14,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,15–22d,3.0,3.500000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,15–22d,3.500000001,4.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,15–22d,4.000000001,5.600000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,15–22d,5.600000001,5.750000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,15–22d,5.750000001,10.600000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,15–22d,10.600000001,10.750000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,15–22d,10.750000001,15.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,15–22d,15.000000001,25.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,15–22d,25.000000001,35.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,15–22d,35.000000001,50.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,15–22d,50.000000001,75.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,15–22d,75.000000001,105.700000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,15–22d,105.700000001,106.500000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,15–22d,106.500000001,150.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,15–22d,150.000000001,200.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,15–22d,200.000000001,225.000000001,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,15–22d,225.000000001,1000000000.0,15,22,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,23–30d,3.0,3.500000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,23–30d,3.500000001,4.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,23–30d,4.000000001,5.600000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,23–30d,5.600000001,5.750000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,23–30d,5.750000001,10.600000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,23–30d,10.600000001,10.750000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,23–30d,10.750000001,15.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,23–30d,15.000000001,25.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,23–30d,25.000000001,35.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,23–30d,35.000000001,50.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,23–30d,50.000000001,75.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,23–30d,75.000000001,105.700000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,23–30d,105.700000001,106.500000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,23–30d,106.500000001,150.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,23–30d,150.000000001,200.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,23–30d,200.000000001,225.000000001,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,23–30d,225.000000001,1000000000.0,23,30,3.95
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,31–45d,3.0,3.500000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,31–45d,3.500000001,4.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,31–45d,4.000000001,5.600000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,31–45d,5.600000001,5.750000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,31–45d,5.750000001,10.600000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,31–45d,10.600000001,10.750000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,31–45d,10.750000001,15.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,31–45d,15.000000001,25.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,31–45d,25.000000001,35.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,31–45d,35.000000001,50.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,31–45d,50.000000001,75.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,31–45d,75.000000001,105.700000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,31–45d,105.700000001,106.500000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,31–45d,106.500000001,150.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,31–45d,150.000000001,200.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,31–45d,200.000000001,225.000000001,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,31–45d,225.000000001,1000000000.0,31,45,5.1
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,46–60d,3.0,3.500000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,46–60d,3.500000001,4.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,46–60d,4.000000001,5.600000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,46–60d,5.600000001,5.750000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,46–60d,5.750000001,10.600000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,46–60d,10.600000001,10.750000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,46–60d,10.750000001,15.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,46–60d,15.000000001,25.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,46–60d,25.000000001,35.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,46–60d,35.000000001,50.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,46–60d,50.000000001,75.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,46–60d,75.000000001,105.700000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,46–60d,105.700000001,106.500000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,46–60d,106.500000001,150.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,46–60d,150.000000001,200.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,46–60d,200.000000001,225.000000001,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,46–60d,225.000000001,1000000000.0,46,60,5.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,61–75d,3.0,3.500000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,61–75d,3.500000001,4.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,61–75d,4.000000001,5.600000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,61–75d,5.600000001,5.750000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,61–75d,5.750000001,10.600000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,61–75d,10.600000001,10.750000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,61–75d,10.750000001,15.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,61–75d,15.000000001,25.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,61–75d,25.000000001,35.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,61–75d,35.000000001,50.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,61–75d,50.000000001,75.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,61–75d,75.000000001,105.700000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,61–75d,105.700000001,106.500000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,61–75d,106.500000001,150.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,61–75d,150.000000001,200.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,61–75d,200.000000001,225.000000001,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,61–75d,225.000000001,1000000000.0,61,75,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,76–90d,3.0,3.500000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,76–90d,3.500000001,4.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,76–90d,4.000000001,5.600000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,76–90d,5.600000001,5.750000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,76–90d,5.750000001,10.600000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,76–90d,10.600000001,10.750000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,76–90d,10.750000001,15.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,76–90d,15.000000001,25.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,76–90d,25.000000001,35.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,76–90d,35.000000001,50.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,76–90d,50.000000001,75.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,76–90d,75.000000001,105.700000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,76–90d,105.700000001,106.500000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,76–90d,106.500000001,150.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,76–90d,150.000000001,200.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,76–90d,200.000000001,225.000000001,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,76–90d,225.000000001,1000000000.0,76,90,5.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,91–120d,3.0,3.500000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,91–120d,3.500000001,4.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,91–120d,4.000000001,5.600000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,91–120d,5.600000001,5.750000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,91–120d,5.750000001,10.600000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,91–120d,10.600000001,10.750000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,91–120d,10.750000001,15.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,91–120d,15.000000001,25.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,91–120d,25.000000001,35.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,91–120d,35.000000001,50.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,91–120d,50.000000001,75.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,91–120d,75.000000001,105.700000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,91–120d,105.700000001,106.500000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,91–120d,106.500000001,150.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,91–120d,150.000000001,200.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,91–120d,200.000000001,225.000000001,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,91–120d,225.000000001,1000000000.0,91,120,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,121–150d,3.0,3.500000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,121–150d,3.500000001,4.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,121–150d,4.000000001,5.600000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,121–150d,5.600000001,5.750000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,121–150d,5.750000001,10.600000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,121–150d,10.600000001,10.750000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,121–150d,10.750000001,15.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,121–150d,15.000000001,25.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,121–150d,25.000000001,35.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,121–150d,35.000000001,50.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,121–150d,50.000000001,75.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,121–150d,75.000000001,105.700000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,121–150d,105.700000001,106.500000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,121–150d,106.500000001,150.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,121–150d,150.000000001,200.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,121–150d,200.000000001,225.000000001,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,121–150d,225.000000001,1000000000.0,121,150,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,151–180d,3.0,3.500000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,151–180d,3.500000001,4.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,151–180d,4.000000001,5.600000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,151–180d,5.600000001,5.750000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,151–180d,5.750000001,10.600000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,151–180d,10.600000001,10.750000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,151–180d,10.750000001,15.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,151–180d,15.000000001,25.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,151–180d,25.000000001,35.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,151–180d,35.000000001,50.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,151–180d,50.000000001,75.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,151–180d,75.000000001,105.700000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,151–180d,105.700000001,106.500000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,151–180d,106.500000001,150.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,151–180d,150.000000001,200.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,151–180d,200.000000001,225.000000001,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,151–180d,225.000000001,1000000000.0,151,180,6.15
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,181–210d,3.0,3.500000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,181–210d,3.500000001,4.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,181–210d,4.000000001,5.600000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,181–210d,5.600000001,5.750000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,181–210d,5.750000001,10.600000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,181–210d,10.600000001,10.750000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,181–210d,10.750000001,15.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,181–210d,15.000000001,25.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,181–210d,25.000000001,35.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,181–210d,35.000000001,50.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,181–210d,50.000000001,75.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,181–210d,75.000000001,105.700000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,181–210d,105.700000001,106.500000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,181–210d,106.500000001,150.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,181–210d,150.000000001,200.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,181–210d,200.000000001,225.000000001,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,181–210d,225.000000001,1000000000.0,181,210,6.4
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,211–240d,3.0,3.500000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,211–240d,3.500000001,4.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,211–240d,4.000000001,5.600000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,211–240d,5.600000001,5.750000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,211–240d,5.750000001,10.600000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,211–240d,10.600000001,10.750000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,211–240d,10.750000001,15.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,211–240d,15.000000001,25.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,211–240d,25.000000001,35.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,211–240d,35.000000001,50.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,211–240d,50.000000001,75.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,211–240d,75.000000001,105.700000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,211–240d,105.700000001,106.500000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,211–240d,106.500000001,150.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,211–240d,150.000000001,200.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,211–240d,200.000000001,225.000000001,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,211–240d,225.000000001,1000000000.0,211,240,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,241–270d,3.0,3.500000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,241–270d,3.500000001,4.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,241–270d,4.000000001,5.600000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,241–270d,5.600000001,5.750000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,241–270d,5.750000001,10.600000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,241–270d,10.600000001,10.750000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,241–270d,10.750000001,15.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,241–270d,15.000000001,25.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,241–270d,25.000000001,35.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,241–270d,35.000000001,50.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,241–270d,50.000000001,75.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,241–270d,75.000000001,105.700000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,241–270d,105.700000001,106.500000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,241–270d,106.500000001,150.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,241–270d,150.000000001,200.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,241–270d,200.000000001,225.000000001,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,241–270d,225.000000001,1000000000.0,241,270,6.5
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,271–364d,3.0,3.500000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,271–364d,3.500000001,4.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,271–364d,4.000000001,5.600000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,271–364d,5.600000001,5.750000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,271–364d,5.750000001,10.600000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,271–364d,10.600000001,10.750000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,271–364d,10.750000001,15.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,271–364d,15.000000001,25.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,271–364d,25.000000001,35.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,271–364d,35.000000001,50.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,271–364d,50.000000001,75.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,271–364d,75.000000001,105.700000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,271–364d,105.700000001,106.500000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,271–364d,106.500000001,150.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,271–364d,150.000000001,200.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,271–364d,200.000000001,225.000000001,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,271–364d,225.000000001,1000000000.0,271,364,6.75
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,365–452d,3.0,3.500000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,365–452d,3.500000001,4.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,365–452d,4.000000001,5.600000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,365–452d,5.600000001,5.750000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,365–452d,5.750000001,10.600000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,365–452d,10.600000001,10.750000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,365–452d,10.750000001,15.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,365–452d,15.000000001,25.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,365–452d,25.000000001,35.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,365–452d,35.000000001,50.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,365–452d,50.000000001,75.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,365–452d,75.000000001,105.700000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,365–452d,105.700000001,106.500000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,365–452d,106.500000001,150.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,365–452d,150.000000001,200.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,365–452d,200.000000001,225.000000001,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,365–452d,225.000000001,1000000000.0,365,452,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,453–499d,3.0,3.500000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,453–499d,3.500000001,4.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,453–499d,4.000000001,5.600000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,453–499d,5.600000001,5.750000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,453–499d,5.750000001,10.600000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,453–499d,10.600000001,10.750000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,453–499d,10.750000001,15.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,453–499d,15.000000001,25.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,453–499d,25.000000001,35.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,453–499d,35.000000001,50.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,453–499d,50.000000001,75.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,453–499d,75.000000001,105.700000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,453–499d,105.700000001,106.500000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,453–499d,106.500000001,150.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,453–499d,150.000000001,200.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,453–499d,200.000000001,225.000000001,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,453–499d,225.000000001,1000000000.0,453,499,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,500d,3.0,3.500000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,500d,3.500000001,4.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,500d,4.000000001,5.600000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,500d,5.600000001,5.750000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,500d,5.750000001,10.600000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,500d,10.600000001,10.750000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,500d,10.750000001,15.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,500d,15.000000001,25.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,500d,25.000000001,35.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,500d,35.000000001,50.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,500d,50.000000001,75.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,500d,75.000000001,105.700000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,500d,105.700000001,106.500000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,500d,106.500000001,150.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,500d,150.000000001,200.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,500d,200.000000001,225.000000001,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,500d,225.000000001,1000000000.0,500,500,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,501–545d,3.0,3.500000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,501–545d,3.500000001,4.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,501–545d,4.000000001,5.600000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,501–545d,5.600000001,5.750000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,501–545d,5.750000001,10.600000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,501–545d,10.600000001,10.750000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,501–545d,10.750000001,15.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,501–545d,15.000000001,25.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,501–545d,25.000000001,35.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,501–545d,35.000000001,50.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,501–545d,50.000000001,75.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,501–545d,75.000000001,105.700000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,501–545d,105.700000001,106.500000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,501–545d,106.500000001,150.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,501–545d,150.000000001,200.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,501–545d,200.000000001,225.000000001,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,501–545d,225.000000001,1000000000.0,501,545,7.0
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,546d–24m,3.0,3.500000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,546d–24m,3.500000001,4.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,546d–24m,4.000000001,5.600000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,546d–24m,5.600000001,5.750000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,546d–24m,5.750000001,10.600000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,546d–24m,10.600000001,10.750000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,546d–24m,10.750000001,15.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,546d–24m,15.000000001,25.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,546d–24m,25.000000001,35.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,546d–24m,35.000000001,50.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,546d–24m,50.000000001,75.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,546d–24m,75.000000001,105.700000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,546d–24m,105.700000001,106.500000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,546d–24m,106.500000001,150.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,546d–24m,150.000000001,200.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,546d–24m,200.000000001,225.000000001,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,546d–24m,225.000000001,1000000000.0,546,730,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,24m1d–36m,3.0,3.500000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,24m1d–36m,3.500000001,4.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,24m1d–36m,4.000000001,5.600000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,24m1d–36m,5.600000001,5.750000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,24m1d–36m,5.750000001,10.600000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,24m1d–36m,10.600000001,10.750000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,24m1d–36m,10.750000001,15.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,24m1d–36m,15.000000001,25.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,24m1d–36m,25.000000001,35.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,24m1d–36m,35.000000001,50.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,24m1d–36m,50.000000001,75.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,24m1d–36m,75.000000001,105.700000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,24m1d–36m,105.700000001,106.500000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,24m1d–36m,106.500000001,150.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,24m1d–36m,150.000000001,200.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,24m1d–36m,200.000000001,225.000000001,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,24m1d–36m,225.000000001,1000000000.0,731,1095,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,36m1d–<60m,3.0,3.500000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,36m1d–<60m,3.500000001,4.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,36m1d–<60m,4.000000001,5.600000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,36m1d–<60m,5.600000001,5.750000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,36m1d–<60m,5.750000001,10.600000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,36m1d–<60m,10.600000001,10.750000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,36m1d–<60m,10.750000001,15.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,36m1d–<60m,15.000000001,25.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,36m1d–<60m,25.000000001,35.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,36m1d–<60m,35.000000001,50.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,36m1d–<60m,50.000000001,75.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,36m1d–<60m,75.000000001,105.700000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,36m1d–<60m,105.700000001,106.500000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,36m1d–<60m,106.500000001,150.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,36m1d–<60m,150.000000001,200.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,36m1d–<60m,200.000000001,225.000000001,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,36m1d–<60m,225.000000001,1000000000.0,1096,1824,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,₹3–3.50Cr,60m–120m,3.0,3.500000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹3.50–4Cr,60m–120m,3.500000001,4.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹4–5.60Cr,60m–120m,4.000000001,5.600000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.60–5.75Cr,60m–120m,5.600000001,5.750000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹5.75–10.60Cr,60m–120m,5.750000001,10.600000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.60–10.75Cr,60m–120m,10.600000001,10.750000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹10.75–15Cr,60m–120m,10.750000001,15.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹15–25Cr,60m–120m,15.000000001,25.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹25–35Cr,60m–120m,25.000000001,35.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹35–50Cr,60m–120m,35.000000001,50.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹50–75Cr,60m–120m,50.000000001,75.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹75–105.70Cr,60m–120m,75.000000001,105.700000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹105.70–106.50Cr,60m–120m,105.700000001,106.500000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹106.50–150Cr,60m–120m,106.500000001,150.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹150–200Cr,60m–120m,150.000000001,200.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹200–225Cr,60m–120m,200.000000001,225.000000001,1825,3650,6.9
+rbl_callable,RBL,callable,RBL callable,current,2026-10-21,>₹225Cr,60m–120m,225.000000001,1000000000.0,1825,3650,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,7–10d,3.0,3.500000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,7–10d,3.500000001,4.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,7–10d,4.000000001,5.600000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,7–10d,5.600000001,5.750000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,7–10d,5.750000001,10.600000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,7–10d,10.600000001,10.750000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,7–10d,10.750000001,15.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,7–10d,15.000000001,25.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,7–10d,25.000000001,35.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,7–10d,35.000000001,50.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,7–10d,50.000000001,75.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,7–10d,75.000000001,105.700000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,7–10d,105.700000001,106.500000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,7–10d,106.500000001,150.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,7–10d,150.000000001,200.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,7–10d,200.000000001,225.000000001,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,7–10d,225.000000001,1000000000.0,7,10,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,11–14d,3.0,3.500000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,11–14d,3.500000001,4.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,11–14d,4.000000001,5.600000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,11–14d,5.600000001,5.750000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,11–14d,5.750000001,10.600000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,11–14d,10.600000001,10.750000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,11–14d,10.750000001,15.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,11–14d,15.000000001,25.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,11–14d,25.000000001,35.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,11–14d,35.000000001,50.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,11–14d,50.000000001,75.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,11–14d,75.000000001,105.700000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,11–14d,105.700000001,106.500000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,11–14d,106.500000001,150.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,11–14d,150.000000001,200.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,11–14d,200.000000001,225.000000001,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,11–14d,225.000000001,1000000000.0,11,14,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,15–22d,3.0,3.500000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,15–22d,3.500000001,4.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,15–22d,4.000000001,5.600000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,15–22d,5.600000001,5.750000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,15–22d,5.750000001,10.600000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,15–22d,10.600000001,10.750000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,15–22d,10.750000001,15.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,15–22d,15.000000001,25.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,15–22d,25.000000001,35.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,15–22d,35.000000001,50.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,15–22d,50.000000001,75.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,15–22d,75.000000001,105.700000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,15–22d,105.700000001,106.500000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,15–22d,106.500000001,150.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,15–22d,150.000000001,200.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,15–22d,200.000000001,225.000000001,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,15–22d,225.000000001,1000000000.0,15,22,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,23–30d,3.0,3.500000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,23–30d,3.500000001,4.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,23–30d,4.000000001,5.600000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,23–30d,5.600000001,5.750000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,23–30d,5.750000001,10.600000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,23–30d,10.600000001,10.750000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,23–30d,10.750000001,15.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,23–30d,15.000000001,25.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,23–30d,25.000000001,35.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,23–30d,35.000000001,50.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,23–30d,50.000000001,75.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,23–30d,75.000000001,105.700000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,23–30d,105.700000001,106.500000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,23–30d,106.500000001,150.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,23–30d,150.000000001,200.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,23–30d,200.000000001,225.000000001,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,23–30d,225.000000001,1000000000.0,23,30,3.95
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,31–45d,3.0,3.500000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,31–45d,3.500000001,4.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,31–45d,4.000000001,5.600000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,31–45d,5.600000001,5.750000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,31–45d,5.750000001,10.600000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,31–45d,10.600000001,10.750000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,31–45d,10.750000001,15.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,31–45d,15.000000001,25.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,31–45d,25.000000001,35.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,31–45d,35.000000001,50.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,31–45d,50.000000001,75.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,31–45d,75.000000001,105.700000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,31–45d,105.700000001,106.500000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,31–45d,106.500000001,150.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,31–45d,150.000000001,200.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,31–45d,200.000000001,225.000000001,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,31–45d,225.000000001,1000000000.0,31,45,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,46–60d,3.0,3.500000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,46–60d,3.500000001,4.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,46–60d,4.000000001,5.600000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,46–60d,5.600000001,5.750000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,46–60d,5.750000001,10.600000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,46–60d,10.600000001,10.750000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,46–60d,10.750000001,15.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,46–60d,15.000000001,25.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,46–60d,25.000000001,35.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,46–60d,35.000000001,50.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,46–60d,50.000000001,75.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,46–60d,75.000000001,105.700000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,46–60d,105.700000001,106.500000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,46–60d,106.500000001,150.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,46–60d,150.000000001,200.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,46–60d,200.000000001,225.000000001,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,46–60d,225.000000001,1000000000.0,46,60,5.3
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,61–75d,3.0,3.500000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,61–75d,3.500000001,4.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,61–75d,4.000000001,5.600000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,61–75d,5.600000001,5.750000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,61–75d,5.750000001,10.600000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,61–75d,10.600000001,10.750000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,61–75d,10.750000001,15.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,61–75d,15.000000001,25.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,61–75d,25.000000001,35.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,61–75d,35.000000001,50.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,61–75d,50.000000001,75.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,61–75d,75.000000001,105.700000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,61–75d,105.700000001,106.500000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,61–75d,106.500000001,150.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,61–75d,150.000000001,200.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,61–75d,200.000000001,225.000000001,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,61–75d,225.000000001,1000000000.0,61,75,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,76–90d,3.0,3.500000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,76–90d,3.500000001,4.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,76–90d,4.000000001,5.600000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,76–90d,5.600000001,5.750000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,76–90d,5.750000001,10.600000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,76–90d,10.600000001,10.750000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,76–90d,10.750000001,15.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,76–90d,15.000000001,25.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,76–90d,25.000000001,35.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,76–90d,35.000000001,50.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,76–90d,50.000000001,75.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,76–90d,75.000000001,105.700000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,76–90d,105.700000001,106.500000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,76–90d,106.500000001,150.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,76–90d,150.000000001,200.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,76–90d,200.000000001,225.000000001,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,76–90d,225.000000001,1000000000.0,76,90,5.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,91–120d,3.0,3.500000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,91–120d,3.500000001,4.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,91–120d,4.000000001,5.600000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,91–120d,5.600000001,5.750000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,91–120d,5.750000001,10.600000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,91–120d,10.600000001,10.750000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,91–120d,10.750000001,15.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,91–120d,15.000000001,25.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,91–120d,25.000000001,35.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,91–120d,35.000000001,50.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,91–120d,50.000000001,75.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,91–120d,75.000000001,105.700000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,91–120d,105.700000001,106.500000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,91–120d,106.500000001,150.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,91–120d,150.000000001,200.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,91–120d,200.000000001,225.000000001,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,91–120d,225.000000001,1000000000.0,91,120,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,121–150d,3.0,3.500000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,121–150d,3.500000001,4.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,121–150d,4.000000001,5.600000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,121–150d,5.600000001,5.750000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,121–150d,5.750000001,10.600000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,121–150d,10.600000001,10.750000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,121–150d,10.750000001,15.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,121–150d,15.000000001,25.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,121–150d,25.000000001,35.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,121–150d,35.000000001,50.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,121–150d,50.000000001,75.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,121–150d,75.000000001,105.700000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,121–150d,105.700000001,106.500000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,121–150d,106.500000001,150.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,121–150d,150.000000001,200.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,121–150d,200.000000001,225.000000001,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,121–150d,225.000000001,1000000000.0,121,150,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,151–180d,3.0,3.500000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,151–180d,3.500000001,4.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,151–180d,4.000000001,5.600000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,151–180d,5.600000001,5.750000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,151–180d,5.750000001,10.600000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,151–180d,10.600000001,10.750000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,151–180d,10.750000001,15.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,151–180d,15.000000001,25.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,151–180d,25.000000001,35.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,151–180d,35.000000001,50.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,151–180d,50.000000001,75.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,151–180d,75.000000001,105.700000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,151–180d,105.700000001,106.500000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,151–180d,106.500000001,150.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,151–180d,150.000000001,200.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,151–180d,200.000000001,225.000000001,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,151–180d,225.000000001,1000000000.0,151,180,6.25
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,181–210d,3.0,3.500000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,181–210d,3.500000001,4.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,181–210d,4.000000001,5.600000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,181–210d,5.600000001,5.750000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,181–210d,5.750000001,10.600000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,181–210d,10.600000001,10.750000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,181–210d,10.750000001,15.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,181–210d,15.000000001,25.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,181–210d,25.000000001,35.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,181–210d,35.000000001,50.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,181–210d,50.000000001,75.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,181–210d,75.000000001,105.700000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,181–210d,105.700000001,106.500000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,181–210d,106.500000001,150.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,181–210d,150.000000001,200.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,181–210d,200.000000001,225.000000001,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,181–210d,225.000000001,1000000000.0,181,210,6.5
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,211–240d,3.0,3.500000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,211–240d,3.500000001,4.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,211–240d,4.000000001,5.600000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,211–240d,5.600000001,5.750000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,211–240d,5.750000001,10.600000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,211–240d,10.600000001,10.750000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,211–240d,10.750000001,15.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,211–240d,15.000000001,25.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,211–240d,25.000000001,35.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,211–240d,35.000000001,50.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,211–240d,50.000000001,75.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,211–240d,75.000000001,105.700000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,211–240d,105.700000001,106.500000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,211–240d,106.500000001,150.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,211–240d,150.000000001,200.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,211–240d,200.000000001,225.000000001,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,211–240d,225.000000001,1000000000.0,211,240,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,241–270d,3.0,3.500000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,241–270d,3.500000001,4.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,241–270d,4.000000001,5.600000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,241–270d,5.600000001,5.750000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,241–270d,5.750000001,10.600000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,241–270d,10.600000001,10.750000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,241–270d,10.750000001,15.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,241–270d,15.000000001,25.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,241–270d,25.000000001,35.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,241–270d,35.000000001,50.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,241–270d,50.000000001,75.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,241–270d,75.000000001,105.700000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,241–270d,105.700000001,106.500000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,241–270d,106.500000001,150.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,241–270d,150.000000001,200.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,241–270d,200.000000001,225.000000001,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,241–270d,225.000000001,1000000000.0,241,270,6.65
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,271–364d,3.0,3.500000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,271–364d,3.500000001,4.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,271–364d,4.000000001,5.600000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,271–364d,5.600000001,5.750000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,271–364d,5.750000001,10.600000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,271–364d,10.600000001,10.750000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,271–364d,10.750000001,15.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,271–364d,15.000000001,25.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,271–364d,25.000000001,35.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,271–364d,35.000000001,50.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,271–364d,50.000000001,75.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,271–364d,75.000000001,105.700000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,271–364d,105.700000001,106.500000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,271–364d,106.500000001,150.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,271–364d,150.000000001,200.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,271–364d,200.000000001,225.000000001,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,271–364d,225.000000001,1000000000.0,271,364,6.9
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,365–452d,3.0,3.500000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,365–452d,3.500000001,4.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,365–452d,4.000000001,5.600000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,365–452d,5.600000001,5.750000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,365–452d,5.750000001,10.600000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,365–452d,10.600000001,10.750000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,365–452d,10.750000001,15.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,365–452d,15.000000001,25.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,365–452d,25.000000001,35.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,365–452d,35.000000001,50.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,365–452d,50.000000001,75.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,365–452d,75.000000001,105.700000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,365–452d,105.700000001,106.500000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,365–452d,106.500000001,150.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,365–452d,150.000000001,200.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,365–452d,200.000000001,225.000000001,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,365–452d,225.000000001,1000000000.0,365,452,7.1
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,453–499d,3.0,3.500000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,453–499d,3.500000001,4.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,453–499d,4.000000001,5.600000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,453–499d,5.600000001,5.750000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,453–499d,5.750000001,10.600000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,453–499d,10.600000001,10.750000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,453–499d,10.750000001,15.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,453–499d,15.000000001,25.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,453–499d,25.000000001,35.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,453–499d,35.000000001,50.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,453–499d,50.000000001,75.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,453–499d,75.000000001,105.700000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,453–499d,105.700000001,106.500000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,453–499d,106.500000001,150.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,453–499d,150.000000001,200.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,453–499d,200.000000001,225.000000001,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,453–499d,225.000000001,1000000000.0,453,499,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,500d,3.0,3.500000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,500d,3.500000001,4.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,500d,4.000000001,5.600000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,500d,5.600000001,5.750000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,500d,5.750000001,10.600000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,500d,10.600000001,10.750000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,500d,10.750000001,15.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,500d,15.000000001,25.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,500d,25.000000001,35.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,500d,35.000000001,50.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,500d,50.000000001,75.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,500d,75.000000001,105.700000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,500d,105.700000001,106.500000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,500d,106.500000001,150.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,500d,150.000000001,200.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,500d,200.000000001,225.000000001,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,500d,225.000000001,1000000000.0,500,500,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,501–545d,3.0,3.500000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,501–545d,3.500000001,4.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,501–545d,4.000000001,5.600000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,501–545d,5.600000001,5.750000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,501–545d,5.750000001,10.600000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,501–545d,10.600000001,10.750000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,501–545d,10.750000001,15.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,501–545d,15.000000001,25.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,501–545d,25.000000001,35.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,501–545d,35.000000001,50.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,501–545d,50.000000001,75.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,501–545d,75.000000001,105.700000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,501–545d,105.700000001,106.500000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,501–545d,106.500000001,150.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,501–545d,150.000000001,200.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,501–545d,200.000000001,225.000000001,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,501–545d,225.000000001,1000000000.0,501,545,7.05
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,546d–24m,3.0,3.500000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,546d–24m,3.500000001,4.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,546d–24m,4.000000001,5.600000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,546d–24m,5.600000001,5.750000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,546d–24m,5.750000001,10.600000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,546d–24m,10.600000001,10.750000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,546d–24m,10.750000001,15.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,546d–24m,15.000000001,25.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,546d–24m,25.000000001,35.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,546d–24m,35.000000001,50.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,546d–24m,50.000000001,75.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,546d–24m,75.000000001,105.700000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,546d–24m,105.700000001,106.500000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,546d–24m,106.500000001,150.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,546d–24m,150.000000001,200.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,546d–24m,200.000000001,225.000000001,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,546d–24m,225.000000001,1000000000.0,546,730,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,24m1d–36m,3.0,3.500000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,24m1d–36m,3.500000001,4.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,24m1d–36m,4.000000001,5.600000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,24m1d–36m,5.600000001,5.750000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,24m1d–36m,5.750000001,10.600000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,24m1d–36m,10.600000001,10.750000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,24m1d–36m,10.750000001,15.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,24m1d–36m,15.000000001,25.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,24m1d–36m,25.000000001,35.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,24m1d–36m,35.000000001,50.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,24m1d–36m,50.000000001,75.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,24m1d–36m,75.000000001,105.700000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,24m1d–36m,105.700000001,106.500000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,24m1d–36m,106.500000001,150.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,24m1d–36m,150.000000001,200.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,24m1d–36m,200.000000001,225.000000001,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,24m1d–36m,225.000000001,1000000000.0,731,1095,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,36m1d–<60m,3.0,3.500000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,36m1d–<60m,3.500000001,4.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,36m1d–<60m,4.000000001,5.600000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,36m1d–<60m,5.600000001,5.750000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,36m1d–<60m,5.750000001,10.600000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,36m1d–<60m,10.600000001,10.750000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,36m1d–<60m,10.750000001,15.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,36m1d–<60m,15.000000001,25.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,36m1d–<60m,25.000000001,35.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,36m1d–<60m,35.000000001,50.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,36m1d–<60m,50.000000001,75.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,36m1d–<60m,75.000000001,105.700000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,36m1d–<60m,105.700000001,106.500000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,36m1d–<60m,106.500000001,150.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,36m1d–<60m,150.000000001,200.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,36m1d–<60m,200.000000001,225.000000001,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,36m1d–<60m,225.000000001,1000000000.0,1096,1824,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,₹3–3.50Cr,60m–120m,3.0,3.500000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹3.50–4Cr,60m–120m,3.500000001,4.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹4–5.60Cr,60m–120m,4.000000001,5.600000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.60–5.75Cr,60m–120m,5.600000001,5.750000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹5.75–10.60Cr,60m–120m,5.750000001,10.600000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.60–10.75Cr,60m–120m,10.600000001,10.750000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹10.75–15Cr,60m–120m,10.750000001,15.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹15–25Cr,60m–120m,15.000000001,25.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹25–35Cr,60m–120m,25.000000001,35.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹35–50Cr,60m–120m,35.000000001,50.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹50–75Cr,60m–120m,50.000000001,75.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹75–105.70Cr,60m–120m,75.000000001,105.700000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹105.70–106.50Cr,60m–120m,105.700000001,106.500000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹106.50–150Cr,60m–120m,106.500000001,150.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹150–200Cr,60m–120m,150.000000001,200.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹200–225Cr,60m–120m,200.000000001,225.000000001,1825,3650,7.0
+rbl_noncallable,RBL,noncallable,RBL noncallable,current,2026-10-21,>₹225Cr,60m–120m,225.000000001,1000000000.0,1825,3650,7.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,7–14d,3.0,5.000000001,7,14,4.75
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,7–14d,5.000000001,10.000000001,7,14,4.75
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,7–14d,10.000000001,15.000000001,7,14,4.75
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,7–14d,15.000000001,27.500000001,7,14,4.75
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,15–35d,3.0,5.000000001,15,35,5.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,15–35d,5.000000001,10.000000001,15,35,5.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,15–35d,10.000000001,15.000000001,15,35,5.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,15–35d,15.000000001,27.500000001,15,35,5.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,36–45d,3.0,5.000000001,36,45,5.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,36–45d,5.000000001,10.000000001,36,45,5.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,36–45d,10.000000001,15.000000001,36,45,5.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,36–45d,15.000000001,27.500000001,36,45,5.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,46–60d,3.0,5.000000001,46,60,5.65
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,46–60d,5.000000001,10.000000001,46,60,5.65
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,46–60d,10.000000001,15.000000001,46,60,5.65
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,46–60d,15.000000001,27.500000001,46,60,5.65
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,61–91d,3.0,5.000000001,61,91,6.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,61–91d,5.000000001,10.000000001,61,91,6.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,61–91d,10.000000001,15.000000001,61,91,6.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,61–91d,15.000000001,27.500000001,61,91,6.0
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,92–180d,3.0,5.000000001,92,180,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,92–180d,5.000000001,10.000000001,92,180,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,92–180d,10.000000001,15.000000001,92,180,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,92–180d,15.000000001,27.500000001,92,180,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,181–270d,3.0,5.000000001,181,270,6.55
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,181–270d,5.000000001,10.000000001,181,270,6.55
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,181–270d,10.000000001,15.000000001,181,270,6.55
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,181–270d,15.000000001,27.500000001,181,270,6.55
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,271–365d,3.0,5.000000001,271,365,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,271–365d,5.000000001,10.000000001,271,365,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,271–365d,10.000000001,15.000000001,271,365,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,271–365d,15.000000001,27.500000001,271,365,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,366–399d,3.0,5.000000001,366,399,6.85
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,366–399d,5.000000001,10.000000001,366,399,6.85
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,366–399d,10.000000001,15.000000001,366,399,6.85
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,366–399d,15.000000001,27.500000001,366,399,6.85
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,400–499d,3.0,5.000000001,400,499,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,400–499d,5.000000001,10.000000001,400,499,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,400–499d,10.000000001,15.000000001,400,499,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,400–499d,15.000000001,27.500000001,400,499,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,500–540d,3.0,5.000000001,500,540,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,500–540d,5.000000001,10.000000001,500,540,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,500–540d,10.000000001,15.000000001,500,540,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,500–540d,15.000000001,27.500000001,500,540,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,541–731d,3.0,5.000000001,541,731,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,541–731d,5.000000001,10.000000001,541,731,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,541–731d,10.000000001,15.000000001,541,731,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,541–731d,15.000000001,27.500000001,541,731,6.7
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,732–1095d,3.0,5.000000001,732,1095,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,732–1095d,5.000000001,10.000000001,732,1095,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,732–1095d,10.000000001,15.000000001,732,1095,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,732–1095d,15.000000001,27.500000001,732,1095,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,3–5y,3.0,5.000000001,1095,1825,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,3–5y,5.000000001,10.000000001,1095,1825,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,3–5y,10.000000001,15.000000001,1095,1825,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,3–5y,15.000000001,27.500000001,1095,1825,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,5y1d–8y,3.0,5.000000001,1826,2920,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,5y1d–8y,5.000000001,10.000000001,1826,2920,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,5y1d–8y,10.000000001,15.000000001,1826,2920,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,5y1d–8y,15.000000001,27.500000001,1826,2920,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,₹3–5Cr,8y1d–10y,3.0,5.000000001,2921,3650,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹5–10Cr,8y1d–10y,5.000000001,10.000000001,2921,3650,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹10–15Cr,8y1d–10y,10.000000001,15.000000001,2921,3650,6.5
+idfc_callable,IDFC FIRST,callable,IDFC FIRST callable,stale,2026-04-30,>₹15–27.50Cr,8y1d–10y,15.000000001,27.500000001,2921,3650,6.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,7–14d,3.0,5.000000001,7,14,4.75
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,7–14d,5.000000001,10.000000001,7,14,4.75
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,7–14d,10.000000001,15.000000001,7,14,4.75
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,7–14d,15.000000001,27.500000001,7,14,4.75
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,15–35d,3.0,5.000000001,15,35,5.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,15–35d,5.000000001,10.000000001,15,35,5.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,15–35d,10.000000001,15.000000001,15,35,5.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,15–35d,15.000000001,27.500000001,15,35,5.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,36–45d,3.0,5.000000001,36,45,5.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,36–45d,5.000000001,10.000000001,36,45,5.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,36–45d,10.000000001,15.000000001,36,45,5.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,36–45d,15.000000001,27.500000001,36,45,5.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,46–60d,3.0,5.000000001,46,60,6.25
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,46–60d,5.000000001,10.000000001,46,60,6.25
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,46–60d,10.000000001,15.000000001,46,60,6.25
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,46–60d,15.000000001,27.500000001,46,60,6.25
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,61–91d,3.0,5.000000001,61,91,6.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,61–91d,5.000000001,10.000000001,61,91,6.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,61–91d,10.000000001,15.000000001,61,91,6.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,61–91d,15.000000001,27.500000001,61,91,6.5
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,92–180d,3.0,5.000000001,92,180,6.9
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,92–180d,5.000000001,10.000000001,92,180,6.9
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,92–180d,10.000000001,15.000000001,92,180,6.9
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,92–180d,15.000000001,27.500000001,92,180,6.9
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,181–270d,3.0,5.000000001,181,270,6.95
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,181–270d,5.000000001,10.000000001,181,270,6.95
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,181–270d,10.000000001,15.000000001,181,270,6.95
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,181–270d,15.000000001,27.500000001,181,270,6.95
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,271–365d,3.0,5.000000001,271,365,7.1
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,271–365d,5.000000001,10.000000001,271,365,7.1
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,271–365d,10.000000001,15.000000001,271,365,7.1
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,271–365d,15.000000001,27.500000001,271,365,7.1
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,366–399d,3.0,5.000000001,366,399,7.45
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,366–399d,5.000000001,10.000000001,366,399,7.45
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,366–399d,10.000000001,15.000000001,366,399,7.45
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,366–399d,15.000000001,27.500000001,366,399,7.45
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,400–499d,3.0,5.000000001,400,499,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,400–499d,5.000000001,10.000000001,400,499,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,400–499d,10.000000001,15.000000001,400,499,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,400–499d,15.000000001,27.500000001,400,499,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,500–540d,3.0,5.000000001,500,540,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,500–540d,5.000000001,10.000000001,500,540,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,500–540d,10.000000001,15.000000001,500,540,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,500–540d,15.000000001,27.500000001,500,540,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,541–731d,3.0,5.000000001,541,731,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,541–731d,5.000000001,10.000000001,541,731,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,541–731d,10.000000001,15.000000001,541,731,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,541–731d,15.000000001,27.500000001,541,731,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,732–1095d,3.0,5.000000001,732,1095,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,732–1095d,5.000000001,10.000000001,732,1095,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,732–1095d,10.000000001,15.000000001,732,1095,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,732–1095d,15.000000001,27.500000001,732,1095,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,3–5y,3.0,5.000000001,1095,1825,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,3–5y,5.000000001,10.000000001,1095,1825,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,3–5y,10.000000001,15.000000001,1095,1825,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,3–5y,15.000000001,27.500000001,1095,1825,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,5y1d–8y,3.0,5.000000001,1826,2920,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,5y1d–8y,5.000000001,10.000000001,1826,2920,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,5y1d–8y,10.000000001,15.000000001,1826,2920,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,5y1d–8y,15.000000001,27.500000001,1826,2920,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,₹3–5Cr,8y1d–10y,3.0,5.000000001,2921,3650,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹5–10Cr,8y1d–10y,5.000000001,10.000000001,2921,3650,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹10–15Cr,8y1d–10y,10.000000001,15.000000001,2921,3650,7.0
+idfc_noncallable,IDFC FIRST,noncallable,IDFC FIRST noncallable,stale,2026-04-30,>₹15–27.50Cr,8y1d–10y,15.000000001,27.500000001,2921,3650,7.0
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,7–14d,3.0,25.000000001,7,14,4.25
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,15–45d,3.0,25.000000001,15,45,4.75
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,46–179d,3.0,25.000000001,46,179,4.85
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,180–210d,3.0,25.000000001,180,210,5.5
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,211d–<1y,3.0,25.000000001,211,364,5.6
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,1–<2y,3.0,25.000000001,365,729,6.25
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,2–<3y,3.0,25.000000001,730,1094,6.15
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,3–<5y,3.0,25.000000001,1095,1824,6.0
+sbi_callable,SBI,callable,SBI callable,current,2026-10-17,₹3–25Cr,5–10y,3.0,25.000000001,1825,3650,6.0
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,7–29d,0.0,1000000000.0,7,29,3.5
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,30–45d,0.0,1000000000.0,30,45,4.25
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,46–60d,0.0,1000000000.0,46,60,4.5
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,61–90d,0.0,1000000000.0,61,90,4.75
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,91–184d,0.0,1000000000.0,91,184,5.25
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,185–270d,0.0,1000000000.0,185,270,5.5
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,271d–<1y,0.0,1000000000.0,271,364,5.5
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,1y–389d,0.0,1000000000.0,365,389,6.25
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,390d–<18m,0.0,1000000000.0,390,539,6.25
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,18m–2y,0.0,1000000000.0,540,730,6.3
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,2y1d–3y,0.0,1000000000.0,731,1095,6.45
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,3y1d–5y,0.0,1000000000.0,1096,1825,6.5
+icici_callable,ICICI,callable,ICICI callable,default_table,2026-10-21,Default/popular,5y1d–10y,0.0,1000000000.0,1826,3650,6.5
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,7–29d,0.0,1000000000.0,7,29,3.5
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,30–45d,0.0,1000000000.0,30,45,4.25
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,46–60d,0.0,1000000000.0,46,60,4.5
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,61–90d,0.0,1000000000.0,61,90,5.25
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,91–184d,0.0,1000000000.0,91,184,5.9
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,185–270d,0.0,1000000000.0,185,270,6.15
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,271d–<1y,0.0,1000000000.0,271,364,6.15
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,1y–389d,0.0,1000000000.0,365,389,6.5
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,390d–<18m,0.0,1000000000.0,390,539,6.3
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,18m–2y,0.0,1000000000.0,540,730,6.35
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,2y1d–3y,0.0,1000000000.0,731,1095,6.5
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,3y1d–5y,0.0,1000000000.0,1096,1825,6.55
+icici_noncallable,ICICI,noncallable,ICICI noncallable,default_table,2026-10-21,Default/popular,5y1d–10y,0.0,1000000000.0,1826,3650,6.55

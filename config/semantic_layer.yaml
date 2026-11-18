@@ -1,0 +1,148 @@
+# Semantic layer for natural-language questions (NL2SQL).
+# Only the three views below can be queried. Edit meanings here - no code change needed.
+# Every column listed must exist in src/nl2sql/datasets.py (a test checks this).
+
+glossary:
+  Sberbank: "Sberbank India corporate FD (the series called 'Sberbank corporate')"
+  peers: "all banks except Sberbank"
+  lagging: "position = 'Lagging' (Sberbank is more than 0.25 percentage points below the peer median)"
+  leader: "position = 'Leader' (Sberbank pays at least as much as the best peer)"
+  gap: "difference in basis points (bps); 100 bps = 1 percentage point; negative = Sberbank pays less"
+  amount bucket: "dashboards use fixed buckets (< 3, 3-5, 5-10, 10-25, 25-50, 50-100, 100+ Rs crore), each valued at a representative deposit amount (2, 4, 7.5, 15, 35, 75, 150 Cr) - every rate is the bank's exact published rate for that deposit. A specific amount asked for (e.g. 12 Cr) is added as its own exact amount_cr"
+  cost to lead: "extra interest in Rs lakh needed to match the best peer, for the whole amount and tenor"
+  amount: "deposit size in Rs crore"
+  tenor: "deposit period in days (30 = 1 month, 365 = 1 year)"
+
+views:
+  scenarios:
+    description: "One row per amount and tenor: where Sberbank stands against the peer banks. Use this for position, rank, gap and cost questions."
+    columns:
+      scenario_id: "text label, e.g. '₹10–25 Cr · 1y'"
+      amount_cr: "deposit amount, Rs crore: a bucket's representative amount (2, 4, 7.5, 15, 35, 75, 150) or the exact amount asked"
+      amount_band: "amount bucket as text, e.g. '₹10–25 Cr' (or the exact amount, e.g. '₹12 Cr')"
+      peers_varying_in_bucket: "number of peer banks whose rate changes within this amount bucket"
+      tenor_days: "tenor in days"
+      tenor_label: "tenor as text, e.g. '1y'"
+      tenor_group: "Short, Medium or Long"
+      sberbank_rate_pct: "Sberbank rate, % p.a."
+      sberbank_rank: "1 = highest rate among all banks"
+      banks_ranked: "number of banks with a rate"
+      peer_count: "number of peer banks with a rate"
+      peer_median_pct: "peer median rate, % p.a."
+      peer_max_pct: "best peer rate, % p.a."
+      peer_min_pct: "lowest peer rate, % p.a."
+      best_peer_bank: "bank(s) paying the best peer rate"
+      position: "Leader, Competitive, Lagging or Not comparable"
+      gap_to_median_bps: "Sberbank minus peer median, bps"
+      gap_to_best_bps: "Sberbank minus best peer, bps"
+      bps_to_median: "bps Sberbank must add to reach the median (0 if already there)"
+      bps_to_lead: "bps Sberbank must add to match the best peer (0 if already there)"
+      severity: "Low, Medium or High (size of the gap to median)"
+      cost_to_lead_lakh: "extra interest in Rs lakh, over the whole tenor, to match the best peer"
+  bank_rates:
+    description: "One row per bank, amount and tenor: the rate that applies. Use this to compare banks or list who pays most."
+    columns:
+      bank: "bank name (Sberbank is 'Sberbank')"
+      product: "FD product the rate comes from"
+      amount_cr: "deposit amount, Rs crore: a bucket's representative amount (2, 4, 7.5, 15, 35, 75, 150) or the exact amount asked"
+      amount_band: "amount bucket as text, e.g. '₹10–25 Cr' (or the exact amount, e.g. '₹12 Cr')"
+      bucket_rate_min_pct: "lowest rate this bank publishes anywhere inside the amount bucket (equals the max when the rate does not vary)"
+      bucket_rate_max_pct: "highest rate this bank publishes anywhere inside the amount bucket"
+      tenor_days: "tenor in days"
+      tenor_label: "tenor as text"
+      rate_pct: "rate, % p.a. (empty when the bank has no rate here)"
+      gap_to_sberbank_bps: "Sberbank minus this bank, bps (empty for Sberbank itself)"
+      rate_tier: "High (7% or more), Medium (5.5% or more), Low or No rate"
+      match_quality: "how the rate was matched to the amount and tenor"
+      freshness: "Fresh, Aging or Stale (age of the source rates)"
+      days_old: "age of the source rates in days"
+      effective: "date the bank says the rates apply from"
+      product_note: "extra note when several products were possible"
+  rates:
+    description: "The raw standard rate table: one row per bank, product, amount band and tenor band. Use this for questions about the published bands themselves."
+    columns:
+      bank: "bank name"
+      product: "FD product"
+      status: "current, proxy, default_table or stale"
+      effective: "date the rates apply from"
+      amt_label: "amount band as published"
+      tenor_label: "tenor band as published"
+      amount_from_cr: "band starts at this amount (included), Rs crore"
+      amount_to_cr: "band ends before this amount (excluded), Rs crore"
+      tenor_from_days: "band starts at this many days (included)"
+      tenor_to_days: "band ends at this many days (included)"
+      rate_pct: "rate, % p.a."
+
+# Tier 2: fixed, reviewed queries with named parameters. They run without any language model.
+# params: amount (Rs crore), tenor (days), bank (name), n (count). Defaults are used when the question does not say.
+verified_queries:
+  - id: sberbank_position
+    title: "Where Sberbank stands at one amount and tenor"
+    triggers: [position, stand, standing, rank, compare, how are we, where are we]
+    params: {amount: 10, tenor: 365}
+    sql: >
+      SELECT scenario_id, sberbank_rate_pct, sberbank_rank, banks_ranked, peer_median_pct, peer_max_pct, best_peer_bank,
+             position, gap_to_median_bps, bps_to_lead, severity
+      FROM scenarios WHERE amount_cr = :amount AND tenor_days = :tenor
+  - id: top_banks
+    title: "Banks ranked by rate at one amount and tenor"
+    triggers: [top, highest, best, pays most, ranking, leaderboard, list banks, who pays]
+    params: {amount: 10, tenor: 365, n: 10}
+    sql: >
+      SELECT bank, product, rate_pct, gap_to_sberbank_bps, freshness FROM bank_rates
+      WHERE amount_cr = :amount AND tenor_days = :tenor AND rate_pct IS NOT NULL
+      ORDER BY rate_pct DESC, bank LIMIT :n
+  - id: lagging_scenarios
+    title: "Amounts and tenors where Sberbank lags"
+    triggers: [lag, lagging, behind, weak, weakest, worst, below median, underperform]
+    params: {n: 10}
+    sql: >
+      SELECT scenario_id, sberbank_rate_pct, peer_median_pct, gap_to_median_bps, bps_to_lead, severity FROM scenarios
+      WHERE position = 'Lagging' ORDER BY gap_to_median_bps ASC LIMIT :n
+  - id: high_severity_gaps
+    title: "Amounts and tenors with a High severity gap"
+    triggers: [high severity, severe gap, serious gap, biggest gaps, largest gaps]
+    params: {n: 20}
+    sql: >
+      SELECT scenario_id, sberbank_rate_pct, peer_median_pct, gap_to_median_bps, bps_to_lead, severity FROM scenarios
+      WHERE severity = 'High' ORDER BY gap_to_median_bps ASC LIMIT :n
+  - id: leading_scenarios
+    title: "Amounts and tenors where Sberbank leads"
+    triggers: [lead, leading, leader, ahead, strongest, best position, top rank]
+    params: {n: 10}
+    sql: >
+      SELECT scenario_id, sberbank_rate_pct, peer_max_pct, sberbank_rank, banks_ranked FROM scenarios
+      WHERE position = 'Leader' ORDER BY amount_cr, tenor_days LIMIT :n
+  - id: cost_to_lead
+    title: "Cheapest and dearest ways to reach the best peer rate"
+    triggers: [cost, cost to lead, to match, match the best, how much would, price to lead, extra interest, lakh]
+    params: {n: 10}
+    sql: >
+      SELECT scenario_id, sberbank_rate_pct, peer_max_pct, bps_to_lead, cost_to_lead_lakh FROM scenarios
+      WHERE cost_to_lead_lakh IS NOT NULL ORDER BY cost_to_lead_lakh DESC LIMIT :n
+  - id: bank_vs_sberbank
+    title: "One bank against Sberbank across tenors"
+    triggers: [vs, versus, against, compared to, hdfc, icici, sbi, axis, kotak, rbl, idfc, bank of baroda, canara, pnb, indusind]
+    needs: [bank]
+    params: {amount: 10}
+    sql: >
+      SELECT tenor_label, rate_pct, gap_to_sberbank_bps FROM bank_rates
+      WHERE bank = :bank AND amount_cr = :amount AND rate_pct IS NOT NULL ORDER BY tenor_days
+  - id: peer_median_by_tenor
+    title: "Peer median and Sberbank rate by tenor"
+    triggers: [median, average, peer median, by tenor, curve]
+    params: {amount: 10}
+    sql: >
+      SELECT tenor_label, sberbank_rate_pct, peer_median_pct, peer_max_pct, gap_to_median_bps FROM scenarios
+      WHERE amount_cr = :amount ORDER BY tenor_days
+  - id: data_freshness
+    title: "How fresh each bank's rates are"
+    triggers: [fresh, freshness, stale, old, outdated, last updated, effective date, aging]
+    sql: >
+      SELECT bank, product, MAX(effective) AS effective, MAX(days_old) AS days_old, MAX(freshness) AS freshness FROM bank_rates
+      GROUP BY bank, product ORDER BY days_old DESC NULLS LAST, bank
+  - id: coverage
+    title: "How many banks have a rate at each amount and tenor"
+    triggers: [coverage, missing, no rate, gaps in data, how many banks, data quality]
+    sql: >
+      SELECT scenario_id, banks_ranked, peer_count, position FROM scenarios ORDER BY banks_ranked ASC, scenario_id LIMIT 20

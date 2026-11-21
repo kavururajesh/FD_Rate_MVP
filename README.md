@@ -53,5 +53,5 @@ Admin screens (banks & users), duplicate charts, sign-in and roles, Data operati
 "Ask the data" page (the AI Assistant uses the same checked query engine) and the other pages. The live refresh pipeline and scrapers
 are unchanged and run on schedule.
 
-## Optional add-on: bank link check
-"Check bank links" (Overview, Data in this view) opens every official bank page in config/banks.yaml once and reports Working / refuses automated checks / Broken / Not reachable. Switch off with `LINK_CHECK=false` in .env; remove by deleting src/api/links_api.py and web/src/components/LinkCheck.jsx.
+## Optional add-on: check connection
+"Check connection" (Overview, Data in this view) runs the same check as the main project's Operations > Check connection (`src/tools/preflight.py`, an identical file). It opens every enabled bank page in config/banks.yaml once and reports it as OK (Reachable) or Blocked, with the reason. TLS verification stays on; behind a corporate proxy the check uses the Windows certificate store. Switch off with `LINK_CHECK=false` in .env; remove by deleting src/api/links_api.py and web/src/components/LinkCheck.jsx.

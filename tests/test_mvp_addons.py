@@ -1,12 +1,15 @@
 """MVP additions: the all-banks comparison chart and the optional bank link check (no network needed)."""
-import asyncio
+from pathlib import Path
+from types import SimpleNamespace
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from src.api import links_api
 from src.api.routes import create_app
+from src.config import settings as S
+from src.tools import preflight
+from src.tools.sources import load_sources
 
 
 @pytest.fixture(scope="module")
@@ -31,21 +34,32 @@ def test_link_check_lists_every_enabled_bank_page():
     assert "Sberbank" in {r["bank"] for r in rows}
 
 
-def test_link_check_verdicts(monkeypatch):
-    codes = {"https://a.test/ok": 200, "https://a.test/gone": 404, "https://b.test/blocked": 403}
-    monkeypatch.setattr(links_api, "targets", lambda: [dict(bank="X", source=u, product="", what="rate source", url=u) for u in [*codes, "https://c.test/down"]])
+def test_link_check_is_the_main_project_check(monkeypatch):
+    """Same file as the main project's src/tools/preflight.py, same pages, same results and messages."""
+    main = Path(__file__).resolve().parents[2] / "FD_Rate_Analysis" / "src" / "tools" / "preflight.py"
+    if main.exists():
+        assert main.read_bytes() == Path(preflight.__file__).read_bytes()
+    assert [r["url"] for r in links_api.targets()] == list(dict.fromkeys(s.url for s in load_sources(S.BANKS_FILE)))
 
-    def handler(req):
-        u = str(req.url)
-        if u.startswith("https://c.test"):
-            raise httpx.ConnectError("[Errno 11004] getaddrinfo failed", request=req)
-        return httpx.Response(codes[u])
-    real = httpx.AsyncClient
-    monkeypatch.setattr(links_api.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **{k: v for k, v in kw.items() if k != "verify"}))
-    r = asyncio.run(links_api.check_all())
-    assert r["counts"] == dict(ok=1, blocked=1, broken=1, down=1)
-    down = next(x for x in r["rows"] if x["status"] == "down")
-    assert "DNS" in down["detail"]
+    class R:
+        def __init__(self, c): self.status_code = c
+        def close(self): pass
+    codes = {"https://a.test/ok": 200, "https://a.test/gone": 404, "https://b.test/blocked": 403}
+
+    def fake_get(url):
+        if url not in codes:
+            raise ConnectionError("[Errno 11004] getaddrinfo failed")
+        return R(codes[url])
+    srcs = [SimpleNamespace(id=f"s{i}", bank="X", product="P", url=u) for i, u in enumerate([*codes, "https://c.test/down", "https://a.test/ok"])]
+    monkeypatch.setattr(preflight, "load_sources", lambda _p: srcs)
+    monkeypatch.setattr(preflight, "_get", fake_get)
+    r = links_api.check_all()
+    assert r["total"] == 4 and r["ok"] == 1                                                  # the repeated page is checked once
+    by = {x["url"]: x for x in r["rows"]}
+    assert by["https://a.test/ok"]["message"] == "Reachable" and by["https://a.test/ok"]["code"] == 200
+    assert "403" in by["https://b.test/blocked"]["message"] and "404" in by["https://a.test/gone"]["message"]
+    assert by["https://c.test/down"]["message"].startswith("Cannot connect") and by["https://c.test/down"]["code"] == 0
+    assert r["rows"][-1]["ok"]                                                                # problems listed first
 
 
 def test_link_check_is_an_optional_endpoint(client):

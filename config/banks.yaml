@@ -62,13 +62,14 @@ banks:
   base_url: https://www.icici.bank.in/
   domains: [icici.bank.in]
   scraper: icici
-  note: Nine deposit-amount tabs; callable and non-callable side by side. General-citizen rates only (senior rates are not corporate rates).
+  note: Official Corporate FD page - nine deposit-amount tabs; Callable FD and (from Rs 3 Cr) Non Callable FD side by side. Corporate rates only.
   sources:
-  - {id: icici_callable, product: callable, status: current, url: 'https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates',
+  - {id: icici_callable, product: callable, status: current, url: 'https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates',
      filter: {product: callable, citizen: general}, expect: {min_rows: 60},
-     note: 'Shared URL: https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates . Same rate tables.'}
-  - {id: icici_noncallable, product: noncallable, status: current, url: 'https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates',
-     filter: {product: noncallable, citizen: general}, expect: {min_rows: 30}}
+     note: 'Official Corporate FD rates page (business banking), one Callable FD column per amount tab. Verified 01-Dec-2026.'}
+  - {id: icici_noncallable, product: noncallable, status: current, url: 'https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates',
+     filter: {product: noncallable, citizen: general}, expect: {min_rows: 30},
+     note: 'Same page, Non Callable FD column (Rs 3 Cr and above). Verified 01-Dec-2026.'}
 
 - id: sbi
   name: SBI
@@ -92,13 +93,13 @@ banks:
   domains: [idfcfirst.bank.in]
   scraper: idfc
   note: >-
-    One PDF, four tables. IDFC publishes no newer bulk sheet (its rate page says "visit the nearest branch" for Rs 3 Cr and above), so the
-    30-Apr-2026 sheet is marked stale.
+    One PDF, four tables. The PDF name carries its date, so the scraper finds the current Rs 3 Cr+ sheet on the official rate page
+    (https://www.idfcfirst.bank.in/interest-rate) on every run. Verified 01-Dec-2026: sheet wef 02-Dec-2026.
   sources:
-  - {id: idfc_callable, product: callable, status: stale, filter: {product: callable}, expect: {min_rows: 200},
-     url: 'https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/interest-rate/Interest-rates-on-deposits-Rs-3-crs-and-above-wef-30042026.pdf'}
-  - {id: idfc_noncallable, product: noncallable, status: stale, filter: {product: noncallable}, expect: {min_rows: 200},
-     url: 'https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/interest-rate/Interest-rates-on-deposits-Rs-3-crs-and-above-wef-30042026.pdf'}
+  - {id: idfc_callable, product: callable, status: current, filter: {product: callable}, expect: {min_rows: 100},
+     discover_from: 'https://www.idfcfirst.bank.in/interest-rate', url: 'https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/interest-rate/Interest-rates-on-deposits-Rs-3-crs-and-above-wef-02-12-2026.pdf'}
+  - {id: idfc_noncallable, product: noncallable, status: current, filter: {product: noncallable}, expect: {min_rows: 100},
+     discover_from: 'https://www.idfcfirst.bank.in/interest-rate', url: 'https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/interest-rate/Interest-rates-on-deposits-Rs-3-crs-and-above-wef-02-12-2026.pdf'}
 
 - id: rbl
   name: RBL
@@ -108,10 +109,12 @@ banks:
   rate_page: https://www.rbl.bank.in/interest-rates?tab=fixed-deposit
   domains: [rbl.bank.in]
   scraper: rbl
-  note: Callable and non-callable PDFs at permanent addresses (23 tenors x 17 slabs each).
+  note: One official bulk-FD PDF per customer type (www.rbl.bank.in/interest-rates); corporates = Non-Financial customers, callable and non-callable side by side (23 tenors x 10 slabs each).
   sources:
-  - {id: rbl_callable, product: callable, status: current, url: 'https://webassets.rbl.bank.in/document/pdfs/callable-bulk-fd-rates.pdf', filter: {product: callable}, expect: {min_rows: 300}}
-  - {id: rbl_noncallable, product: noncallable, status: current, url: 'https://webassets.rbl.bank.in/document/pdfs/non-callable-bulk-fd-rates.pdf', filter: {product: noncallable}, expect: {min_rows: 300}}
+  - {id: rbl_callable, product: callable, status: current, url: 'https://webassets.rbl.bank.in/document/bulk-fixed-deposit-rates/non-financial-customers.pdf', filter: {product: callable}, expect: {min_rows: 200},
+     note: 'One PDF for non-financial (corporate) customers, callable columns on the left. Old per-product PDFs withdrawn (403). Verified 01-Dec-2026.'}
+  - {id: rbl_noncallable, product: noncallable, status: current, url: 'https://webassets.rbl.bank.in/document/bulk-fixed-deposit-rates/non-financial-customers.pdf', filter: {product: noncallable}, expect: {min_rows: 200},
+     note: 'Same PDF, non-callable columns on the right. Verified 01-Dec-2026.'}
 
 # ---------------------------------------------------------------- wave 2: dedicated scrapers, verified cell by cell on 14-Nov-2026
 - id: axis

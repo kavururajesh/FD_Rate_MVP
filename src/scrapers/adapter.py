@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
+import openpyxl  # noqa: F401  - loaded ONCE here: pandas imports it lazily, and two banks finishing at the same moment in parallel
+                 #   threads could hit a half-imported module ("partially initialized module 'openpyxl'")
 import pandas as pd
 
 from src.config import settings as S

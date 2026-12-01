@@ -2,11 +2,12 @@
 """
 RBL Bank bulk FD rates (Rs 3 Cr and above)  ->  Excel      (same output layout as the HDFC / ICICI / SBI scripts)
 =====================================================================================================================
-Two PDFs, one per product (both permanent addresses that RBL overwrites when rates change):
-    callable     https://webassets.rbl.bank.in/document/pdfs/callable-bulk-fd-rates.pdf        "Premature Withdrawal Allowed"
-    non-callable https://webassets.rbl.bank.in/document/pdfs/non-callable-bulk-fd-rates.pdf    "Premature Withdrawal Not Allowed"
-Each PDF is one grid: 23 tenor rows x 17 amount slabs. RBL prices two narrow slabs much lower on purpose (above 5.60-5.75 Cr and
-above 10.60-10.75 Cr); they are kept exactly as published. The product is read from each PDF's own title, never assumed from the file name.
+Since 01-Dec-2026: ONE PDF for corporates (official page https://www.rbl.bank.in/interest-rates, "For Non-Financial Customers"):
+    https://webassets.rbl.bank.in/document/bulk-fixed-deposit-rates/non-financial-customers.pdf
+It is one grid: 23 tenor rows x (10 callable slabs | 10 non-callable slabs), titled "Premature Closure Allowed (Callable)" and
+"Premature Closure NOT Allowed (Non-callable)". The grid is split where the amount slabs start again from Rs 3 Cr, and each half gets
+its product from the title above it (left-to-right order), never from the file name.
+Older one-product PDFs (callable-bulk-fd-rates.pdf / non-callable-bulk-fd-rates.pdf, withdrawn) can still be read with --pdf.
 
 Run:   python -m src.scrapers.banks.rbl --out-dir out                 (downloads both PDFs)
        python -m src.scrapers.banks.rbl --pdf callable.pdf non-callable.pdf --out-dir out
@@ -23,9 +24,13 @@ import pandas as pd
 
 from src.scrapers.common import pdf_grid as G
 
-URLS = {"callable": "https://webassets.rbl.bank.in/document/pdfs/callable-bulk-fd-rates.pdf",
-        "noncallable": "https://webassets.rbl.bank.in/document/pdfs/non-callable-bulk-fd-rates.pdf"}
-EXPECT_ROWS, EXPECT_COLS = 20, 15            # sanity floor: today 23 x 17
+# Since 01-Dec-2026 RBL publishes ONE bulk-FD PDF per customer type on https://www.rbl.bank.in/interest-rates (Individual / Financial /
+# Non-Financial customers), each with callable and non-callable side by side. Corporates = Non-Financial customers.
+# (The older per-product PDFs .../pdfs/callable-bulk-fd-rates.pdf and .../pdfs/non-callable-bulk-fd-rates.pdf were withdrawn: HTTP 403.)
+COMBINED_URL = "https://webassets.rbl.bank.in/document/bulk-fixed-deposit-rates/non-financial-customers.pdf"   # must match config/banks.yaml
+URLS = {"nonfinancial": COMBINED_URL}
+PRODUCTS = ("callable", "noncallable")
+EXPECT_ROWS, EXPECT_COLS = 20, 8             # sanity floor per product: today 23 tenors x 10 slabs (old per-product PDFs: 23 x 17)
 
 
 def product_of(title: str):
@@ -37,14 +42,40 @@ def product_of(title: str):
     return None
 
 
+def split_products(g):
+    """A combined grid (callable columns, then non-callable columns, the amount slabs starting again from Rs 3 Cr) -> two grids, or None.
+    The product of each half is taken from the two titles above the grid, in their left-to-right order - never assumed."""
+    ctx = re.sub(r"\s+", " ", g["context"])
+    m_c = re.search(r"(?i)closure allowed \(callable\)|withdrawal allowed \(callable\)", ctx)
+    m_n = re.search(r"(?i)not allowed \(non-?callable\)", ctx)
+    if not (m_c and m_n):
+        return None
+    bands = [G.parse_band(c.lstrip("+ ")) for c in g["columns"]]
+    restart = [i for i in range(1, len(bands)) if bands[i] and bands[i - 1] and bands[i]["amount_min_cr"] < bands[i - 1]["amount_min_cr"]]
+    if len(restart) != 1:
+        return None
+    k = restart[0]
+    left, right = ("callable", "noncallable") if m_c.start() < m_n.start() else ("noncallable", "callable")
+    half = lambda a, b, prod: dict(g, columns=[c.lstrip("+ ") for c in g["columns"][a:b]], rows=[(t, v[a:b]) for t, v in g["rows"]], product=prod)
+    return [half(0, k, left), half(k, len(g["columns"]), right)]
+
+
 def read_pdf(data: bytes, source: str):
-    """-> (rows for the Rates sheet, coverage lines, product, effective)"""
+    """-> (rows for the Rates sheet, coverage lines, [products], effective). Reads a one-product PDF or the combined callable + non-callable PDF."""
     grids = G.read_grids(data)
-    cover, out = [], []
     if len(grids) != 1:
-        return [], [f"{source}: expected ONE rate grid, found {len(grids)} - layout changed, nothing saved"], None, ""
-    g = grids[0]
-    prod, eff = product_of(g["title"]), G.find_effective(g["context"])
+        return [], [f"{source}: expected ONE rate grid, found {len(grids)} - layout changed, nothing saved"], [], ""
+    parts = split_products(grids[0]) or [dict(grids[0], product=product_of(grids[0]["title"]))]
+    rows, cover, prods, eff = [], [], [], ""
+    for g in parts:
+        r, c, p, eff = _read_grid(g, source)
+        rows += r; cover += c; prods.append(p)
+    return rows, cover, prods, eff
+
+
+def _read_grid(g, source: str):
+    cover, out = [], []
+    prod, eff = g["product"], G.find_effective(g["context"])
     bands = [G.parse_band(c) for c in g["columns"]]
     problems = list(g["problems"])
     if prod is None:
@@ -97,13 +128,13 @@ def main(argv=None):
             docs.append((data, url))
     rows, cover, seen = [], [], []
     for data, src in docs:
-        r, c, prod, _ = read_pdf(data, src)
-        rows += r; cover += c; seen.append(prod)
-    missing = [p for p in URLS if p not in seen or not any(x["product"] == p for x in rows)]
+        r, c, prods, _ = read_pdf(data, src)
+        rows += r; cover += c; seen += prods
+    missing = [p for p in PRODUCTS if p not in seen or not any(x["product"] == p for x in rows)]
     if missing:
         cover.append(f"MISSING product(s): {', '.join(missing)}")
     if len([p for p in seen if p]) != len(set(p for p in seen if p)):
-        cover.append("Two PDFs have the same product in their titles - check the files")
+        cover.append("Two grids have the same product in their titles - check the files")
     for line in cover:
         print("  " + line)
     if not rows:

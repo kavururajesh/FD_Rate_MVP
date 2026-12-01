@@ -53,7 +53,7 @@ def test_icici_text_fallback_reads_side_by_side_and_refuses_what_does_not_add_up
 @pytest.mark.parametrize("fname, prod", [("rbl_callable_2026-11-13.pdf", "callable"), ("rbl_noncallable_2026-11-13.pdf", "noncallable")])
 def test_rbl_pdf_full_grid(fname, prod):
     rows, cover, p, eff = rbl.read_pdf((FIX / fname).read_bytes(), fname)
-    assert p == prod and eff == "2026-11-13" and len(rows) == 23 * 17 and not any("NOT SAVED" in c for c in cover)
+    assert p == [prod] and eff == "2026-11-13" and len(rows) == 23 * 17 and not any("NOT SAVED" in c for c in cover)
     df = pd.DataFrame(rows)
     pick = lambda amt, day: df[(df.amount_min_cr <= amt) & (amt < df.amount_max_cr) & (df.tenor_min_days <= day) & (day <= df.tenor_max_days)].rate_pct.tolist()
     if prod == "callable":
@@ -105,4 +105,82 @@ def test_new_scrapers_are_wired_into_the_live_config():
     by = {s.id: s for s in load_sources(S.BANKS_FILE)}
     assert {"rbl", "idfc"} <= set(adapter.NAMES)
     assert by["rbl_callable"].scraper == "rbl" and by["idfc_noncallable"].scraper == "idfc"
-    assert by["idfc_callable"].status == "stale"
+    assert by["idfc_callable"].status == "current" and by["idfc_callable"].discover_from == idfc.RATE_PAGE   # newest sheet found on the rate page
+
+
+# ---------------------------------------------------------------- ICICI: official Corporate FD page (business banking), read live on 01-Dec-2026
+CORP_BELOW_3 = """<table><tr><th>Tenure</th><th>Callable FD</th></tr><tr><td>7 to 45 Days</td><td>2.75%</td></tr>
+<tr><td>46 to 90 Days</td><td>4%</td></tr><tr><td>3 Years 1 Day to 5 Years</td><td>6.6%<br>HIGHEST</td></tr>
+<tr><td>5Y (Tax Saver FD)</td><td>6.6%<br>HIGHEST</td></tr></table>
+<table><tr><th>Original Tenure of Deposit</th><th colspan="2">Penal Rates*</th></tr><tr><td>Less than 1 year</td><td>0.50%</td><td>0.50%</td></tr></table>"""
+CORP_5_10_TO_24_90 = """<table><tr><th>Callable FD</th><th>Tenure</th><th>Non Callable FD</th></tr>
+<tr><td>4.5%</td><td>61 to 90 Days</td><td>5%</td></tr><tr><td>5.25%</td><td>91 to 150 Days</td><td>6%</td></tr>
+<tr><td>6.7%<br>HIGHEST</td><td>5 Years 1 Day to 10 Years</td><td>6.95%<br>HIGHEST</td></tr></table>"""
+CORP = "https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates"
+
+
+def _corp(html, band):
+    tables, _ = icici.tables_from_html(html)
+    rows, _ = icici.table_rows(tables)
+    return pd.DataFrame(icici.to_rows(band, "callable", rows, "2026-12-01", CORP))
+
+
+def test_icici_corporate_page_is_the_configured_source():
+    from src.config import settings as S
+    from src.tools.sources import load_sources
+    urls = {s.url for s in load_sources(S.BANKS_FILE) if s.scraper == "icici"}
+    assert urls == {icici.URL} == {CORP}                                       # the scraper reads exactly the page the config names
+
+
+def test_icici_corporate_callable_and_noncallable_columns():
+    df = _corp(CORP_5_10_TO_24_90, "5.10 - < 24.90 Cr.")
+    one = lambda t, p: df[(df.tenor_label == t) & (df["product"] == p)].rate_pct.tolist()
+    assert one("61 to 90 Days", "callable") == [4.5] and one("61 to 90 Days", "noncallable") == [5.0]
+    assert one("91 to 150 Days", "noncallable") == [6.0] and one("5 Years 1 Day to 10 Years", "callable") == [6.7]
+    assert set(df.citizen) == {"general"} and len(df) == 6                      # corporate rates: no senior column
+    assert (df.amount_min_cr == 5.10).all() and (df.amount_max_cr == 24.90).all()
+
+
+def test_icici_corporate_below_3_cr_skips_penalty_table_and_tax_saver():
+    df = _corp(CORP_BELOW_3, "Less than ₹3 Cr.")
+    assert set(df["product"]) == {"callable"} and len(df) == 3                  # tax saver (individuals only) and penal rates are not read
+    assert df[df.tenor_label == "46 to 90 Days"].rate_pct.tolist() == [4.0]
+    assert not df.tenor_label.str.contains("Tax Saver").any()
+
+
+def test_rbl_combined_nonfinancial_pdf_splits_callable_and_noncallable():
+    """Official PDF of 01-Dec-2026 (www.rbl.bank.in/interest-rates, 'For Non-Financial Customers'): one grid, callable | non-callable."""
+    rows, cover, prods, eff = rbl.read_pdf((FIX / "rbl_nonfinancial_2026-12-01.pdf").read_bytes(), "x")
+    df = pd.DataFrame(rows)
+    assert prods == ["callable", "noncallable"] and eff == "2026-12-01" and not any("NOT SAVED" in c for c in cover)
+    assert df.groupby("product").size().to_dict() == {"callable": 230, "noncallable": 230}
+    one = lambda p, t, lo: df[(df["product"] == p) & (df.tenor_label == t) & (df.amount_min_cr.round(4) == lo)].rate_pct.tolist()
+    assert one("callable", "76 days to 90 days", 10.0) == [6.35] and one("noncallable", "76 days to 90 days", 10.0) == [6.5]
+    assert one("callable", "365 - 452 days", 3.0) == [7.35] and one("noncallable", "91 days to 120 days", 500.0) == [6.9]
+    assert set(df.amount_band) >= {"₹3 Cr to ₹10 Cr", "Above ₹500Cr"} and not df.amount_band.str.startswith("+").any()
+
+
+def test_rbl_scraper_reads_the_configured_pdf():
+    from src.config import settings as S
+    from src.tools.sources import load_sources
+    assert {s.url for s in load_sources(S.BANKS_FILE) if s.scraper == "rbl"} == {rbl.COMBINED_URL}
+
+
+def test_idfc_sheet_of_02_dec_2026_uses_the_non_financial_tables():
+    """Official sheet wef 02-Dec-2026: 12 tables (Individual / Non Financial / Financial customers); corporates = Non Financial (V-VIII)."""
+    rows, cover, eff = idfc.read_pdf((FIX / "idfc_rates_2026-12-02.pdf").read_bytes(), "x")
+    df = pd.DataFrame(rows)
+    assert eff == "2026-12-02" and not any("NOT SAVED" in c for c in cover) and "Non Financial" in cover[0]
+    assert df.groupby("product").size().to_dict() == {"callable": 119, "noncallable": 119}
+    at = lambda p, lo, t: df[(df["product"] == p) & (df.amount_min_cr.round(4) == lo) & (df.tenor_label.str.replace("–", "-") == t)].rate_pct.tolist()
+    assert at("callable", 3.0, "61 - 91 days") == [6.70] and at("noncallable", 3.0, "61 - 91 days") == [6.95]
+    assert at("callable", 400.0, "8 Year 1 day - 10 Years") == [6.65] and at("noncallable", 27.5, "61 - 91 days") == [6.95]
+    assert not df.amount_band.str.contains("crore:|amounts above", regex=True).any()      # slab = the bracketed text, never the title
+
+
+def test_idfc_finds_the_current_sheet_on_the_rate_page():
+    html = ('<a href="/content/dam/idfcfirstbank/interest-rate/Interest-rates-on-deposits-Rs-3-crs-and-above-wef-30042026.pdf">old</a>'
+            '<a href="/content/dam/idfcfirstbank/interest-rate/Interest-rates-on-deposits-Rs-3-crs-and-above-wef-02-12-2026.pdf">new</a>'
+            '<a href="/content/dam/idfcfirstbank/interest-rate/Interest-Rates-on-FCNR-Deposits-wef-1st-October-2026.pdf">fcnr</a>')
+    assert idfc.current_sheet_url(html) == idfc.URL                                    # newest 'wef' date wins; other products ignored
+    assert idfc.current_sheet_url("<p>no links</p>") == ""

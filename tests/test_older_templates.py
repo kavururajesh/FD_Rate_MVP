@@ -11,7 +11,7 @@ FIX = Path(__file__).parent / "fixtures" / "history"
 
 def test_rbl_october_2025_pdf_with_bracket_notes_and_valid_for_date():
     rows, cover, product, eff = rbl.read_pdf((FIX / "rbl_noncallable_2025-10-29.pdf").read_bytes(), "x")
-    assert product == "noncallable" and eff == "2025-10-29" and len(rows) == 23 * 17
+    assert product == ["noncallable"] and eff == "2025-10-29" and len(rows) == 23 * 17
     first_year = [r for r in rows if r["tenor_label"].startswith("365 - 452 days")]
     assert first_year and {(r["tenor_min_days"], r["tenor_max_days"]) for r in first_year} == {(365, 452)}   # '(12 months to less than 15 months)' ignored
 

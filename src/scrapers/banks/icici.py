@@ -2,11 +2,12 @@
 """
 ICICI Bank FD rates  ->  Excel      (same output layout as the HDFC and Sber scripts)
 ==============================================================================================
-Page : https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates
-       (the older business page https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates also works: --url ...)
-The page has ONE table (Tenure x General citizen / Senior citizen) with
-  - AMOUNT TABS : Popular, Less than 3 Cr, 3-<5, 5-<5.10, 5.10-<24.90, 24.90-<25, 25-<100, 100-<250, 250-<500, More than 500 Cr
-  - a "With / Without premature withdrawal" switch (with = callable, without = non-callable)
+Page : https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates   (official CORPORATE FD rates)
+       (the personal-banking page https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates still works: --url ...)
+Corporate page: ONE rate table with AMOUNT TABS (Less than 3 Cr, 3-<5, 5-<5.10, 5.10-<24.90, 24.90-<25, 25-<100, 100-<250, 250-<500,
+More than 500 Cr). Below 3 Cr the table is 'Tenure | Callable FD'; from 3 Cr it is 'Callable FD | Tenure | Non Callable FD'.
+Corporate rates have no senior-citizen column: they are saved as citizen = general.
+Personal page: Tenure x General citizen / Senior citizen, with a "With / Without premature withdrawal" switch - also understood.
 The script clicks every amount tab (and the switch, if it can find it) and saves what it sees.
 
 Run (Sber laptop):
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import pandas as pd
 
-URL = "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates"
+URL = "https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates"      # must match config/banks.yaml (a test checks it)
 BIG = 10 ** 9
 TAB_RE = re.compile(r"^((less|more) than.*cr\.?|[\d.]+\s*-\s*<?\s*[\d.]+\s*cr\.?)$", re.I)
 FALLBACK_TABS = ["Less than ₹3 Cr.", "3 - < 5 Cr.", "5 - < 5.10 Cr.", "5.10 - < 24.90 Cr.", "24.90 - < 25 Cr.",
@@ -124,6 +125,8 @@ def column_slot(header_text):
     h = header_text.lower()
     prod = "noncallable" if re.search(r"without premature|non[- ]?callable", h) else "callable" if re.search(r"with premature|\bcallable", h) else "?"
     who = "senior" if "senior" in h else "general" if "general" in h else None
+    if who is None and prod != "?":
+        who = "general"                                         # corporate page: one rate per product ('Callable FD' / 'Non Callable FD'), no senior rates
     return f"{prod}_{who}" if who else None
 
 
@@ -178,8 +181,8 @@ def table_rows(tables):
             continue
         head_rows = t[:first]
         head = " ".join(" ".join(r) for r in head_rows).lower()
-        if not re.search(r"general|senior", head) or "tenure of deposit" in head:
-            continue
+        if not re.search(r"general|senior|callable", head) or re.search(r"tenure of deposit|penal", head):
+            continue                                            # the rate table only - never the premature-withdrawal penalty table
         width = max(len(r) for r in t)
         labels = [" ".join(r[c] for r in head_rows if c < len(r)) for c in range(width)]
         slots = [column_slot(l) for l in labels]
@@ -202,6 +205,8 @@ def to_rows(band, state, rows, effective, url):
     a_lo, a_hi = parse_band(band)
     out = []
     for tenor, rates in rows:
+        if "business-banking" in str(url) and SAVER.match(str(tenor).strip()):
+            continue                                             # 5Y Tax Saver FD is for individuals (80C), not a corporate deposit
         t_lo, t_hi = parse_tenor(tenor)
         for slot, rate in rates.items():                     # slot = 'callable_general' ... ; '?' = product shown by the switch
             if rate is None:
@@ -429,7 +434,8 @@ def main():
         ("Effective date found on page", eff or "NOT FOUND - check the page"),
         ("Rows saved", len(df)), ("Amount tabs read", len({b for b, _, r in views if r})), ("Tenors", df.tenor_label.nunique()),
         ("Rows with unreadable tenor/band", int((df.tenor_min_days.isna()).sum())),
-        ("Status", "Public ICICI FD page. callable = with premature withdrawal, noncallable = without. This is the retail/personal page - confirm it is the right card for corporate comparison."),
+        ("Status", "Official ICICI Corporate FD page (business banking). callable = with premature withdrawal, noncallable = without." if "business-banking" in str(source)
+         else "Public ICICI FD page. callable = with premature withdrawal, noncallable = without. This is the retail/personal page - the corporate page is the default."),
     ] + [("Coverage check", c) for c in cover], columns=["Item", "Value"])
 
     xlsx = out_dir / f"icici_fd_rates_{stamp}.xlsx"

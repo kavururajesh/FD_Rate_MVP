@@ -1,3 +1,4 @@
+/* Filter bar: deposit amount, period, type and banks to compare. */
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import { periodLabel, statusLabel, useStored } from '../util.js'

@@ -1,3 +1,4 @@
+/* Ask AI panel: questions about one chart, answered from that chart's data and the current filters. */
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 import Icon from './Icon.jsx'

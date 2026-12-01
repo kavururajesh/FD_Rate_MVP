@@ -14,7 +14,7 @@ SCEN = {"scenario_id": "scenario_id", "amount": "amount_cr", "amount_band": "amo
         "gap_median_bps": "gap_to_median_bps", "gap_best_bps": "gap_to_best_bps", "bps_to_median": "bps_to_median", "bps_to_lead": "bps_to_lead",
         "severity": "severity", "cost_to_lead_lakh": "cost_to_lead_lakh"}
 BANK = {"bank": "bank", "product": "product", "amount": "amount_cr", "amount_band": "amount_band", "tenor_days": "tenor_days", "tenor_label": "tenor_label", "rate": "rate_pct",
-        "bucket_rate_min": "bucket_rate_min_pct", "bucket_rate_max": "bucket_rate_max_pct",
+        "bucket_rate_min": "bucket_rate_min_pct", "bucket_rate_max": "bucket_rate_max_pct", "bucket_detail": "bucket_subranges",
         "gap_bps": "gap_to_sberbank_bps", "rate_tier": "rate_tier", "match_quality": "match_quality", "freshness": "freshness", "days_old": "days_old",
         "effective": "effective", "product_note": "product_note"}
 RATES = {"bank": "bank", "product": "product", "status": "status", "effective": "effective", "amt_label": "amt_label", "tenor_label": "tenor_label",
@@ -47,6 +47,3 @@ def build(df: pd.DataFrame, policy: str = "callable", statuses: Optional[list] =
                   rebuild=lambda more: build(df, policy, statuses, banks, list(extra_amounts or []) + list(more)))
 
 
-def known_banks(tables: Dict[str, pd.DataFrame]) -> list:
-    b = tables["bank_rates"]
-    return sorted(set(b.bank.dropna())) if len(b) else []

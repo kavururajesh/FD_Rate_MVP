@@ -146,7 +146,7 @@ def test_missing_values_are_defaulted_and_said_out_loud(tables):
 def test_a_specific_amount_is_answered_exactly_and_bucket_amounts_stay_in_the_tables(tables):
     out = Engine(OfflineLLM()).ask("where does sberbank stand at 7 cr for 1 year", tables, "u")
     assert out["rows"] and out["params"]["amount"] == 7                              # exact Rs 7 Cr, not a bucket's representative amount
-    assert sorted(set(tables["scenarios"].amount_cr)) == [2, 4, 7.5, 15, 35, 75, 150]   # the dashboard buckets' representative amounts
+    assert sorted(set(tables["scenarios"].amount_cr)) == [2, 4.25, 7.25, 11.5, 13.75, 17.5, 22.5, 28.5, 45, 65, 85, 175]   # typical amount of each standard slab
 
 
 def test_unmatched_and_destructive_requests_get_choices_not_actions(tables):

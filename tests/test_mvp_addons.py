@@ -35,7 +35,7 @@ def test_link_check_lists_every_enabled_bank_page():
 
 
 def test_link_check_is_the_main_project_check(monkeypatch):
-    """Same file as the main project's src/tools/preflight.py, same pages, same results and messages."""
+    """Same check as the full application (src/tools/preflight.py): same pages, results and messages."""
     main = Path(__file__).resolve().parents[2] / "FD_Rate_Analysis" / "src" / "tools" / "preflight.py"
     if main.exists():
         assert main.read_bytes() == Path(preflight.__file__).read_bytes()
@@ -72,7 +72,9 @@ def test_sberbank_pricing_matches_the_reference_workbook_sheet1(client):
     """Sheet1 of the reference workbook: 31-90d pricing by size, the small-balance weak spot, the Rs100Cr+ drop, the 91-day turning point."""
     d = client.get("/api/market/pricing", params=dict(mode="raw", amount=4, tenor=90)).json()["charts"]
     size = d["by_size"]
-    assert size["series"][0]["values"] == [0.75, 6.0, 6.0, 7.0, 7.7, 8.25, 8.5]           # 31-90 days, < Rs3 Cr ... Rs100 Cr+
+    assert size["x"][-3:] == ["₹50–75 Cr", "₹75–100 Cr", "₹100 Cr+"]                         # split at Sberbank's own Rs 75 Cr step
+    assert size["series"][0]["values"] == [0.75, 6.0, 6.0, 7.0, 7.0, 7.0, 7.0, 7.7, 7.7, 7.7, 8.25, 8.5]   # 31-90 days, the 12 standard slabs
+    assert not any("more than one rate" in f for f in size["facts"])                       # each Sberbank slab now has one rate
     assert "7.75 percentage points" in size["facts"][0]
     curves = {s["name"]: dict(zip(d["size_curves"]["x"], s["values"])) for s in d["size_curves"]["series"]}
     small, big = curves["Sberbank < ₹3 Cr"], curves["Sberbank ₹100 Cr+"]

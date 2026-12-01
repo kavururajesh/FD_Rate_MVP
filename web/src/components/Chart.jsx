@@ -1,3 +1,4 @@
+/* Plotly chart: bank colours, hover, zoom, click-to-drill and downloads (PNG, SVG, interactive HTML). */
 import { useEffect, useRef, useState } from 'react'
 import plotlyUrl from 'plotly.js-cartesian-dist-min/plotly-cartesian.min.js?url'
 import Icon from './Icon.jsx'
@@ -25,7 +26,8 @@ function build(spec, c) {
   const num = (v) => (v == null ? '' : isPct ? `${v.toFixed(2)}%` : `${+v.toFixed(2)}${spec.unit ? ' ' + spec.unit : ''}`)
   const styleOf = (n, i) => /median/i.test(n) ? { color: '#64748B', dash: 'dash', w: 2.4 } : /best (peer|other)/i.test(n) ? { color: '#F59E0B', dash: 'solid', w: 2.4 } : /lowest/i.test(n) ? { color: '#9AA7A0', dash: 'dot', w: 2 } : /current|today/i.test(n) ? { color: '#94A3B8', dash: 'dot', w: 2.4 } : /projected|after change/i.test(n) ? { color: c.brand, dash: 'solid', w: 4 } : null
   const isRank = /^rank/i.test(spec.y_title || '')
-  const SIZE = ['#E0605E', '#A7DDB8', '#7CCB95', '#4FB874', '#2FA052', '#1E7F3C', '#0E4D24']     // deposit sizes: smallest red (the weak spot), then light to dark green
+  // deposit sizes (12 standard slabs): smallest red (the weak spot), then light to dark green
+  const SIZE = ['#E0605E', '#CDEDD7', '#B6E3C4', '#9ED9B0', '#86CE9C', '#6DC287', '#56B574', '#40A762', '#2F9552', '#218044', '#166A37', '#0E4D24']
   const bySize = /for each deposit size/i.test(spec.title)
   if (spec.kind === 'line') {
     let i = 0

@@ -27,16 +27,12 @@ export function useStored(key, initial) {
   return [v, set]
 }
 
-export const pct = (v, d = 2) => (v === null || v === undefined ? '–' : `${v.toFixed(d)}%`)
-export const signed = (v, d = 2) => (v === null || v === undefined ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(d)}`)
 export const fmtDate = (iso) => {
   if (!iso) return '–'
   const d = new Date(iso.length <= 10 ? iso + 'T00:00:00' : iso)
   return isNaN(d) ? iso : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', ...(iso.length > 10 ? { hour: '2-digit', minute: '2-digit' } : {}) })
 }
-export const bankOf = (label) => label.replace(/ \((proxy|default_table|stale)\)$/, '')
 /** 90 -> '90 days', 365 -> '1 year', 730 -> '2 years' (deposit periods in words everyone reads the same way). */
 export const periodLabel = (d) => (d >= 365 && d % 365 === 0 ? `${d / 365} year${d / 365 > 1 ? 's' : ''}` : `${d} days`)
 
 export const statusLabel = (s) => ({ pending_review: 'Needs review', published: 'Published', blocked: 'Blocked', rejected: 'Rejected', superseded: 'Replaced', current: 'Official corporate rates', proxy: 'Bulk-deposit tables', default_table: 'Default tables', stale: 'Older rates' }[s] || s.replace(/_/g, ' '))
-export const statusKind = (s) => ({ pending_review: 'warn', published: 'ok', blocked: 'bad', rejected: 'grey', superseded: 'grey', current: 'ok', proxy: 'info', default_table: 'warn', stale: 'warn' }[s] || 'grey')

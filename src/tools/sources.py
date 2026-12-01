@@ -3,7 +3,6 @@ Each bank lists its sources; a source inherits the bank's scraper, timeout and e
 (data/source_overrides.json) are layered on top. The development file samples/sources.local.yaml (saved bank pages) uses the older flat
 `sources:` list and is read the same way."""
 import json
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -50,13 +49,6 @@ def read_overrides() -> Dict[str, Any]:
         return json.loads(OVERRIDES_FILE.read_text(encoding="utf-8"))
     except Exception:
         return {}
-
-
-def write_overrides(d: Dict[str, Any]) -> None:
-    OVERRIDES_FILE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = OVERRIDES_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(d, indent=1), encoding="utf-8")
-    os.replace(tmp, OVERRIDES_FILE)
 
 
 def _yaml(path) -> dict:

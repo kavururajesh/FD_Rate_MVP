@@ -8,7 +8,7 @@ Differences from the Databricks SQL, on purpose:
   * ranking uses a documented tie rule: rank = 1 + number of peers that pay STRICTLY more (joint leaders share rank 1);
   * every threshold comes from settings, so the business can change it without touching code.
 Amounts: by default one row per fixed bucket, valued at the bucket's representative deposit amount (each bank's EXACT published rate for that
-deposit), plus the range of rates the bank publishes inside the bucket (flagged when it varies). An explicit amount is matched exactly.
+deposit), plus the range of rates the bank publishes inside the bucket (with the exact sub-ranges when it has more than one rate). An explicit amount is matched exactly.
 Matching: amount lo <= x < hi, tenor d_lo <= t <= d_hi. 1 percentage point = 100 basis points.
 Cost estimate: simple interest, actual/365:  amount(Rs Cr) x bps x days / 36500 = Rs lakh   (10 Cr x 100 bps x 365 d = 10 lakh)."""
 from datetime import date
@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import settings as S
-from src.domain.buckets import Bucket, amount_buckets, label_for, rates_in_bucket
+from src.domain.buckets import Bucket, amount_buckets, describe_subranges, label_for, rates_in_bucket, subranges_in_bucket
 from src.domain.parsing import fmt_day
 
 POLICIES = ("callable", "noncallable", "best")
@@ -90,16 +90,19 @@ def series_rows(df: pd.DataFrame, amounts: Iterable[float], tenors: Iterable[int
         for amt in amounts:
             for day in tenors:
                 rate, quality, n, recs = _match_arrays(arr, amt, day)
-                rng = []
-                if amt in ranges:
+                rng, detail = [], ""
+                if amt in ranges:                                    # standard slab: every rate the bank pays inside it
                     t = (arr[2] <= day) & (day <= arr[3])
                     rng = rates_in_bucket(arr[0][t], arr[1][t], arr[4][t], ranges[amt])
+                    if len(rng) > 1:                                 # more than one rate: keep the exact sub-ranges
+                        detail = describe_subranges(subranges_in_bucket(arr[0][t], arr[1][t], arr[4][t], ranges[amt]))
                 out.append(dict(amount=float(amt), tenor_days=int(day), bank=bank, product=product, series=series, status=status, source_id=src,
                                 pclass=pclass, effective=eff, days_old=days_old, freshness=fresh, rate=rate,
                                 match_quality=quality, n_match=n, matched_records=recs,
-                                bucket_rate_min=rng[0] if rng else None, bucket_rate_max=rng[-1] if rng else None, bucket_rates=len(rng)))
+                                bucket_rate_min=rng[0] if rng else None, bucket_rate_max=rng[-1] if rng else None, bucket_rates=len(rng),
+                                bucket_detail=detail))
     cols = ["amount", "tenor_days", "bank", "product", "series", "status", "source_id", "pclass", "effective", "days_old", "freshness", "rate",
-            "match_quality", "n_match", "matched_records", "bucket_rate_min", "bucket_rate_max", "bucket_rates"]
+            "match_quality", "n_match", "matched_records", "bucket_rate_min", "bucket_rate_max", "bucket_rates", "bucket_detail"]
     return pd.DataFrame(out, columns=cols)
 
 
@@ -201,6 +204,51 @@ def filter_scen(scen: pd.DataFrame, position=None, severity=None, group=None, am
     if tenors:
         s = s[s.tenor_days.isin(tenors)]
     return s
+
+
+def slab_note(rows: pd.DataFrame, amount: float, tenor: Optional[int] = None) -> Optional[str]:
+    """One plain sentence when a bank (Sberbank included) pays more than one rate inside the selected standard slab.
+    The chart value is the bank's exact rate for a typical deposit in the slab; this note gives the exact sub-ranges, so no rate is hidden.
+    tenor=None: any period on the chart. Returns None when every bank has one rate in the slab."""
+    if rows is None or rows.empty or "bucket_detail" not in rows:
+        return None
+    r = rows[(rows.amount == amount) & (rows.bucket_detail.astype(str) != "")]
+    if tenor is not None:
+        r = r[r.tenor_days == tenor]
+    if r.empty:
+        return None
+    band = str(r.amount_band.iloc[0]) if "amount_band" in r else f"₹{amount:g} Cr"
+    if tenor is not None:                                                # one period: list each bank's exact sub-ranges
+        parts = [f"{b} ({d})" for b, d in zip(r.bank, r.bucket_detail)]
+        who = "1 bank pays" if len(parts) == 1 else f"{len(parts)} banks pay"
+        return (f"Within {band} at {fmt_day(tenor)}, {who} more than one rate: " + "; ".join(parts)
+                + f". Values shown are each bank's exact rate at ₹{amount:g} Cr.")
+    banks = sorted(set(r.bank))
+    periods = sorted(set(r.tenor_days))
+    verb = "pays" if len(banks) == 1 else "pay"
+    return (f"Within {band}, {', '.join(banks)} {verb} more than one rate at {len(periods)} period{'s' if len(periods) > 1 else ''} ({', '.join(fmt_day(d) for d in periods[:6])}"
+            f"{' ...' if len(periods) > 6 else ''}). Values shown are each bank's exact rate at ₹{amount:g} Cr; Bank comparison lists the exact sub-ranges.")
+
+
+def grid_slab_note(rows: pd.DataFrame, bank: Optional[str] = None, tenor: Optional[int] = None) -> Optional[str]:
+    """Note for charts that cover every standard slab (heatmap, Sberbank pricing): where a bank pays more than one rate inside a slab."""
+    if rows is None or rows.empty or "bucket_detail" not in rows:
+        return None
+    r = rows[rows.bucket_detail.astype(str) != ""]
+    if bank:
+        r = r[r.bank == bank]
+    if tenor is not None:
+        r = r[r.tenor_days == tenor]
+    if r.empty:
+        return None
+    cells = r.drop_duplicates(["amount", "tenor_days"])
+    ex = r.iloc[0]
+    names = sorted(set(r.bank))
+    who = f"{names[0]} pays" if len(names) == 1 else f"{', '.join(names)} pay"
+    n = len(cells)
+    return (f"In {n} slab and period case{'s' if n > 1 else ''}, {who} more than one rate inside the standard slab "
+            f"(for example {ex.bank} at {ex.amount_band}, {fmt_day(int(ex.tenor_days))}: {ex.bucket_detail}). "
+            f"Values shown are the exact rate at each slab's typical amount.")
 
 
 def headline(scen: pd.DataFrame, amount: float, tenor: int) -> Dict:

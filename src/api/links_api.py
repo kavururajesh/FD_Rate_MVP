@@ -1,9 +1,9 @@
 """Bank connection check (optional add-on): can this computer reach every bank page in config/banks.yaml right now?
 
-It runs exactly the same check as the main project's "Check connection" step (src/tools/preflight.py, an identical file):
+It runs the connection check in src/tools/preflight.py (the same check the full application uses before a refresh):
 one plain GET per distinct page, the same browser User-Agent the scrapers use, TLS verification always on. Behind a corporate
 proxy it retries with the Windows certificate store (truststore); verification is never switched off.
-The rows and messages are the main project's: id, bank, product, url, ok, code, message.
+Each row: id, bank, product, url, ok, code, message.
 
 Self-contained so it can be removed later: delete this file and web/src/components/LinkCheck.jsx, or set LINK_CHECK=false in .env.
 """
@@ -34,7 +34,7 @@ def targets() -> List[Dict]:
 
 def check_all() -> Dict:
     t0 = time.perf_counter()
-    rows = preflight.check_all()                                     # the main project's check, unchanged
+    rows = preflight.check_all()                                     # the shared connection check, unchanged
     rows.sort(key=lambda r: (r["ok"], r["bank"], r["product"]))       # problems first
     return dict(checked_at=datetime.now().isoformat(timespec="seconds"), seconds=round(time.perf_counter() - t0, 1),
                 rows=rows, ok=sum(r["ok"] for r in rows), total=len(rows))

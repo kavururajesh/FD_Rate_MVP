@@ -15,16 +15,18 @@ shows, how it is calculated, which filters apply and how to read it. Everyone ha
 
 **Raw / Live switch (top right)** applies to every screen, chart, filter and AI answer:
 - **Raw** - the reference workbook shared by the business (`samples/raw_standard.csv`).
-- **Live** - the latest published refresh from the official bank websites. Live data is collected by the scheduled job
-  (`run_refresh_silent.bat`, Windows Task Scheduler) - there is no operations screen in the MVP. A run with flags waits for review and can
-  be approved from the command line: `python -m src.main approve RUN_ID`.
+- **Live** - the latest published refresh, read from the official bank websites and PDFs (see "Get Live data" below).
+
+The two datasets are stored separately and never mixed. Every screen, chart and AI answer says which one it used.
 
 **Filters** (shared by Overview and Analytics): deposit amount, deposit period, deposit type (callable / non-callable / best rate of each bank),
 banks to compare (multi-select with Select all / Deselect all) and "Include rates from".
 
-**Amount buckets** (`config/amount_buckets.yaml`): < 3, 3-5, 5-10, 10-25, 25-50, 50-100 and 100+ Rs crore, each valued at a representative
-deposit amount. A bank's value is its exact published rate for that deposit - never averaged; if its rate changes inside the bucket the
-range is shown ("varies"). The rate ladder shows every original slab.
+**Standard amount slabs** (`config/amount_buckets.yaml`): < 3, 3-5, 5-10, 10-12.5, 12.5-15, 15-20, 20-25, 25-30, 30-50, 50-75, 75-100 and 100+ Rs crore, each valued at a typical
+deposit amount. A bank's value is its exact published rate for that deposit - never averaged, never the highest. Each bank keeps its own
+original slabs. If a bank pays more than one rate inside a standard slab, every chart note, the bank table and the AI answers show the exact
+sub-ranges (for example "₹20–24.75 Cr 5.5% · ₹24.75–25 Cr 4%"). The rate ladder shows every original slab. A specific amount
+(for example 12 Cr asked in the AI Assistant) is matched exactly against each bank's own slabs.
 
 ## Run it (Windows)
 ```
@@ -35,6 +37,25 @@ run_ui.bat                      -> opens http://localhost:8000
 ```
 Without GigaChat settings the app runs with built-in rules (answers built directly from the computed facts). Node.js is not needed: the
 built front end is in `web/dist` (to change the UI: `cd web && npm install && npm run build`). Tests: `run_tests.bat`.
+
+## Get Live data
+```
+run_refresh.bat                 one refresh by hand (about 2 minutes), shows each bank as it is read
+run_refresh_silent.bat          the same, for Windows Task Scheduler (daily); log in logs\last_refresh.txt
+```
+Each refresh reads every bank page or PDF, checks the rates and puts them in one standard table. Then:
+- **Clean run** - published automatically. Live screens show it at once.
+- **Run with warnings** (for example a big rate move) - waits for review. Approve it with `python -m src.main approve RUN_ID`.
+- **Blocked run** - not published. This happens when Sberbank's own page cannot be read. The last published Live data stays.
+
+Use the office network: some bank sites refuse connections from a VPN. "Check connection" on the Overview tab shows which pages open.
+
+## Banks and official sources (`config/banks.yaml`)
+16 banks: Sberbank, AU SFB, Axis, Bank of Baroda, Bank of Maharashtra, Canara, HDFC, HSBC, ICICI, IDFC FIRST, IndusInd, Kotak Mahindra,
+PNB, Punjab & Sind, RBL and SBI. Each bank has one reader in `src/scrapers/banks/`. Notes:
+- **ICICI** - the Corporate FD page (business banking): callable and non-callable for every amount tab.
+- **RBL** and **IDFC FIRST** - the bulk-deposit sheets for **non-financial customers** (corporates).
+- **IDFC FIRST** - the newest sheet is found on its rate page at each refresh, because the file name has the date in it.
 
 ## Folder map
 ```
@@ -50,8 +71,8 @@ tests/        automated tests (python -m pytest)
 
 ## What was removed from the full application
 Admin screens (banks & users), duplicate charts, sign-in and roles, Data operations, Bank health, Standard data, Excel / CSV export, the separate
-"Ask the data" page (the AI Assistant uses the same checked query engine) and the other pages. The live refresh pipeline and scrapers
-are unchanged and run on schedule.
+"Ask the data" page (the AI Assistant uses the same checked query engine) and the other pages. The Live refresh pipeline is the same
+as in the full application.
 
 ## Optional add-on: check connection
-"Check connection" (Overview, Data in this view) runs the same check as the main project's Operations > Check connection (`src/tools/preflight.py`, an identical file). It opens every enabled bank page in config/banks.yaml once and reports it as OK (Reachable) or Blocked, with the reason. TLS verification stays on; behind a corporate proxy the check uses the Windows certificate store. Switch off with `LINK_CHECK=false` in .env; remove by deleting src/api/links_api.py and web/src/components/LinkCheck.jsx.
+"Check connection" (Overview, Data in this view) runs the connection check in `src/tools/preflight.py` (the same check the full application uses before a refresh). It opens every enabled bank page in config/banks.yaml once and reports it as OK (Reachable) or Blocked, with the reason. TLS verification stays on; behind a corporate proxy the check uses the Windows certificate store. Switch off with `LINK_CHECK=false` in .env; remove by deleting src/api/links_api.py and web/src/components/LinkCheck.jsx.

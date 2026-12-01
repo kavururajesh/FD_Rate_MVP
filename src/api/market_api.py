@@ -109,6 +109,18 @@ def _table(scen, position=None, severity=None, group=None, limit=500):
     return web._records(s[cols].sort_values(["amount", "tenor_days"]), limit)
 
 
+def _note(chart, text):
+    """Add the slab note (one bank paying more than one rate inside a standard slab) to a chart's facts."""
+    if chart and text:
+        chart["facts"] = list(chart.get("facts") or []) + [text]
+    return chart
+
+
+def _with_note(findings, text):
+    """Key findings plus the slab note for the selected amount and period (when a bank pays more than one rate in the slab)."""
+    return list(findings) + ([text] if text else [])
+
+
 @router.get("/options")
 def options(mode: str = "live"):
     _, df, _ = web._need_data(mode)
@@ -130,8 +142,10 @@ def overview(amount: float = 10, tenor: int = 90, position: Optional[str] = None
     sel = M.filter_scen(c.scen, position, severity, group)
     q = web._summary(c.mode)
     return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), tenor=tenor), source=dict(mode=c.mode, run_id=c.rid, as_of=q["as_of"], updated=q["updated"]),
-                      headline=M.headline(sel if len(sel) else c.scen, amount, tenor), findings=MC.findings(scen),
-                      charts=dict(curve=MC.curve(c.scen, amount), position=MC.position_mix(scen), heatmap=MC.gap_heatmap(scen if len(scen) else c.grid), lead_cost=MC.lead_cost(c.scen, amount)),
+                      headline=M.headline(sel if len(sel) else c.scen, amount, tenor), findings=_with_note(MC.findings(scen), M.slab_note(c.rows, amount, tenor)),
+                      charts=dict(curve=_note(MC.curve(c.scen, amount), M.slab_note(c.rows, amount)), position=MC.position_mix(scen),
+                                  heatmap=_note(MC.gap_heatmap(scen if len(scen) else c.grid), M.grid_slab_note(c.rows)),
+                                  lead_cost=_note(MC.lead_cost(c.scen, amount), M.slab_note(c.rows, amount))),
                       weakest=_table(scen[scen.position == "Lagging"].sort_values("gap_median_bps").head(8) if len(scen) else scen)))
 
 
@@ -140,13 +154,15 @@ def heatmap(metric: str = "gap_median_bps", position: Optional[str] = None, seve
     if metric not in ("gap_median_bps", "gap_best_bps", "bps_to_lead"):
         raise HTTPException(422, "metric must be gap_median_bps, gap_best_bps or bps_to_lead")
     scen = M.filter_scen(c.grid, position, severity, group)          # the chart and the table show the same filtered scenarios
-    return clean(dict(filters=c.filters(), chart=MC.gap_heatmap(scen if len(scen) else c.grid, metric), table=_table(c.grid, position, severity, group)))
+    return clean(dict(filters=c.filters(), chart=_note(MC.gap_heatmap(scen if len(scen) else c.grid, metric), M.grid_slab_note(c.rows)),
+                      table=_table(c.grid, position, severity, group)))
 
 
 @router.get("/curves")
 def curves(amount: float = 10, c: Ctx = Depends(ctx)):
     amount, _ = c.pick(amount)
-    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount)), charts=dict(curve=MC.curve(c.scen, amount), lead_cost=MC.lead_cost(c.scen, amount)),
+    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount)), charts=dict(curve=_note(MC.curve(c.scen, amount), M.slab_note(c.rows, amount)),
+                                                                                     lead_cost=_note(MC.lead_cost(c.scen, amount), M.slab_note(c.rows, amount))),
                       table=_table(c.scen[c.scen.amount == amount])))
 
 
@@ -156,7 +172,8 @@ def simulate(amount: float = 10, tenor: int = 90, c: Ctx = Depends(ctx)):
     one = c.scen[(c.scen.amount == amount) & (c.scen.tenor_days == tenor)].iloc[0]
     return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), cost_basis=float(one["cost_basis_cr"]), tenor=tenor, adj_bps=c.adj), scenario=one.to_dict(),
                       note="Cost = amount(Rs Cr) x bps x days / 36500 (simple interest, actual/365). Rank counts peers paying strictly more; a tie shares the better rank.",
-                      charts=dict(rank=MC.sim_rank(c.scen, amount, c.adj), cost=MC.sim_cost(c.scen, amount, c.adj)), table=_table(c.scen[c.scen.amount == amount])))
+                      charts=dict(rank=_note(MC.sim_rank(c.scen, amount, c.adj), M.slab_note(c.rows, amount)),
+                                  cost=_note(MC.sim_cost(c.scen, amount, c.adj), M.slab_note(c.rows, amount))), table=_table(c.scen[c.scen.amount == amount])))
 
 
 @router.get("/compare")
@@ -164,9 +181,9 @@ def compare(amount: float = 10, tenor: int = 90, c: Ctx = Depends(ctx)):
     amount, tenor = c.pick(amount, tenor)
     r = c.rows[(c.rows.amount == amount) & (c.rows.tenor_days == tenor)].copy()
     r["rank"] = r.rate.rank(ascending=False, method="min")
-    cols = ["bank", "product", "rate", "rank", "gap_bps", "bucket_rate_min", "bucket_rate_max", "bucket_rates", "rate_tier", "match_quality", "freshness",
+    cols = ["bank", "product", "rate", "rank", "gap_bps", "bucket_rate_min", "bucket_rate_max", "bucket_rates", "bucket_detail", "rate_tier", "match_quality", "freshness",
             "effective", "status", "product_note", "matched_records"]
-    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), tenor=tenor), chart=MC.bank_bars(c.rows, amount, tenor), table=web._records(r.sort_values("rate", ascending=False, na_position="last")[cols])))
+    return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), tenor=tenor), chart=_note(MC.bank_bars(c.rows, amount, tenor), M.slab_note(c.rows, amount, tenor)), table=web._records(r.sort_values("rate", ascending=False, na_position="last")[cols])))
 
 
 @router.get("/pricing")
@@ -178,8 +195,9 @@ def pricing(amount: float = 10, tenor: int = 90, mode: str = "live", policy: str
     reps = [b.rep for b in c.buckets if b.rep in c.amounts]
     labels = {a: c.band(a) for a in c.amounts}
     return clean(dict(filters=c.filters(), selected=dict(amount=amount, band=c.band(amount), tenor=tenor),
-                      charts=dict(detail=MC.detail_curve(c.rows, amount), by_size=MC.sber_by_size(c.rows, reps, tenor, labels),
-                                  size_curves=MC.sber_size_curves(c.rows, reps, labels))))
+                      charts=dict(detail=_note(MC.detail_curve(c.rows, amount), M.slab_note(c.rows, amount)),
+                                  by_size=_note(MC.sber_by_size(c.rows, reps, tenor, labels), M.grid_slab_note(c.rows, "Sberbank", tenor)),
+                                  size_curves=_note(MC.sber_size_curves(c.rows, reps, labels), M.grid_slab_note(c.rows, "Sberbank")))))
 
 
 @router.get("/slabs")
@@ -241,7 +259,7 @@ def ask(b: Ask):
     else:
         compact = web._records(scen[["scenario_id", "sb_rate", "sb_rank", "ranked", "peer_median", "peer_max", "best_peer_bank", "position", "gap_median_bps", "bps_to_lead", "severity"]], 80)
         context = dict(scope="dashboard", filters=dict(c.filters(), position=b.position, severity=b.severity, group=b.group),
-                       headline=clean(M.headline(sel, amount, tenor)), findings=MC.findings(scen), scenarios=compact)
+                       headline=clean(M.headline(sel, amount, tenor)), findings=_with_note(MC.findings(scen), M.slab_note(c.rows, amount, tenor)), scenarios=compact)
     if c.adj:                                                 # pricing simulator: the before/after numbers the page shows
         one = c.scen[(c.scen.amount == amount) & (c.scen.tenor_days == tenor)]
         sim_cols = ["scenario_id", "sb_rate", "sb_rate_adj", "sb_rank", "proj_rank", "ranked", "gap_median_bps", "adj_gap_median_bps", "adj_cost_lakh", "cost_to_lead_lakh"]

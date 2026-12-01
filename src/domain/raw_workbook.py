@@ -121,15 +121,6 @@ def convert(path=None) -> pd.DataFrame:
     return df[COLUMNS]
 
 
-def export_standard(path=None, out=None) -> Path:
-    """One-off: convert the shared workbook (its own layout) into the standard CSV that the app then uses."""
-    out = Path(out or S.RAW_STANDARD)
-    df = convert(path or S.RAW_WORKBOOK)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out, index=False, encoding="utf-8")
-    return out
-
-
 def build_dataset(path=None, out_dir=None) -> dict:
     """Convert and store the raw dataset. Returns its manifest."""
     path = Path(path or active_path())

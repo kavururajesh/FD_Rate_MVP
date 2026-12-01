@@ -1,3 +1,4 @@
+/* AI Assistant tab: plain-English questions, verified answers and follow-up suggestions. */
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 import Chart from '../components/Chart.jsx'

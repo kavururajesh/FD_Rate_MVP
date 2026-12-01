@@ -1,3 +1,4 @@
+/* Helpers shared by the pages: chart box, loading and empty states. */
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import AskPanel, { AskButton } from '../components/Ask.jsx'
@@ -31,6 +32,13 @@ export function useAsk(f, mode, extra = {}) {
 /** A chart card with Help (?) and Ask AI in the top-right corner. */
 export function ChartBox({ id, spec, theme, onAsk, height = CHART_H, subtitle, onPoint, drill }) {
   if (!spec) return <div className="card card-pad"><Skeleton h={height} /></div>
+  // no value at all (for example Sberbank has only older rates in this data set): say why, never show an empty chart
+  const empty = spec.series?.length > 0 && spec.series.every((s) => (s.values || []).every((v) => v == null) && !(s.segments || []).length)
+  if (empty) return (
+    <div className="card card-pad"><h3>{spec.title}</h3>
+      <Empty icon="info" title="No rates for these filters">
+        Nothing to show for this choice. If Sberbank or a bank has only older rates in this data set, switch on <b>Older rates</b> under "Include rates from".
+      </Empty></div>)
   return <ChartCard spec={spec} theme={theme} height={height} subtitle={subtitle} onPoint={onPoint} drill={drill}
     actions={<><HelpButton id={id} /><AskButton onClick={() => onAsk(spec)} /></>} />
 }

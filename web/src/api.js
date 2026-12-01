@@ -1,3 +1,4 @@
+/* Calls to the local server. Every call sends the selected dataset (Raw or Live). */
 async function call(url, opts) {
   let r
   try { r = await fetch(url, opts) } catch { throw new Error('Cannot reach the local server. Is the application still running?') }

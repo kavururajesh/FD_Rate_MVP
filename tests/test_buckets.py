@@ -37,7 +37,8 @@ def _rows(**kw):
 
 def test_dashboards_use_a_few_fixed_buckets_with_a_representative_amount_inside_each():
     b = B.amount_buckets()
-    assert [k.label for k in b] == ["< ₹3 Cr", "₹3–5 Cr", "₹5–10 Cr", "₹10–25 Cr", "₹25–50 Cr", "₹50–100 Cr", "₹100 Cr+"]
+    assert [k.label for k in b] == ["< ₹3 Cr", "₹3–5 Cr", "₹5–10 Cr", "₹10–12.5 Cr", "₹12.5–15 Cr", "₹15–20 Cr", "₹20–25 Cr",
+                                    "₹25–30 Cr", "₹30–50 Cr", "₹50–75 Cr", "₹75–100 Cr", "₹100 Cr+"]   # the 12 standard slabs
     assert all(k.lo < k.rep < k.hi for k in b) and math.isinf(b[-1].hi)
     assert sorted(_rows().amount.unique()) == [k.rep for k in b]                    # one row per bucket, not per bank boundary
 
@@ -45,17 +46,18 @@ def test_dashboards_use_a_few_fixed_buckets_with_a_representative_amount_inside_
 def test_value_is_the_exact_rate_at_the_representative_amount_and_the_range_is_shown_when_it_varies():
     r = {(x.bank, x.amount_band): x for x in _rows().itertuples()}
     axis, hdfc = r[("Axis", "₹5–10 Cr")], r[("HDFC", "₹5–10 Cr")]
-    assert axis.rate == 6.4                                                          # Axis's own slab that contains Rs 7.5 Cr - not an average
+    assert axis.rate == 6.6                                                          # Axis's own slab that contains Rs 7.25 Cr - not an average
     assert (axis.bucket_rate_min, axis.bucket_rate_max, axis.bucket_rates) == (6.4, 6.6, 2)   # flagged: Axis varies inside 5-10 Cr
-    assert hdfc.rate == 6.5 and hdfc.bucket_rates == 1                              # HDFC: one rate for the whole bucket
-    assert pd.isna(r[("HDFC", "₹3–5 Cr")].rate) and pd.isna(r[("HDFC", "₹10–25 Cr")].rate)   # never moved to a neighbouring bucket
+    assert axis.bucket_detail == "₹5–7.5 Cr 6.6% · ₹7.5–10 Cr 6.4%"                  # ... with its exact sub-ranges
+    assert hdfc.rate == 6.5 and hdfc.bucket_rates == 1 and hdfc.bucket_detail == ""  # HDFC: one rate for the whole bucket
+    assert pd.isna(r[("HDFC", "₹3–5 Cr")].rate) and pd.isna(r[("HDFC", "₹10–12.5 Cr")].rate)   # never moved to a neighbouring bucket
     assert r[("Sberbank", "< ₹3 Cr")].rate == 0.75 and r[("Sberbank", "₹100 Cr+")].rate == 6.0
 
 
 def test_inclusive_edge_encodings_do_not_create_a_fake_range():
     sbi = {x.amount_band: x for x in _rows().itertuples() if x.bank == "SBI"}
-    assert sbi["₹10–25 Cr"].bucket_rates == 1 and pd.isna(sbi["₹25–50 Cr"].rate)    # "up to 25 Cr" (25.000000001) does not leak into 25-50 Cr
-    assert sbi["₹25–50 Cr"].bucket_rates == 0
+    assert sbi["₹20–25 Cr"].bucket_rates == 1 and pd.isna(sbi["₹25–30 Cr"].rate)    # "up to 25 Cr" (25.000000001) does not leak into 25-30 Cr
+    assert sbi["₹25–30 Cr"].bucket_rates == 0 and sbi["₹20–25 Cr"].bucket_detail == ""
 
 
 def test_a_specific_amount_is_matched_exactly_not_through_a_bucket():
@@ -111,3 +113,18 @@ def test_back_to_back_slabs_with_the_same_rate_draw_one_step_but_keep_every_slab
     rbl = next(s for s in spec["series"] if s["name"] == "RBL callable")["segments"]
     assert [(x["lo"], x["hi"], x["rate"], x["slabs"]) for x in rbl] == [(3, 10, 5.4, 2), (10, 25, 5.6, 1)]
     assert sum(r["bank"] == "RBL" for r in table) == 3
+
+
+def test_slab_note_lists_exact_subranges_and_stays_quiet_when_one_rate():
+    rows = _rows()
+    note = M.slab_note(rows, 7.25, 90)
+    assert note and "Axis (₹5–7.5 Cr 6.6% · ₹7.5–10 Cr 6.4%)" in note and "HDFC" not in note
+    assert M.slab_note(rows, 11.5, 90) is None                                     # every bank has one rate in 10-12.5 Cr
+    assert "Axis" in M.grid_slab_note(rows) and M.grid_slab_note(rows, "Sberbank") is None
+
+
+def test_subranges_cut_to_the_slab_and_join_equal_neighbours():
+    k = B.Bucket(20, 25, 22.5)
+    parts = B.subranges_in_bucket([10, 22, 24.75], [22, 24.75, 50], [5.5, 5.5, 4.0], k)
+    assert parts == [(20, 24.75, 5.5), (24.75, 25, 4.0)]                            # cut at 20 and 25; 10-22 and 22-24.75 joined
+    assert B.describe_subranges(parts) == "₹20–24.75 Cr 5.5% · ₹24.75–25 Cr 4%"

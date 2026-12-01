@@ -1,3 +1,4 @@
+/* Analytics tab: 10 charts in 4 sub-tabs, with drill-down. */
 import { useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import MarketFilters from '../components/MarketFilters.jsx'
@@ -41,7 +42,8 @@ function Banks({ mode, f, theme, askChart, drill }) {
     { key: 'bank', label: 'Bank', render: (v) => <b>{v}</b> }, { key: 'product', label: 'Product' },
     { key: 'rate', label: 'Rate', num: true, render: rate }, { key: 'rank', label: 'Rank', num: true, render: (v) => (v == null || Number.isNaN(v) ? '–' : v) },
     { key: 'gap_bps', label: 'Sberbank vs this bank (bps)', num: true, render: bps },
-    { key: 'bucket_rates', label: 'Within this amount range', render: (v, r) => (v > 1 ? <Pill kind="warn" icon="info">varies {r.bucket_rate_min.toFixed(2)}–{r.bucket_rate_max.toFixed(2)}%</Pill> : v === 1 ? <span className="hint">one rate</span> : '–') },
+    // more than one rate inside the slab: show the bank's exact sub-ranges, never one misleading number
+    { key: 'bucket_rates', label: 'Within this amount range', render: (v, r) => (v > 1 ? <Pill kind="warn" icon="info">{r.bucket_detail || `varies ${r.bucket_rate_min.toFixed(2)}–${r.bucket_rate_max.toFixed(2)}%`}</Pill> : v === 1 ? <span className="hint">one rate</span> : '–') },
   ]
   return (
     <div className="grid">

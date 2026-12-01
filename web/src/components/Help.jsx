@@ -1,3 +1,4 @@
+/* Help (?) text for every chart: what it shows, how it is calculated and how to read it. */
 import { useState } from 'react'
 import Icon from './Icon.jsx'
 import { Modal } from './ui.jsx'
@@ -16,7 +17,7 @@ export const HELP = {
   curve: {
     title: 'Sberbank vs other banks by period',
     what: "Sberbank's rate for every deposit period at the selected amount, next to the market median, the best other bank and the lowest other bank.",
-    how: "Each bank's rate is its exact published rate for a typical deposit in the selected range (e.g. ₹15 Cr for ₹10–25 Cr). The market median is the middle rate of the other banks. Nothing is averaged.",
+    how: "Each bank's rate is its exact published rate for a typical deposit in the selected range (e.g. ₹11.5 Cr for ₹10–12.5 Cr). The market median is the middle rate of the other banks. Nothing is averaged.",
     filters: 'Deposit amount, deposit type, banks to compare and "Include rates from".',
     read: 'Where the green Sberbank line is above the orange "best other bank" line, Sberbank pays the most; below the dashed median line, it pays less than most banks.',
   },
@@ -30,7 +31,7 @@ export const HELP = {
   allbanks: {
     title: 'All banks by period',
     what: 'Every selected bank side by side at every period where a bank changes its rate (7 days ... 5 years, including 60, 75, 89, 90, 91 and 120 days), for the selected amount. Sberbank is the thick green line.',
-    how: "Each point is the bank's exact published rate for a typical deposit in the range (e.g. ₹15 Cr for ₹10–25 Cr); nothing is averaged. The finding names the period where Sberbank loses the lead, if it does.",
+    how: "Each point is the bank's exact published rate for a typical deposit in the range (e.g. ₹11.5 Cr for ₹10–12.5 Cr); nothing is averaged. The finding names the period where Sberbank loses the lead, if it does.",
     filters: 'Deposit amount, deposit type, banks to compare and "Include rates from".',
     read: "Where the green line is on top, Sberbank pays the most for that period. Watch the step between 90 and 91 days. Click a bank in the legend to hide or show it; click a period to drill into it.",
   },
@@ -51,7 +52,7 @@ export const HELP = {
   bars: {
     title: 'Rates by bank',
     what: 'Every bank side by side for the selected amount and period, highest rate first.',
-    how: "Each bar is the bank's exact published rate for a typical deposit in the selected range. If a bank has more than one rate within the range, the table below marks it as \"varies\" and shows the range.",
+    how: "Each bar is the bank's exact published rate for a typical deposit in the selected range. If a bank has more than one rate within the range, the note under the chart and the table below show its exact sub-ranges.",
     filters: 'Deposit amount, deposit period, deposit type, banks to compare and "Include rates from".',
     read: 'Sberbank is the green bar. Any bar longer than it is a bank paying more for this deposit.',
   },

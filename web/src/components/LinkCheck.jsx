@@ -1,10 +1,10 @@
+/* Check connection: can this computer open every bank page? (optional add-on). */
 import { useState } from 'react'
 import { api } from '../api.js'
 import Icon from './Icon.jsx'
 import { DataTable, Drawer, Pill, Skeleton } from './ui.jsx'
 
-/* Optional add-on: "Check connection" - the same check as the main project's Operations > Check connection.
-   Remove = delete this file, its one use in pages/Overview.jsx and src/api/links_api.py (or set LINK_CHECK=false in .env). */
+/* Remove this add-on: delete this file, its one use in pages/Overview.jsx and src/api/links_api.py (or set LINK_CHECK=false in .env). */
 
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, '') } catch { return u } }
 

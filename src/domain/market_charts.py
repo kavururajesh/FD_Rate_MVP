@@ -13,7 +13,6 @@ from src.domain.parsing import fmt_day
 _n = lambda v: None if v is None or (isinstance(v, float) and np.isnan(v)) else float(v)
 
 
-
 def _band(frame: pd.DataFrame, amount: float) -> str:
     """Label of the common amount bucket that starts at `amount` (falls back to the plain amount)."""
     if "amount_band" in frame.columns:
@@ -147,29 +146,6 @@ def all_banks_curve(rows: pd.DataFrame, amount: float) -> Dict:
     return _spec("line", f"All banks by period, {amt}", [fmt_day(int(d)) for d in p.columns],
                  [dict(name=S.SBER if b == "Sberbank" else b, values=[_n(v) for v in p.loc[b]]) for b in p.index],
                  "Deposit period", "Interest rate (% p.a.)", facts)
-
-
-def bank_gap_heatmap(rows: pd.DataFrame, amount: float) -> Dict:
-    amt = _band(rows, amount)                                     # the common bucket's label, e.g. '₹5–7.5 Cr'
-    r = rows[(rows.amount == amount) & (rows.bank != "Sberbank")]
-    p = r.pivot(index="bank", columns="tenor_days", values="gap_bps").sort_index(axis=1)
-    facts = []
-    if p.notna().any().any():
-        v = p.stack()
-        facts.append(f"Green (+) = Sberbank pays more, red (-) = the other bank pays more. Largest advantage {v.max():g} bps ({v.idxmax()[0]}, {fmt_day(int(v.idxmax()[1]))}); largest shortfall {abs(v.min()):g} bps ({v.idxmin()[0]}, {fmt_day(int(v.idxmin()[1]))}).")
-    return _spec("heatmap", f"Sberbank vs each bank, by period (bps, {amt})", [fmt_day(int(d)) for d in p.columns],
-                 [dict(name=b, values=[_n(x) for x in row]) for b, row in zip(p.index, p.values)], "Deposit period", "Bank", facts, unit="bps")
-
-
-def history_chart(hist: pd.DataFrame, bank: str, amount: float, tenor: int) -> Dict:
-    amt = _band(hist, amount)                                     # the common bucket's label, e.g. '₹5–7.5 Cr'
-    h = hist[(hist.series == bank) & (hist.amount == amount) & (hist.tenor_days == tenor)].sort_values("run_date")
-    facts = []
-    if len(h) >= 2:
-        facts.append(f"{bank} at {amt} for {fmt_day(tenor)} moved from {h.rate.iloc[0]:g}% to {h.rate.iloc[-1]:g}% across {len(h)} recorded updates.")
-    elif len(h) == 1:
-        facts.append("Only one update is recorded so far; trends appear as more refreshes are published.")
-    return _spec("line", f"Rate history: {bank}, {amt}, {fmt_day(tenor)}", list(h.run_date.astype(str)), [dict(name=bank, values=[_n(v) for v in h.rate])], "Update date", "Interest rate (% p.a.)", facts)
 
 
 # --------------------------------------------------------------------------- rate ladder (every original slab, no averaging)

@@ -1,3 +1,4 @@
+/* Shared building blocks: tabs, KPI cards, chart cards, tables, drawers and toasts. */
 import { createPortal } from 'react-dom'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
@@ -13,25 +14,6 @@ export function Tabs({ tabs, value, onChange }) {
       ))}
     </div>
   )
-}
-
-export function CountUp({ value, decimals = 2, suffix = '', prefix = '' }) {
-  const [v, setV] = useState(value)
-  const prev = useRef(value)
-  useEffect(() => {
-    if (value === null || value === undefined || prev.current === null || prev.current === undefined || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(value); prev.current = value; return }
-    const from = prev.current, to = value, t0 = performance.now()
-    let raf
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3)
-      setV(from + (to - from) * e)
-      if (k < 1) raf = requestAnimationFrame(tick); else prev.current = to
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [value])
-  if (v === null || v === undefined) return <>–</>
-  return <>{prefix}{v.toFixed(decimals)}{suffix}</>
 }
 
 export function Kpi({ label, tip, children, sub, tone, accent }) {

@@ -1,3 +1,4 @@
+/* App shell: sidebar, the three tabs (Overview, Analytics, AI Assistant) and the global Raw / Live switch. */
 import { Component, useCallback, useEffect, useState } from 'react'
 import { api } from './api.js'
 import Icon from './components/Icon.jsx'

@@ -1,3 +1,4 @@
+/* Overview tab: headline numbers, key findings, Sberbank's position and the data in use. */
 import Icon from '../components/Icon.jsx'
 import { LinkCheckButton } from '../components/LinkCheck.jsx'
 import MarketFilters from '../components/MarketFilters.jsx'
@@ -25,7 +26,7 @@ export default function Overview({ meta, mode, f, setF, opts, theme }) {
                 <div className="hero-ico"><Icon name="trend" /></div>
                 <div className="hero-text">
                   <div className="hero-kicker">{d.selected.band} · {tenor}</div>
-                  <div className="hero-line">{h.sb_rate == null ? 'Sberbank publishes no rate for this amount and tenor.'
+                  <div className="hero-line">{h.sb_rate == null ? <>No Sberbank rate in this view. If its rates are marked as older, switch on <b>Older rates</b> under "Include rates from".</>
                     : <>Sberbank pays <b>{rate(h.sb_rate)}</b> and ranks <b>{h.rank} of {h.ranked}</b> banks{h.peer_median != null && <> - <b>{bps(h.gap_median_bps)} bps</b> ({h.gap_median_bps >= 0 ? 'above' : 'below'} the market median of {rate(h.peer_median)})</>}.</>}</div>
                 </div>
                 <button className="btn" onClick={askAll}><Icon name="sparkle" size={16} />Ask AI about this view</button>

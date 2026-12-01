@@ -97,9 +97,10 @@ function build(spec, c) {
         marker: { symbol: 'triangle-right', size: 11, color } })
     })
     const ticks = [1, 2, 3, 5, 10, 25, 50, 100, 250, 500, 1000, 5000].filter((v) => v >= xmin && v <= x1)
-    layout = { xaxis: { title: { text: spec.x_title }, type: spec.log_x ? 'log' : 'linear', tickprefix: '₹', ticksuffix: ' Cr',
+    // ticks already say '₹ Cr', so no axis title: with many banks the legend below would overlap it
+    layout = { xaxis: { type: spec.log_x ? 'log' : 'linear', tickprefix: '₹', ticksuffix: ' Cr',
       range: spec.log_x ? [Math.log10(xmin), Math.log10(x1)] : [x0, x1], ...(spec.log_x ? { tickvals: ticks } : {}) },
-      yaxis: { title: { text: spec.y_title }, ticksuffix: '%' }, hovermode: 'closest', legend: { orientation: 'h', y: -0.25 } }
+      yaxis: { title: { text: spec.y_title }, ticksuffix: '%' }, hovermode: 'closest', legend: { orientation: 'h', yanchor: 'top', y: -0.12 } }
     height = 440
   } else if (spec.kind === 'heatmap') {
     const z = spec.series.map((s) => s.values)

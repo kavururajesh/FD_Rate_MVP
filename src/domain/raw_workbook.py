@@ -163,3 +163,31 @@ def load(rebuild: bool = False):
             return None, None
         build_dataset(path)
     return json.loads(mf.read_text(encoding="utf-8")), pd.read_csv(d / "rates.csv")
+
+
+def update_from_live(live: pd.DataFrame, target: Path | None = None) -> dict:
+    """Refresh the Raw data set with the latest Live rates of the Raw workbook's own sources (the 6 banks / 9 tables above).
+
+    Only sources read fresh in that check are replaced; a source that was carried forward (status 'stale') keeps its
+    previous Raw rows, so Raw never loses a bank. The previous file is kept as a dated backup, and the result passes the
+    same checks as any Raw file before it is written."""
+    target = Path(target or S.RAW_STANDARD)
+    ids = [m["id"] for m in RAW_SOURCES.values()]
+    old = read_standard(target) if target.exists() else convert(S.RAW_WORKBOOK)
+    fresh = live[live.source_id.isin(ids) & (live.status != "stale")]
+    updated = sorted(set(fresh.source_id))
+    kept = sorted(set(ids) - set(updated))
+    new = pd.concat([fresh[COLUMNS], old[old.source_id.isin(kept)][COLUMNS]], ignore_index=True)
+    new["effective"] = new["effective"].fillna("").astype(str)
+    problems = validate_standard(new)
+    if problems:
+        raise RawWorkbookError("the updated Raw data failed its checks: " + "; ".join(problems))
+    backup = None
+    if target.exists():
+        backup = target.parent / "archive" / f"{target.stem}_{now_iso()[:19].replace(':', '').replace('-', '')}.csv"
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        backup.write_bytes(target.read_bytes())
+    new.sort_values(["source_id", "d_lo", "amt_lo"]).to_csv(target, index=False)
+    if target.resolve() == active_path().resolve():
+        load(rebuild=True)
+    return dict(updated=updated, kept=kept, rows=int(len(new)), file=str(target), backup=str(backup) if backup else "", active=str(active_path()))

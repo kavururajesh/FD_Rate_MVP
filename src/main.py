@@ -3,6 +3,7 @@ web             start the web app (React) at http://localhost:8000
 api             start the REST API (same server)
 refresh         run the data agents once (prints the live trace)
 approve RUN_ID  approve a staged run
+raw-update [RUN_ID]  refresh the Raw data (the workbook's 6 banks) from the latest Live check; previous file backed up
 ask "question"  ask the analyst
 check SOURCE_ID open one source and show its tables (use before enabling a live source)
 check-all [N]  open EVERY source in parallel (N workers, default from .env) and report which ones are reachable and have tables
@@ -57,6 +58,21 @@ def main(argv=None):
         ctx = svc.refresh(callback=lambda e: print(f"[{e.agent}] {e.kind}: {e.text[:200]}"))
         print(f"\nRun {ctx.run_id}: {ctx.status}\n{ctx.brief}")
         return 2 if ctx.status == "blocked" else 0  # non-zero exit lets a scheduler flag a failed refresh
+    if cmd == "raw-update":
+        from src.domain import raw_workbook
+
+        rid = rest[0] if rest else next((r for r in svc.store.list_runs(50).query("mode == 'live'").run_id), None)
+        if not rid:
+            print("no Live check found - run run_refresh.bat first")
+            return 1
+        res = raw_workbook.update_from_live(svc.store.load_rates(rid))
+        print(f"Raw data updated from Live check {rid}: {res['rows']} rates")
+        print("  refreshed:", ", ".join(res["updated"]) or "none")
+        print("  kept from the previous Raw data (not read fresh in that check):", ", ".join(res["kept"]) or "none")
+        print("  file:", res["file"], "| backup:", res["backup"] or "-")
+        if res["file"] != res["active"]:
+            print("  note: the app reads", res["active"], "- an uploaded Raw file takes precedence")
+        return 0
     if cmd == "approve" and rest:
         svc.approve(rest[0])
         print("published", rest[0])

@@ -34,10 +34,11 @@ banks:
   scraper: sber
   note: Our own rates. A refresh is blocked if these cannot be read.
   sources:
-  - {id: sber_corporate, product: corporate, status: current, url: 'https://sber.bank.in/customer-information/tariffs-and-conditions', expect: {min_rows: 20}}
+  - {id: sber_corporate, product: corporate, status: current, url: 'https://sber.bank.in/customer-information/tariffs-and-conditions', expect: {min_rows: 20},
+     note: 'Tariffs and conditions page: only the "Fixed Deposit Rates" table is read (Tenor x amount bands). Confirmed by the business on 03-Dec-2026.'}
   - {id: sber_fd_product, product: corporate_fd_page, status: current, kind: browser, scraper: '', enabled: false,
      url: 'https://sber.bank.in/bank-services/fixed-deposit-for-corporate-clients',
-     note: 'Product page (confirms corporate eligibility, links to the rate matrix). Holds no rate table - reference only.'}
+     note: 'Corporate FD product page (a 2-band summary table). Reference only - the tariffs page is the rate source.'}
 
 - id: hdfc
   name: HDFC

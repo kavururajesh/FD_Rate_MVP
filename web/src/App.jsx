@@ -28,12 +28,12 @@ class Boundary extends Component {
   }
 }
 
-/** Says where the numbers come from, so a historical workbook rate is never read as today's market rate. */
+/** Says where the numbers come from, so a Raw (reference) rate is never read as today's market rate. */
 function DataNotice({ meta, mode }) {
   if (!meta.has_data) return null
   if (mode === 'raw') return (
     <div className="data-notice warn" role="note"><Icon name="info" size={16} />
-      <span><b>Raw = historical reference workbook</b>{meta.as_of ? <> (Sberbank rates as of {meta.as_of})</> : null}. These are not current market rates - switch to <b>Live</b> for rates read from the banks' websites.</span></div>)
+      <span><b>Raw = reference data set</b>{meta.as_of ? <> (Sberbank rates as of {meta.as_of})</> : null}, updated from a Live check when the business asks. For the rates read from the banks' websites today, switch to <b>Live</b>.</span></div>)
   if (meta.sber_stale) return (
     <div className="data-notice warn" role="note"><Icon name="info" size={16} />
       <span><b>Sberbank's page could not be read in the last refresh.</b> Its last verified rates{meta.as_of ? <> (as of {meta.as_of})</> : null} are shown only with "Older rates" switched on.</span></div>)

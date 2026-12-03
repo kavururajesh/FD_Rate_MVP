@@ -25,7 +25,7 @@ export default function Overview({ meta, mode, f, setF, opts, theme }) {
               <div className="hero card">
                 <div className="hero-ico"><Icon name="trend" /></div>
                 <div className="hero-text">
-                  <div className="hero-kicker">{d.selected.band} · {tenor} · {mode === 'live' ? 'Live - official bank pages' : 'Raw - historical workbook'}{meta.as_of ? ` · Sberbank as of ${meta.as_of}` : ''}</div>
+                  <div className="hero-kicker">{d.selected.band} · {tenor} · {mode === 'live' ? 'Live - official bank pages' : 'Raw - reference data'}{meta.as_of ? ` · Sberbank as of ${meta.as_of}` : ''}</div>
                   <div className="hero-line">{h.sb_rate == null ? <>No Sberbank rate in this view. If its rates are marked as older, switch on <b>Older rates</b> under "Include rates from".</>
                     : <>Sberbank pays <b>{rate(h.sb_rate)}</b> and ranks <b>{h.rank} of {h.ranked}</b> banks{h.peer_median != null && <> - <b>{bps(h.gap_median_bps)} bps</b> ({h.gap_median_bps >= 0 ? 'above' : 'below'} the market median of {rate(h.peer_median)})</>}.</>}</div>
                 </div>

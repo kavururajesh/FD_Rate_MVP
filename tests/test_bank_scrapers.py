@@ -226,3 +226,28 @@ def test_idfc_finds_the_current_sheet_on_the_rate_page():
     )
     assert idfc.current_sheet_url(html) == idfc.URL  # newest 'wef' date wins; other products ignored
     assert idfc.current_sheet_url("<p>no links</p>") == ""
+
+
+def test_sber_reads_only_the_fixed_deposit_rates_table_of_the_tariffs_page():
+    """The business's Sources sheet: the tariffs page is the 'full Sber matrix'. Only its 'Fixed Deposit Rates' table is read -
+    a bigger table elsewhere on the page must never be picked instead."""
+    from src.config import settings as S
+    from src.domain import market as M
+    from src.scrapers.adapter import to_canonical
+    from src.scrapers.banks import sber
+    from src.tools.sources import load_sources
+
+    src = next(s for s in load_sources(S.BANKS_FILE) if s.id == "sber_corporate")
+    assert sber.URL == src.url == "https://sber.bank.in/customer-information/tariffs-and-conditions"
+    html = (FIX / "sber_tariffs_2026-10-21.html").read_text(encoding="utf-8")
+    tables, _ = sber.tables_from_html(html)
+    assert len(sber.tables_to_card(tables)[0]) == 8  # without the section rule the bigger, unrelated table would win
+    bands, body = sber.section_card_from_html(html)
+    assert len(bands) == 6 and bands[0] == "Less than INR 3 crore" and len(body) == 10
+    df = to_canonical(pd.DataFrame(sber.to_rows((bands, body), "2026-10-21", src.url)), src, "sber")
+    assert len(df) == 60
+    r = M.scenarios(df, [11.5, 175], [90, 365], S.DEFAULT_STATUSES, "callable")["rows"]
+    at = {(x.amount, x.tenor_days): x.rate for x in r[r.bank == "Sberbank"].itertuples()}
+    assert at[(11.5, 365)] == 7.0 and at[(175, 90)] == 8.5  # as published: 10-25 Cr 1 year 7.00%; 100 Cr+ 31-90 days 8.50%
+    full = M.scenarios(df, None, S.MARKET_TENORS, S.DEFAULT_STATUSES, "callable")["rows"]
+    assert int((full.match_quality == "Conflicting overlap").sum()) == 0

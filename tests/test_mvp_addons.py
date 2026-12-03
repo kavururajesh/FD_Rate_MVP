@@ -87,4 +87,5 @@ def test_sberbank_pricing_matches_the_reference_workbook_sheet1(client):
     assert small["120d"] == 5.0 and small["210d"] == 1.25  # 91-180d 5%, 181-240d only 1.25%
     assert big["240d"] == 8.5 and big["270d"] == 4.5 and big["1y"] == 4.0  # Rs100Cr+: 8.5% to 240d, then 4.5%, then 4%
     assert {"89d", "90d", "91d"} <= set(d["detail"]["x"])  # the 89-90-91 day boundary is visible
-    assert "loses the lead at 91d" in d["detail"]["facts"][0] and "RBL" in d["detail"]["facts"][0]
+    # the competitor that overtakes Sberbank depends on the other banks' latest Raw rates (refreshed with raw-update)
+    assert "loses the lead at" in d["detail"]["facts"][0] and "Sberbank 6%" in d["detail"]["facts"][0]

@@ -116,11 +116,39 @@ def test_preflight_explains_blocked_pages(monkeypatch):
     assert out and all({"id", "ok", "message"} <= set(r) for r in out)
 
 
-def test_app_reads_the_standard_format_file_and_it_matches_the_shared_workbook(raw_dir):
-    """samples/raw_standard.csv is what the app uses; it must equal the conversion of the shared workbook."""
+def test_app_reads_the_standard_format_file_and_it_covers_the_shared_workbook(raw_dir):
+    """samples/raw_standard.csv is what the app uses: the shared workbook's 9 tables (6 banks), refreshed with raw-update.
+    The workbook itself still converts cleanly, and a table not refreshed since (Sberbank) still equals the workbook."""
     assert raw_workbook.active_path() == Path(S.RAW_STANDARD)
     std = raw_workbook.read_standard(S.RAW_STANDARD)
     conv = raw_workbook.convert(S.RAW_WORKBOOK)
-    key = ["source_id", "amt_label", "tenor_label"]
-    a, b = std.sort_values(key).reset_index(drop=True), conv.sort_values(key).reset_index(drop=True)
-    assert len(a) == len(b) and (a.rate.values == b.rate.values).all() and (a.amt_lo.values == b.amt_lo.values).all()
+    assert set(std.source_id) == set(conv.source_id) == {m["id"] for m in raw_workbook.RAW_SOURCES.values()}
+    key = ["amt_label", "tenor_label"]
+    latest = std.groupby("source_id").effective.max()
+    for sid in sorted(latest[latest <= "2026-10-21"].index):  # tables not refreshed since the workbook (latest date unchanged)
+        a = std[std.source_id == sid].sort_values(key).reset_index(drop=True)
+        b = conv[conv.source_id == sid].sort_values(key).reset_index(drop=True)
+        assert len(a) == len(b) and (a.rate.values == b.rate.values).all(), sid
+
+
+def test_raw_update_refreshes_only_sources_read_fresh_and_keeps_a_backup(tmp_path):
+    """raw-update: the Raw workbook's sources read fresh in a Live check replace their Raw rows; a carried-forward (stale)
+    source keeps its previous Raw rows; the old file is backed up; the result passes the Raw checks."""
+    import pandas as pd
+
+    from src.domain import raw_workbook as rw
+
+    target = tmp_path / "raw_standard.csv"
+    old = rw.read_standard(rw.S.RAW_STANDARD)
+    old.to_csv(target, index=False)
+    live = old[old.source_id.isin(["hdfc_withdrawable", "sber_corporate"])].copy()
+    live.loc[live.source_id == "hdfc_withdrawable", "rate"] += 0.25
+    live.loc[live.source_id == "hdfc_withdrawable", "effective"] = "2026-12-03"
+    live.loc[live.source_id == "sber_corporate", "status"] = "stale"  # Sberbank not read fresh: must be kept as it was
+    res = rw.update_from_live(live, target)
+    assert res["updated"] == ["hdfc_withdrawable"] and "sber_corporate" in res["kept"]
+    new = pd.read_csv(target)
+    h_old, h_new = old[old.source_id == "hdfc_withdrawable"], new[new.source_id == "hdfc_withdrawable"]
+    assert len(h_new) == len(h_old) and abs(h_new.rate.sum() - h_old.rate.sum() - 0.25 * len(h_old)) < 1e-6
+    assert (new[new.source_id == "sber_corporate"].status == "current").all() and len(new) == len(old)
+    assert (tmp_path / "archive").exists() and list((tmp_path / "archive").glob("raw_standard_*.csv"))

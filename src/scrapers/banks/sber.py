@@ -3,7 +3,7 @@
 Sber India corporate FD rates  ->  Excel      (same output layout as the HDFC and ICICI scripts)
 ================================================================================================
 Page : https://sber.bank.in/customer-information/tariffs-and-conditions
-       -> the accordion "Fixed Deposit Rates" (the script opens it) -> table: Tenor x amount bands
+       -> the accordion "Fixed Deposit Rates" (the script opens it) -> table: Tenor x amount bands. Only this table is read.
 
 Run (on the Sber laptop):
     python sber_fd_rates_to_excel.py --channel msedge --headed
@@ -198,6 +198,24 @@ def to_rows(card, effective, url):
 # --------------------------------------------------------------------------- reading the page
 JS_TABLES = """() => [...document.querySelectorAll('table')].map(t =>
     [...t.querySelectorAll('tr')].map(r => [...r.querySelectorAll('th,td')].map(c => c.innerText.trim())))"""
+JS_SECTION_TABLES = """(title) => {
+  // the heading of the section, then the smallest element around it that also contains a table: only that section is read
+  const want = title.trim().toLowerCase();
+  const heads = [...document.querySelectorAll('button,h1,h2,h3,h4,h5,summary,a,span,div,p')]
+    .filter(e => (e.innerText || '').trim().toLowerCase() === want);
+  for (const h of heads) {
+    let box = h.parentElement;
+    for (let k = 0; box && k < 8; k++, box = box.parentElement) {
+      const t = box.querySelectorAll('table,[role=table],[role=grid]');
+      if (t.length) {
+        return [...t].map(x => x.matches('table')
+          ? [...x.querySelectorAll('tr')].map(r => [...r.querySelectorAll('th,td')].map(c => c.innerText.trim()))
+          : [...x.querySelectorAll('[role=row]')].map(r => [...r.querySelectorAll('[role=columnheader],[role=cell],[role=gridcell]')].map(c => c.innerText.trim())));
+      }
+    }
+  }
+  return [];
+}"""
 JS_ROLE_TABLES = """() => [...document.querySelectorAll('[role=table],[role=grid]')].map(t =>
     [...t.querySelectorAll('[role=row]')].map(r => [...r.querySelectorAll('[role=columnheader],[role=cell],[role=gridcell]')].map(c => c.innerText.trim())))"""
 
@@ -242,7 +260,28 @@ def tables_from_html(html):
     return p.tabs, "".join(p.txt)
 
 
-def read_card(page):
+def section_card_from_html(html, title=None):
+    """A saved page: only the first rate table after the 'Fixed Deposit Rates' heading (None if the heading is not there)."""
+    title = title or ACCORDION
+    i = html.lower().find(title.lower())
+    if i < 0:
+        return None
+    return tables_to_card(tables_from_html(html[i:])[0][:1]) or tables_to_card(tables_from_html(html[i:])[0])
+
+
+def read_card(page, section_only=False):
+    # 1) only the 'Fixed Deposit Rates' section; 2) if that section cannot be found, every table on the page (old behaviour)
+    scoped = []
+    for f in page.frames:
+        try:
+            scoped += f.evaluate(JS_SECTION_TABLES, ACCORDION)
+        except Exception:
+            pass
+    card = tables_to_card(scoped)
+    if card is not None:
+        return card, f"'{ACCORDION}' section", len(scoped)
+    if section_only:  # the section may still be closed: open it before falling back to other tables
+        return None, "nothing", len(scoped)
     tables = []
     for f in page.frames:
         for js in (JS_TABLES, JS_ROLE_TABLES):
@@ -286,7 +325,7 @@ def fetch_with_browser(url, headed, channel, out_dir, stamp, cdp=""):
             except Exception:
                 pass
         page.wait_for_timeout(3000)
-        card, how, ntab = read_card(page)  # maybe it is already open
+        card, how, ntab = read_card(page, section_only=True)  # the section may already be open
         if card is None:
             loc = page.get_by_text(re.compile(r"^\s*" + re.escape(ACCORDION) + r"\s*$", re.I))
             if not loc.count():
@@ -340,7 +379,7 @@ def main():
     if a.html:
         html = Path(a.html).read_text(encoding="utf-8", errors="ignore")
         tables, text = tables_from_html(html)
-        card = tables_to_card(tables) or text_to_card(text)
+        card = section_card_from_html(html) or tables_to_card(tables) or text_to_card(text)
         source = a.html
     else:
         print(f"Opening {a.url} ...")

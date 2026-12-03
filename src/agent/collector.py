@@ -2,8 +2,8 @@
 Fast path  : known layout (approved memory spec, else the YAML layout) -> validate. No LLM, no cost.
 Self-heal  : if that fails (page changed / no layout yet) the ReAct agent inspects the page, proposes a layout spec,
              the code validates it. Healed specs are saved UNAPPROVED - a human approves them with the run."""
+
 from dataclasses import dataclass, field
-from typing import Optional
 
 import pandas as pd
 
@@ -21,9 +21,9 @@ from src.tools.sources import SourceConfig
 class CollectResult:
     source_id: str
     ok: bool
-    method: str                                  # spec_memory | spec_yaml | agent_healed | heuristic_healed | failed
-    df: Optional[pd.DataFrame] = None
-    spec: Optional[dict] = None
+    method: str  # spec_memory | spec_yaml | agent_healed | heuristic_healed | failed
+    df: pd.DataFrame | None = None
+    spec: dict | None = None
     errors: list = field(default_factory=list)
     warnings: list = field(default_factory=list)
     metrics: dict = field(default_factory=dict)
@@ -32,16 +32,25 @@ class CollectResult:
     healed: bool = False
 
     def detail(self):
-        return dict(errors=self.errors, warnings=self.warnings, metrics=self.metrics, evidence=self.evidence,
-                    effective=self.effective, spec=self.spec, healed=self.healed)
+        return dict(
+            errors=self.errors,
+            warnings=self.warnings,
+            metrics=self.metrics,
+            evidence=self.evidence,
+            effective=self.effective,
+            spec=self.spec,
+            healed=self.healed,
+        )
 
 
 class CollectorAgent:
     def __init__(self, llm, store: Store, browser, trace: Trace, evidence_dir=None):
         self.llm, self.store, self.browser, self.trace, self.evidence_dir = llm, store, browser, trace, evidence_dir
 
-    def collect(self, source: SourceConfig, run_id: str, prev: Optional[pd.DataFrame] = None) -> CollectResult:
-        say = lambda kind, text: self.trace.emit(f"collector:{source.id}", kind, text)
+    def collect(self, source: SourceConfig, run_id: str, prev: pd.DataFrame | None = None) -> CollectResult:
+        def say(kind, text):
+            return self.trace.emit(f"collector:{source.id}", kind, text)
+
         if source.kind == "pdf" and (source.discover_from or source.pinned_url):
             source, problem = self._resolve_pdf(source, say)
             if problem:
@@ -73,8 +82,9 @@ class CollectorAgent:
             # ---- self-heal ----
             say("info", "Starting self-healing agent: " + reason)
             ctx = CollectorContext(source, session, prev_src)
-            res = ReActExecutor(self.llm, build_collector_tools(ctx), "collector", f"collector:{source.id}", self.trace,
-                                S.COLLECTOR_MAX_STEPS).run(self._goal(source, reason, prev_src, info), stop_when=lambda: ctx.accepted or bool(ctx.gave_up))
+            res = ReActExecutor(self.llm, build_collector_tools(ctx), "collector", f"collector:{source.id}", self.trace, S.COLLECTOR_MAX_STEPS).run(
+                self._goal(source, reason, prev_src, info), stop_when=lambda: ctx.accepted or bool(ctx.gave_up)
+            )
             method = "agent_healed"
             if not ctx.accepted:
                 # LLM unavailable or failed: deterministic heuristic as a safety net (still validated, still needs approval)
@@ -108,8 +118,10 @@ class CollectorAgent:
     def _resolve_pdf(source: SourceConfig, say):
         """Find today's PDF from the permanent rate page. Returns (source with the resolved url, problem or None). Never guesses between equal candidates."""
         import dataclasses
+
         from src.tools import banks as registry
         from src.tools import discover
+
         if source.pinned_url:
             say("info", f"Using the PDF pinned by an administrator: {source.pinned_url}")
             return dataclasses.replace(source, url=source.pinned_url), None
@@ -127,8 +139,9 @@ class CollectorAgent:
 
     def _collect_with_scraper(self, source: SourceConfig, run_id: str, prev, say) -> CollectResult:
         """Proven path: the per-bank scraper (src/scrapers) reads the page; code validates the rows. No language model is involved."""
-        from src.scrapers import adapter
         from src.domain.validation import validate_source
+        from src.scrapers import adapter
+
         try:
             say("info", f"Opening {source.url} with the {source.scraper} scraper" + (" (browser window will open)" if S.SCRAPER_HEADED else ""))
             out = adapter.scrape(source, run_id, self.evidence_dir)
@@ -136,7 +149,10 @@ class CollectorAgent:
             check = validate_source(out.df, source.expect, prev_src)
             if out.from_cache:
                 say("warning", out.warnings[0])
-            say("observation", f"{len(out.df)} rates, {out.df.amt_label.nunique()} amount slabs, {out.df.tenor_label.nunique()} tenor rows; effective {out.effective or 'not found'} ({out.seconds}s)")
+            say(
+                "observation",
+                f"{len(out.df)} rates, {out.df.amt_label.nunique()} amount slabs, {out.df.tenor_label.nunique()} tenor rows; effective {out.effective or 'not found'} ({out.seconds}s)",
+            )
             if check["errors"]:
                 say("error", "; ".join(check["errors"]))
                 return CollectResult(source.id, False, "failed", errors=check["errors"], evidence=out.evidence, effective=out.effective)
@@ -156,8 +172,12 @@ class CollectorAgent:
     def _goal(source, reason, prev_src, info):
         ref = "no previous data for this source"
         if prev_src is not None and len(prev_src):
-            ref = (f"previously {len(prev_src)} rates, amount slabs {sorted(prev_src.amt_label.unique())[:6]}, "
-                   f"tenors {sorted(prev_src.tenor_label.unique())[:4]}..., rates {prev_src.rate.min():g}-{prev_src.rate.max():g}%")
-        return (f"Source: {source.bank} {source.product} ({source.id}), {source.kind} page, {info['n_tables']} tables on the page.\n"
-                f"Problem: {reason}\nReference: {ref}\nExpected: {source.expect or 'corporate FD rates by tenor and amount slab'}\n"
-                f"Find the right table and describe its layout.")
+            ref = (
+                f"previously {len(prev_src)} rates, amount slabs {sorted(prev_src.amt_label.unique())[:6]}, "
+                f"tenors {sorted(prev_src.tenor_label.unique())[:4]}..., rates {prev_src.rate.min():g}-{prev_src.rate.max():g}%"
+            )
+        return (
+            f"Source: {source.bank} {source.product} ({source.id}), {source.kind} page, {info['n_tables']} tables on the page.\n"
+            f"Problem: {reason}\nReference: {ref}\nExpected: {source.expect or 'corporate FD rates by tenor and amount slab'}\n"
+            f"Find the right table and describe its layout."
+        )

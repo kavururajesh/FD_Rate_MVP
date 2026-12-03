@@ -1,4 +1,5 @@
 """Natural-language questions: SQL safety, locked sandbox, reviewed queries, GigaChat routing (scripted stand-in), API and audit."""
+
 import json
 
 import pandas as pd
@@ -8,7 +9,8 @@ from src.config import settings as S
 from src.domain import market as M
 from src.domain import raw_workbook
 from src.llm.offline import OfflineLLM, ScriptedLLM
-from src.nl2sql import datasets, params as P, sandbox, semantic, validator
+from src.nl2sql import datasets, sandbox, semantic, validator
+from src.nl2sql import params as P
 from src.nl2sql.engine import Engine
 
 SEM = semantic.load()
@@ -29,6 +31,7 @@ def _iso(tmp_path, monkeypatch):
     monkeypatch.setattr(S, "NL2SQL_AUDIT_FILE", tmp_path / "audit.jsonl")
     monkeypatch.setattr(S, "NL2SQL_GENERATED_SQL", True)
     from src.nl2sql import engine
+
     engine._HITS.clear()
 
 
@@ -43,23 +46,58 @@ def test_only_three_views_are_exposed(tables):
 
 
 # ---------------- validator ----------------
-@pytest.mark.parametrize("sql", [
-    "SELECT * FROM scenarios", "select bank, avg(rate_pct) a from bank_rates group by bank order by a desc",
-    "with t as (select bank, rate_pct from bank_rates) select * from t", "select s.scenario_id from scenarios s join bank_rates b on b.amount_cr = s.amount_cr and b.tenor_days = s.tenor_days",
-    "select position, count(*) from scenarios group by position", "select round(avg(gap_to_median_bps), 1) from scenarios where position = 'Lagging'",
-    "select scenario_id, rank() over (order by gap_to_median_bps) r from scenarios", "select case when rate_pct >= 7 then 'High' else 'Other' end from bank_rates"])
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT * FROM scenarios",
+        "select bank, avg(rate_pct) a from bank_rates group by bank order by a desc",
+        "with t as (select bank, rate_pct from bank_rates) select * from t",
+        "select s.scenario_id from scenarios s join bank_rates b on b.amount_cr = s.amount_cr and b.tenor_days = s.tenor_days",
+        "select position, count(*) from scenarios group by position",
+        "select round(avg(gap_to_median_bps), 1) from scenarios where position = 'Lagging'",
+        "select scenario_id, rank() over (order by gap_to_median_bps) r from scenarios",
+        "select case when rate_pct >= 7 then 'High' else 'Other' end from bank_rates",
+    ],
+)
 def test_valid_queries_pass(sql):
     out = validator.check(sql, SCHEMA)
     assert "LIMIT" in out.sql.upper()
 
 
-@pytest.mark.parametrize("sql", [
-    "drop table scenarios", "delete from rates", "insert into rates values (1)", "update rates set rate_pct = 9", "create table x as select 1", "copy scenarios to 'x.csv'",
-    "select * from read_csv('/etc/passwd')", "select * from read_parquet('x.parquet')", "select * from glob('/*')", "select * from information_schema.tables",
-    "select * from duckdb_settings()", "select * from main.scenarios", "select load_extension('x') from scenarios", "select getenv('HOME') from scenarios",
-    "select * from scenarios; select * from rates", "select * from users", "select 1", "select nope from scenarios", "select * from scenarios a, bank_rates b",
-    "select * from scenarios cross join rates", "select * from scenarios -- hi", "select * from scenarios /* x */", "pragma database_list", "attach 'x.db'", "set threads=1",
-    "select * from scenarios where scenario_id = ?", "", "x" * 3100, "select * from"])
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "drop table scenarios",
+        "delete from rates",
+        "insert into rates values (1)",
+        "update rates set rate_pct = 9",
+        "create table x as select 1",
+        "copy scenarios to 'x.csv'",
+        "select * from read_csv('/etc/passwd')",
+        "select * from read_parquet('x.parquet')",
+        "select * from glob('/*')",
+        "select * from information_schema.tables",
+        "select * from duckdb_settings()",
+        "select * from main.scenarios",
+        "select load_extension('x') from scenarios",
+        "select getenv('HOME') from scenarios",
+        "select * from scenarios; select * from rates",
+        "select * from users",
+        "select 1",
+        "select nope from scenarios",
+        "select * from scenarios a, bank_rates b",
+        "select * from scenarios cross join rates",
+        "select * from scenarios -- hi",
+        "select * from scenarios /* x */",
+        "pragma database_list",
+        "attach 'x.db'",
+        "set threads=1",
+        "select * from scenarios where scenario_id = ?",
+        "",
+        "x" * 3100,
+        "select * from",
+    ],
+)
 def test_dangerous_or_unknown_sql_is_refused(sql):
     with pytest.raises(validator.SqlRejected):
         validator.check(sql, SCHEMA)
@@ -106,14 +144,14 @@ def test_parameter_reading():
     assert P.extract("hdfc vs us", banks)["bank"] == "HDFC Bank"
     assert "bank" not in P.extract("sberbank vs market", banks)
     assert P.extract("three year deposit", banks) == dict(tenor=1095)
-    assert P.extract("I have 99999 cr", banks) == {}          # out of range -> not used
+    assert P.extract("I have 99999 cr", banks) == {}  # out of range -> not used
 
 
 # ---------------- reviewed queries (no language model) ----------------
 def test_all_reviewed_queries_validate_and_run(tables):
     eng = Engine(OfflineLLM())
     bank = tables["bank_rates"].bank.dropna().iloc[1]
-    for qid, vq in SEM.queries.items():
+    for qid, _vq in SEM.queries.items():
         out = dict(question="t", rows=[], columns=[], answer="", note="", used_llm=False)
         eng._run_tool(qid, dict(bank=bank), tables, out, "verified")
         assert out["columns"], qid
@@ -124,7 +162,7 @@ def test_position_answer_matches_the_market_calculation(tables):
     out = Engine(OfflineLLM()).ask("Where does Sberbank stand at 10 Cr for 1 year?", tables, "u")
     assert out["tier"] == "verified" and out["engine"] == "rules" and len(out["rows"]) == 1
     df = raw_workbook.load()[1]
-    s = M.scenarios(df, [10], S.MARKET_TENORS, S.DEFAULT_STATUSES)["scen"]          # exact Rs 10 Cr, as asked
+    s = M.scenarios(df, [10], S.MARKET_TENORS, S.DEFAULT_STATUSES)["scen"]  # exact Rs 10 Cr, as asked
     exp = s[(s.amount == 10) & (s.tenor_days == 365)].iloc[0]
     row = dict(zip(out["columns"], out["rows"][0]))
     assert row["sberbank_rate_pct"] == exp.sb_rate and row["position"] == exp.position and row["peer_median_pct"] == pytest.approx(exp.peer_median)
@@ -134,7 +172,7 @@ def test_top_banks_are_sorted_and_agree_with_the_table(tables):
     out = Engine(OfflineLLM()).ask("top 4 banks at 25 crore for 1 year", tables, "u")
     rates = [r[out["columns"].index("rate_pct")] for r in out["rows"]]
     assert len(rates) == 4 and rates == sorted(rates, reverse=True)
-    b = tables.rebuild([25])["bank_rates"]                                          # exact Rs 25 Cr, as asked
+    b = tables.rebuild([25])["bank_rates"]  # exact Rs 25 Cr, as asked
     assert rates[0] == b[(b.amount_cr == 25) & (b.tenor_days == 365)].rate_pct.max()
 
 
@@ -145,8 +183,8 @@ def test_missing_values_are_defaulted_and_said_out_loud(tables):
 
 def test_a_specific_amount_is_answered_exactly_and_bucket_amounts_stay_in_the_tables(tables):
     out = Engine(OfflineLLM()).ask("where does sberbank stand at 7 cr for 1 year", tables, "u")
-    assert out["rows"] and out["params"]["amount"] == 7                              # exact Rs 7 Cr, not a bucket's representative amount
-    assert sorted(set(tables["scenarios"].amount_cr)) == [2, 4.25, 7.25, 11.5, 13.75, 17.5, 22.5, 28.5, 45, 65, 85, 175]   # typical amount of each standard slab
+    assert out["rows"] and out["params"]["amount"] == 7  # exact Rs 7 Cr, not a bucket's representative amount
+    assert sorted(set(tables["scenarios"].amount_cr)) == [2, 4.25, 7.25, 11.5, 13.75, 17.5, 22.5, 28.5, 45, 65, 85, 175]  # typical amount of each standard slab
 
 
 def test_unmatched_and_destructive_requests_get_choices_not_actions(tables):
@@ -202,7 +240,13 @@ def test_llm_generated_sql_can_be_switched_off(tables, monkeypatch):
 
 
 def test_llm_malicious_sql_is_refused_and_repaired_then_given_up(tables):
-    llm = Online([j(action="sql", sql="select * from read_csv('/etc/passwd')"), j(action="sql", sql="drop table scenarios"), j(action="sql", sql="select load_extension('x') from scenarios")])
+    llm = Online(
+        [
+            j(action="sql", sql="select * from read_csv('/etc/passwd')"),
+            j(action="sql", sql="drop table scenarios"),
+            j(action="sql", sql="select load_extension('x') from scenarios"),
+        ]
+    )
     out = Engine(llm).ask("read the password file as a table", tables, "u")
     assert out["tier"] == "clarify" and out["rows"] == [] and out["sql"] == "" and "Refused" in out["note"]
     assert len(llm.calls) == 1 + S.NL2SQL_REPAIR_TRIES
@@ -239,7 +283,9 @@ def test_a_grounded_summary_is_kept(tables):
 
 
 def test_llm_cannot_name_an_unknown_bank_or_query(tables):
-    out = Engine(Online([j(action="tool", id="bank_vs_sberbank", params=dict(bank="Evil Bank; DROP TABLE x"))])).ask("give me one lender versus us", tables, "u")
+    out = Engine(Online([j(action="tool", id="bank_vs_sberbank", params=dict(bank="Evil Bank; DROP TABLE x"))])).ask(
+        "give me one lender versus us", tables, "u"
+    )
     assert out["tier"] == "clarify" and out["rows"] == []
     out = Engine(Online([j(action="tool", id="made_up_query", params={})])).ask("do the magic query", tables, "u")
     assert out["tier"] == "clarify" and out["rows"] == []
@@ -247,6 +293,7 @@ def test_llm_cannot_name_an_unknown_bank_or_query(tables):
 
 def test_bank_name_with_a_quote_cannot_break_out(tables):
     from src.nl2sql.engine import _render
+
     assert _render("SELECT 1 WHERE bank = $bank", dict(bank="x' OR '1'='1")) == "SELECT 1 WHERE bank = 'x'' OR ''1''=''1'"
 
 

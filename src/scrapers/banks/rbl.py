@@ -14,6 +14,7 @@ Run:   python -m src.scrapers.banks.rbl --out-dir out                 (downloads
 Output: rbl_fd_rates_<date>.xlsx (Rates, Rate card, Run info) + the two PDFs as proof.
 Amounts 'Rs.3 Cr to Rs.3.50 Cr' / 'Above Rs.3.50 Cr to Rs.4 Cr' are stored so that exactly 3.50 Cr gets the first slab (see pdf_grid.py).
 """
+
 import argparse
 import re
 import sys
@@ -27,10 +28,10 @@ from src.scrapers.common import pdf_grid as G
 # Since 01-Dec-2026 RBL publishes ONE bulk-FD PDF per customer type on https://www.rbl.bank.in/interest-rates (Individual / Financial /
 # Non-Financial customers), each with callable and non-callable side by side. Corporates = Non-Financial customers.
 # (The older per-product PDFs .../pdfs/callable-bulk-fd-rates.pdf and .../pdfs/non-callable-bulk-fd-rates.pdf were withdrawn: HTTP 403.)
-COMBINED_URL = "https://webassets.rbl.bank.in/document/bulk-fixed-deposit-rates/non-financial-customers.pdf"   # must match config/banks.yaml
+COMBINED_URL = "https://webassets.rbl.bank.in/document/bulk-fixed-deposit-rates/non-financial-customers.pdf"  # must match config/banks.yaml
 URLS = {"nonfinancial": COMBINED_URL}
 PRODUCTS = ("callable", "noncallable")
-EXPECT_ROWS, EXPECT_COLS = 20, 8             # sanity floor per product: today 23 tenors x 10 slabs (old per-product PDFs: 23 x 17)
+EXPECT_ROWS, EXPECT_COLS = 20, 8  # sanity floor per product: today 23 tenors x 10 slabs (old per-product PDFs: 23 x 17)
 
 
 def product_of(title: str):
@@ -56,7 +57,10 @@ def split_products(g):
         return None
     k = restart[0]
     left, right = ("callable", "noncallable") if m_c.start() < m_n.start() else ("noncallable", "callable")
-    half = lambda a, b, prod: dict(g, columns=[c.lstrip("+ ") for c in g["columns"][a:b]], rows=[(t, v[a:b]) for t, v in g["rows"]], product=prod)
+
+    def half(a, b, prod):
+        return dict(g, columns=[c.lstrip("+ ") for c in g["columns"][a:b]], rows=[(t, v[a:b]) for t, v in g["rows"]], product=prod)
+
     return [half(0, k, left), half(k, len(g["columns"]), right)]
 
 
@@ -69,7 +73,9 @@ def read_pdf(data: bytes, source: str):
     rows, cover, prods, eff = [], [], [], ""
     for g in parts:
         r, c, p, eff = _read_grid(g, source)
-        rows += r; cover += c; prods.append(p)
+        rows += r
+        cover += c
+        prods.append(p)
     return rows, cover, prods, eff
 
 
@@ -91,10 +97,24 @@ def _read_grid(g, source: str):
     for (tenor, vals), (_, lo, hi) in zip(g["rows"], days):
         for b, v in zip(bands, vals):
             if v is None:
-                continue                                   # NA = not offered
-            out.append(dict(source_id=f"rbl_{prod}", bank="RBL", product=prod, status="official_rate_table", effective=eff,
-                            amount_band=b["label"], tenor_label=tenor, amount_min_cr=b["amount_min_cr"], amount_max_cr=b["amount_max_cr"],
-                            tenor_min_days=lo, tenor_max_days=hi, rate_pct=v, source_url=source))
+                continue  # NA = not offered
+            out.append(
+                dict(
+                    source_id=f"rbl_{prod}",
+                    bank="RBL",
+                    product=prod,
+                    status="official_rate_table",
+                    effective=eff,
+                    amount_band=b["label"],
+                    tenor_label=tenor,
+                    amount_min_cr=b["amount_min_cr"],
+                    amount_max_cr=b["amount_max_cr"],
+                    tenor_min_days=lo,
+                    tenor_max_days=hi,
+                    rate_pct=v,
+                    source_url=source,
+                )
+            )
     cover.append(f"{prod}: {len(g['rows'])} tenor rows x {len(bands)} amount slabs = {len(out)} rates, effective {eff or 'NOT FOUND'} ('{g['title']}')")
     cover += [f"{prod}: {n}" for n in notes]
     return out, cover, prod, eff
@@ -112,7 +132,8 @@ def main(argv=None):
     ap.add_argument("--headed", action="store_true", help="accepted for compatibility (no browser is needed)")
     ap.add_argument("--channel", default="", help="accepted for compatibility (no browser is needed)")
     a = ap.parse_args(argv)
-    out_dir = Path(a.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(a.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d")
     docs = []
     if a.pdf:
@@ -123,13 +144,16 @@ def main(argv=None):
             try:
                 data = G.http_get(url).content
             except Exception as e:
-                print(f"  could not download: {str(e).splitlines()[0][:150]}"); continue
+                print(f"  could not download: {str(e).splitlines()[0][:150]}")
+                continue
             (out_dir / f"rbl_{prod}_{stamp}.pdf").write_bytes(data)
             docs.append((data, url))
     rows, cover, seen = [], [], []
     for data, src in docs:
         r, c, prods, _ = read_pdf(data, src)
-        rows += r; cover += c; seen += prods
+        rows += r
+        cover += c
+        seen += prods
     missing = [p for p in PRODUCTS if p not in seen or not any(x["product"] == p for x in rows)]
     if missing:
         cover.append(f"MISSING product(s): {', '.join(missing)}")
@@ -140,10 +164,14 @@ def main(argv=None):
     if not rows:
         sys.exit("No rates saved. See the messages above.")
     df = pd.DataFrame(rows).drop_duplicates(["product", "amount_band", "tenor_label"], keep="first")
-    info = [("Source", ", ".join(s for _, s in docs)), ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
-            ("Effective dates", ", ".join(sorted(set(df.effective)))), ("Rows saved", len(df)),
-            ("Amount rule", "amount_min_cr <= deposit < amount_max_cr; 'Above X' starts at X + 0.000001 Cr, 'to Y' ends at Y + 0.000001 Cr."),
-            ("Tenor rule", "1 month = 30 days, 12/24/36/60 months = 1/2/3/5 years; 'less than X' ends one day before X.")] + [("Coverage check", c) for c in cover]
+    info = [
+        ("Source", ", ".join(s for _, s in docs)),
+        ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
+        ("Effective dates", ", ".join(sorted(set(df.effective)))),
+        ("Rows saved", len(df)),
+        ("Amount rule", "amount_min_cr <= deposit < amount_max_cr; 'Above X' starts at X + 0.000001 Cr, 'to Y' ends at Y + 0.000001 Cr."),
+        ("Tenor rule", "1 month = 30 days, 12/24/36/60 months = 1/2/3/5 years; 'less than X' ends one day before X."),
+    ] + [("Coverage check", c) for c in cover]
     xlsx = out_dir / f"rbl_fd_rates_{stamp}.xlsx"
     G.write_excel(xlsx, df, info)
     print(f"\nSaved {len(df)} rates  ->  {xlsx.resolve()}")

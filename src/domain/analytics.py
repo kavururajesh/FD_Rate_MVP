@@ -1,12 +1,12 @@
 """All comparison maths. Pure functions on the rates table - no UI, no AI. Every number shown anywhere comes from here."""
+
 import numpy as np
 import pandas as pd
-
-from src.utils.helpers import clean
 
 from src.config.settings import DEFAULT_STATUSES, SBER, TENOR_GRID
 from src.domain.buckets import amount_buckets
 from src.domain.parsing import fmt_day
+from src.utils.helpers import clean
 
 
 # ---------- helpers ----------
@@ -32,7 +32,7 @@ def rates_at(df, amount, day, statuses=DEFAULT_STATUSES):
         return pd.DataFrame(columns=cols)
     m["name"] = [_label(s, t) for s, t in zip(m.series, m.status)]
     conflicting = m.groupby("name")["rate"].transform(lambda r: r.round(4).nunique() > 1)
-    m = m[~conflicting]                                              # records that disagree for this cell are blocked, never resolved with MAX
+    m = m[~conflicting]  # records that disagree for this cell are blocked, never resolved with MAX
     if m.empty:
         return pd.DataFrame(columns=cols)
     m = m.sort_values("rate", ascending=False).drop_duplicates("name").reset_index(drop=True)
@@ -48,26 +48,21 @@ def grid_long(df, amounts, days, statuses=DEFAULT_STATUSES):
     names = np.array([_label(s, t) for s, t in zip(d.series, d.status)])
     series, lo, hi, a, b, r = d.series.values, d.amt_lo.values, d.amt_hi.values, d.d_lo.values, d.d_hi.values, d.rate.values
     idx, am, dy = [], [], []
-    for amt in amounts:                                              # collect matching row positions only; build ONE frame at the end
+    for amt in amounts:  # collect matching row positions only; build ONE frame at the end
         for day in days:
             i = np.flatnonzero((lo <= amt) & (amt < hi) & (a <= day) & (day <= b))
             if len(i):
-                idx.append(i); am.append(np.full(len(i), amt, dtype=object)); dy.append(np.full(len(i), day, dtype=object))
+                idx.append(i)
+                am.append(np.full(len(i), amt, dtype=object))
+                dy.append(np.full(len(i), day, dtype=object))
     if not idx:
         return pd.DataFrame(columns=["amount", "day", "name", "series", "rate"])
     i = np.concatenate(idx)
-    f = pd.DataFrame({"amount": np.concatenate(am), "day": np.concatenate(dy), "name": names[i], "series": series[i],
-                      "r4": np.round(r[i].astype(float), 4)})
+    f = pd.DataFrame({"amount": np.concatenate(am), "day": np.concatenate(dy), "name": names[i], "series": series[i], "r4": np.round(r[i].astype(float), 4)})
     g = f.groupby(["amount", "day", "name", "series"], as_index=False, sort=True)["r4"].agg(["min", "max"])
-    g["rate"] = np.where(g["min"] == g["max"], g["min"], np.nan)    # same rule as _single_rate: overlapping records that DISAGREE give no rate
+    g["rate"] = np.where(g["min"] == g["max"], g["min"], np.nan)  # overlapping records that DISAGREE give no rate, never the MAX
     g = g[["amount", "day", "name", "series", "rate"]]
-    return g.dropna(subset=["rate"]).reset_index(drop=True)          # conflicting overlap = no rate (same rule as domain/market.py)
-
-
-def _single_rate(rates):
-    """The rate of overlapping records: identical duplicates are fine; records that DISAGREE block the cell (NaN), never MAX."""
-    vals = {round(float(r), 4) for r in rates if pd.notna(r)}
-    return vals.pop() if len(vals) == 1 else np.nan
+    return g.dropna(subset=["rate"]).reset_index(drop=True)  # conflicting overlap = no rate (same rule as domain/market.py)
 
 
 def amount_points(df, statuses=DEFAULT_STATUSES):
@@ -103,8 +98,8 @@ def curve(df, amount, statuses=DEFAULT_STATUSES, days=TENOR_GRID):
 def scorecard(df, statuses=DEFAULT_STATUSES):
     """% of (amount, tenor) points where Sber is the highest or tied-highest, by deposit size and tenor group."""
     c = comparison(df, None, TENOR_GRID, statuses).dropna(subset=["gap"]).copy()
-    c["Tenor"] = pd.cut(c["day"], [0, 91, 366, 10 ** 6], right=False, labels=["Short (up to 90 days)", "Medium (91 days to 1 year)", "Long (over 1 year)"])
-    c["Deposit size"] = pd.cut(c["amount"], [0, 3, 10, 25, 10 ** 6], right=False, labels=["Under ₹3Cr", "₹3Cr to <10Cr", "₹10Cr to <25Cr", "₹25Cr and above"])
+    c["Tenor"] = pd.cut(c["day"], [0, 91, 366, 10**6], right=False, labels=["Short (up to 90 days)", "Medium (91 days to 1 year)", "Long (over 1 year)"])
+    c["Deposit size"] = pd.cut(c["amount"], [0, 3, 10, 25, 10**6], right=False, labels=["Under ₹3Cr", "₹3Cr to <10Cr", "₹10Cr to <25Cr", "₹25Cr and above"])
     c["win"] = (c["gap"] >= 0) * 100.0
     return c.pivot_table(index="Deposit size", columns="Tenor", values="win", aggfunc="mean", observed=False).round(0)
 
@@ -137,7 +132,9 @@ def key_findings(df, amount, statuses=DEFAULT_STATUSES):
     sz = comparison(df, None, [60], statuses).dropna(subset=["sber"])
     if len(sz) > 1:
         lo, hi = sz.loc[sz.sber.idxmin()], sz.loc[sz.sber.idxmax()]
-        out.append(f"Deposit size matters: at 60 days Sberbank pays {lo.sber:g}% for {band.get(lo.amount)} but {hi.sber:g}% for {band.get(hi.amount)} ({hi.sber - lo.sber:.2f} pp spread).")
+        out.append(
+            f"Deposit size matters: at 60 days Sberbank pays {lo.sber:g}% for {band.get(lo.amount)} but {hi.sber:g}% for {band.get(hi.amount)} ({hi.sber - lo.sber:.2f} pp spread)."
+        )
     d = df[df.status.isin(statuses) & (df.status != "current")].drop_duplicates(["series", "status"])
     if len(d):
         out.append("Comparison includes non-current sources: " + "; ".join(_label(s, t) for s, t in zip(d.series, d.status)) + ".")
@@ -146,7 +143,9 @@ def key_findings(df, amount, statuses=DEFAULT_STATUSES):
 
 def source_status(df):
     g = df.groupby(["series", "status", "effective"]).agg(rows=("rate", "size"), min_rate=("rate", "min"), max_rate=("rate", "max")).reset_index()
-    return g.rename(columns={"series": "Bank / product", "status": "Status", "effective": "Effective date", "rows": "Rates", "min_rate": "Min %", "max_rate": "Max %"})
+    return g.rename(
+        columns={"series": "Bank / product", "status": "Status", "effective": "Effective date", "rows": "Rates", "min_rate": "Min %", "max_rate": "Max %"}
+    )
 
 
 def facts(df, amount, statuses=DEFAULT_STATUSES):
@@ -157,31 +156,15 @@ def facts(df, amount, statuses=DEFAULT_STATUSES):
     band = amount_points(df, statuses)[1]
     gap.index = [band.get(a, f"₹{a:g} Cr") for a in gap.index]
     gap.columns = [fmt_day(d) for d in gap.columns]
-    return clean({
-        "selected_amount_cr": amount,
-        "sber_rate_by_tenor": {fmt_day(r.day): r.sber for r in c.itertuples()},
-        "best_peer_by_tenor": {fmt_day(r.day): {"bank": r.best_peer, "rate": r.best_rate, "sber_minus_peer_pp": r.gap} for r in c.itertuples()},
-        "gap_grid_pp_by_amount_and_tenor": gap.to_dict("index"),
-        "sber_win_share_pct": scorecard(df, statuses).to_dict("index"),
-        "key_findings": key_findings(df, amount, statuses),
-        "data_as_of": df.groupby("series")["effective"].first().to_dict(),
-        "non_current_sources": sorted({_label(s, t) for s, t in zip(df.series, df.status) if t != "current"}),
-    })
-
-
-def bundle(df, prev, amount, statuses=DEFAULT_STATUSES):
-    """Everything the UI and the Excel report need, in one call."""
-    from src.domain.validation import diff_runs
-    full = comparison(df, None, TENOR_GRID, statuses)
-    gap = full.pivot(index="amount", columns="day", values="gap")
-    band = amount_points(df, statuses)[1]
-    gap.index = [band.get(a, f"₹{a:g} Cr") for a in gap.index]          # rows are the common amount buckets, labelled
-    return {
-        "curve": curve(df, amount, statuses),
-        "gap": gap,
-        "score": scorecard(df, statuses),
-        "findings": key_findings(df, amount, statuses),
-        "facts": facts(df, amount, statuses),
-        "changes": diff_runs(df, prev),
-        "sources": source_status(df),
-    }
+    return clean(
+        {
+            "selected_amount_cr": amount,
+            "sber_rate_by_tenor": {fmt_day(r.day): r.sber for r in c.itertuples()},
+            "best_peer_by_tenor": {fmt_day(r.day): {"bank": r.best_peer, "rate": r.best_rate, "sber_minus_peer_pp": r.gap} for r in c.itertuples()},
+            "gap_grid_pp_by_amount_and_tenor": gap.to_dict("index"),
+            "sber_win_share_pct": scorecard(df, statuses).to_dict("index"),
+            "key_findings": key_findings(df, amount, statuses),
+            "data_as_of": df.groupby("series")["effective"].first().to_dict(),
+            "non_current_sources": sorted({_label(s, t) for s, t in zip(df.series, df.status) if t != "current"}),
+        }
+    )

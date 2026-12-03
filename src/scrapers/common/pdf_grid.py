@@ -9,24 +9,24 @@ Conventions (same as the other scrapers and src/domain/parsing.py):
       'Rs.3 Cr to Rs.3.50 Cr' -> 3 .. 3.50 included          'Above Rs.3.50 Cr to Rs.4 Cr' / '> Rs. 5 crore - 10 crore' -> 3.50 excluded .. 4 included
       '> Rs. 27.50 crs. <= 27.75 crs.' -> 27.50 excluded .. 27.75 included        'Above Rs. 225 Cr' / '> Rs. 750 crs' -> 225 excluded .. no limit
     'included' upper / 'excluded' lower bounds are X + 0.000001 Cr (survives the app's 6-decimal rounding)."""
+
 import io
 import re
-from typing import Dict, List, Optional
 
 import pandas as pd
 
 from src.scrapers.common import http
 
-BIG = 10 ** 9
+BIG = 10**9
 EPS_CR = 1e-6
-RATE_TOKEN = re.compile(r"^(?:\d{1,2}\.\d{1,2}%?|NA|N\.A\.)$", re.I)          # a lone '-' is NOT a rate: tenors are written '7 - 14 days'
+RATE_TOKEN = re.compile(r"^(?:\d{1,2}\.\d{1,2}%?|NA|N\.A\.)$", re.I)  # a lone '-' is NOT a rate: tenors are written '7 - 14 days'
 TITLE_LINE = re.compile(r"(?i)premature withdrawal|w\.e\.f|\(effective|interest rates on deposits|deposit rates\)")
 TENOR_TEXT = re.compile(r"\d.*\b(?:days?|months?|years?|yrs?|m|d)\b|\d+\s*(?:days|months|years)", re.I)
 RATE_RANGE = (2.0, 12.0)
 
 
 # --------------------------------------------------------------------------- labels
-def _days(token: str, unit_default: str) -> Optional[int]:
+def _days(token: str, unit_default: str) -> int | None:
     parts = re.findall(r"(\d+(?:\.\d+)?)\s*(years?|yrs?|y|months?|m|days?|d)?\b", token.lower())
     if not parts:
         return None
@@ -41,7 +41,7 @@ def parse_tenor(label: str):
     """'7 days to 10 days' (7,10)  '365 - 452 days' (365,452)  '500 days' (500,500)  '546 days to 24 months' (546,730)
     '36 M 1D to less than 60 M' (1096,1824)  '5 Year 1 Day - 8 Years' (1826,2920)"""
     s = str(label).replace("\xa0", " ").replace("–", "-").replace("—", "-").strip()
-    s = re.sub(r"\([^)]*\)", " ", s).strip()            # explanatory notes, e.g. '365 - 452 days (12 months to less than 15 months)'
+    s = re.sub(r"\([^)]*\)", " ", s).strip()  # explanatory notes, e.g. '365 - 452 days (12 months to less than 15 months)'
     s = re.sub(r"(?i)\bless than\b|\bbelow\b", "<", s)
     parts = re.split(r"\s*-\s*|\s+to\s+", s, maxsplit=1, flags=re.I)
     unit = (re.findall(r"(?i)(years?|yrs?|months?|days?|\bm\b|\bd\b|\by\b)", parts[-1]) or ["d"])[-1].lower()
@@ -54,19 +54,22 @@ def parse_tenor(label: str):
     return lo, hi
 
 
-def parse_band(label: str) -> Optional[Dict]:
+def parse_band(label: str) -> dict | None:
     """Amount-slab header -> dict(lo, hi, amount_min_cr, amount_max_cr, label) or None."""
     s = re.sub(r"\s+", " ", str(label).replace("\xa0", " ")).strip()
     s = re.sub(r"(?i)FD Rates\*+|\*+", " ", s).strip(" ()")
     nums = list(re.finditer(r"\d+(?:\.\d+)?", s))
     if not nums or not re.search(r"(?i)\bcr|crore|crs\b|rs\.?|₹", s):
         return None
-    before = lambda m: s[:m.start()].lower()
+
+    def before(m):
+        return s[: m.start()].lower()
+
     lo = float(nums[0].group())
     lo_excl = bool(re.search(r"(above|more than|over|>(?!=))\s*(rs\.?|₹|inr)?\s*$", before(nums[0])))
     if len(nums) >= 2:
         hi = float(nums[1].group())
-        between = s[nums[0].end():nums[1].start()].lower()
+        between = s[nums[0].end() : nums[1].start()].lower()
         hi_excl = bool(re.search(r"(<(?!=)|less than|below|under)\s*(rs\.?|₹|inr)?\s*$", between))
     else:
         if not lo_excl and not re.search(r"(?i)and above|& above|onwards|\+", s):
@@ -80,8 +83,11 @@ def parse_band(label: str) -> Optional[Dict]:
 
 
 def find_effective(text: str) -> str:
-    pat = re.compile(r"(?:effective|w\.?e\.?f\.?|with effect from|as (?:of|on)|valid (?:for|from)|applicable (?:for|from))\W{0,25}"
-                     r"(\d{1,2}(?:st|nd|rd|th)?[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4})", re.I)
+    pat = re.compile(
+        r"(?:effective|w\.?e\.?f\.?|with effect from|as (?:of|on)|valid (?:for|from)|applicable (?:for|from))\W{0,25}"
+        r"(\d{1,2}(?:st|nd|rd|th)?[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4})",
+        re.I,
+    )
     found = []
     for m in pat.finditer(text or ""):
         raw = re.sub(r"(?<=\d)(?:st|nd|rd|th)", "", m.group(1), flags=re.I)
@@ -119,9 +125,10 @@ def _data_split(line):
     return tenor, rates
 
 
-def read_grids(pdf_bytes: bytes) -> List[Dict]:
+def read_grids(pdf_bytes: bytes) -> list[dict]:
     """Every rate grid in the PDF: dict(page, title, columns=[header text], rows=[(tenor, [rate or None per column])], problems=[...])."""
     import pdfplumber
+
     grids = []
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
         for pno, page in enumerate(pdf.pages, start=1):
@@ -134,7 +141,8 @@ def read_grids(pdf_bytes: bytes) -> List[Dict]:
                 start = i
                 block = []
                 while i < len(lines) and _data_split(lines[i]) is not None:
-                    block.append(_data_split(lines[i])); i += 1
+                    block.append(_data_split(lines[i]))
+                    i += 1
                 ncol = max(len(r) for _, r in block)
                 full = [r for _, r in block if len(r) == ncol]
                 centers = [sum((w["x0"] + w["x1"]) / 2 for w in [r[c] for r in full]) / len(full) for c in range(ncol)]
@@ -153,10 +161,10 @@ def read_grids(pdf_bytes: bytes) -> List[Dict]:
                     rows.append((" ".join(w["text"] for w in tenor), vals))
                 # header = the text lines just above the first rate row, up to the table title
                 head_lines, title = [], ""
-                for ln in reversed(lines[max(0, start - 12):start]):
+                for ln in reversed(lines[max(0, start - 12) : start]):
                     if TITLE_LINE.search(ln["text"]) or _data_split(ln) is not None:
                         title = ln["text"] if TITLE_LINE.search(ln["text"]) else ""
-                        break                               # the table title (or the previous table) ends the header zone
+                        break  # the table title (or the previous table) ends the header zone
                     head_lines.insert(0, ln)
                 cols = [[] for _ in range(ncol)]
                 for ln in head_lines:
@@ -167,17 +175,18 @@ def read_grids(pdf_bytes: bytes) -> List[Dict]:
                         c = min(range(ncol), key=lambda k: abs(centers[k] - cx))
                         if abs(centers[c] - cx) <= gap * 0.75:
                             cols[c].append(w["text"])
-                above = " ".join(l["text"] for l in lines[max(0, start - 14):start])
+                above = " ".join(line["text"] for line in lines[max(0, start - 14) : start])
                 grids.append(dict(page=pno, title=title or above[:160], context=above, columns=[" ".join(c) for c in cols], rows=rows, problems=problems))
     return grids
 
 
-def grid_checks(rows) -> List[str]:
+def grid_checks(rows) -> list[str]:
     """Tenor gaps/overlaps and odd rates."""
     out, prev = [], None
-    for (tenor, vals), (_, lo, hi) in zip(rows, tenor_days_list(rows)[0]):     # after the 'starts on the previous end day' rule
+    for (tenor, vals), (_, lo, hi) in zip(rows, tenor_days_list(rows)[0]):  # after the 'starts on the previous end day' rule
         if lo is None or hi is None or hi < lo:
-            out.append(f"unreadable tenor '{tenor}'"); continue
+            out.append(f"unreadable tenor '{tenor}'")
+            continue
         if prev is not None and lo != prev + 1:
             out.append(f"tenor gap/overlap before '{tenor}' (previous row ends at day {prev}, this one starts at day {lo})")
         prev = hi
@@ -200,7 +209,7 @@ def tenor_days_list(rows):
     return out, notes
 
 
-def band_checks(bands) -> List[str]:
+def band_checks(bands) -> list[str]:
     out = []
     for a, b in zip(bands, bands[1:]):
         if a is None or b is None:

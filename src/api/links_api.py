@@ -7,9 +7,9 @@ Each row: id, bank, product, url, ok, code, message.
 
 Self-contained so it can be removed later: delete this file and web/src/components/LinkCheck.jsx, or set LINK_CHECK=false in .env.
 """
+
 import time
 from datetime import datetime
-from typing import Dict, List
 
 from fastapi import APIRouter, Depends
 from fastapi.concurrency import run_in_threadpool
@@ -22,7 +22,7 @@ from src.tools.sources import load_sources
 router = APIRouter(prefix="/api/links", dependencies=[Depends(require_viewer)])
 
 
-def targets() -> List[Dict]:
+def targets() -> list[dict]:
     """The pages the check opens - the same list preflight.check_all() uses: every enabled source, one row per distinct URL."""
     seen, out = set(), []
     for s in load_sources(S.BANKS_FILE):
@@ -32,12 +32,17 @@ def targets() -> List[Dict]:
     return out
 
 
-def check_all() -> Dict:
+def check_all() -> dict:
     t0 = time.perf_counter()
-    rows = preflight.check_all()                                     # the shared connection check, unchanged
-    rows.sort(key=lambda r: (r["ok"], r["bank"], r["product"]))       # problems first
-    return dict(checked_at=datetime.now().isoformat(timespec="seconds"), seconds=round(time.perf_counter() - t0, 1),
-                rows=rows, ok=sum(r["ok"] for r in rows), total=len(rows))
+    rows = preflight.check_all()  # the shared connection check, unchanged
+    rows.sort(key=lambda r: (r["ok"], r["bank"], r["product"]))  # problems first
+    return dict(
+        checked_at=datetime.now().isoformat(timespec="seconds"),
+        seconds=round(time.perf_counter() - t0, 1),
+        rows=rows,
+        ok=sum(r["ok"] for r in rows),
+        total=len(rows),
+    )
 
 
 @router.get("/targets")
@@ -48,4 +53,4 @@ def list_targets():
 
 @router.post("/check")
 async def check():
-    return await run_in_threadpool(check_all)                        # blocking requests run off the event loop
+    return await run_in_threadpool(check_all)  # blocking requests run off the event loop

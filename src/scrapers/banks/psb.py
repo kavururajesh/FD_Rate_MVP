@@ -6,6 +6,7 @@ name changes with every revision, so it is read from the page each time). The PD
     ददन = days, वर्ष (printed 'वष ि') = years, से = to/from, से अधिक = above (lower bound excluded), तक = up to (upper bound included)
 8 slabs: 3-5, above 5-10, 10-15, 15-25, 25-50, 50-75, 75-100, above 100 Cr. Excluding financial institutions.
 Run:  python -m src.scrapers.banks.psb --out-dir out"""
+
 import re
 from urllib.parse import urljoin
 
@@ -26,20 +27,25 @@ def band(text: str):
     if len(ms) >= 2:
         a, b = ms[-2], ms[-1]
         lo, hi = float(a.group(1)), float(b.group(1))
-        lo_excl = "अधिक" in text[a.end():b.start()]
+        lo_excl = "अधिक" in text[a.end() : b.start()]
         if hi <= lo:
             return None
-        return dict(lo=lo, hi=hi, amount_min_cr=lo + EPS_CR if lo_excl else lo, amount_max_cr=hi + EPS_CR,
-                    label=f"{'Above ' if lo_excl else ''}Rs {lo:g} Cr to Rs {hi:g} Cr")
+        return dict(
+            lo=lo,
+            hi=hi,
+            amount_min_cr=lo + EPS_CR if lo_excl else lo,
+            amount_max_cr=hi + EPS_CR,
+            label=f"{'Above ' if lo_excl else ''}Rs {lo:g} Cr to Rs {hi:g} Cr",
+        )
     lo = float(ms[-1].group(1))
-    if "अधिक" not in text[ms[-1].end():]:
+    if "अधिक" not in text[ms[-1].end() :]:
         return None
     return dict(lo=lo, hi=BIG, amount_min_cr=lo + EPS_CR, amount_max_cr=BIG, label=f"Above Rs {lo:g} Cr")
 
 
 def tenor(label: str) -> str:
     """Hindi tenor label -> English words the shared tenor parser reads ('2 वषिसेअधिकव 3 वष ितक' -> 'above 2 years to 3 years')."""
-    t = re.sub(r"^\s*\d+\s+", "", label)                               # serial number column
+    t = re.sub(r"^\s*\d+\s+", "", label)  # serial number column
     above = "अधिक" in t
     t = t.replace("ददन", " days ")
     t = re.sub(r"वष\s*ि?|वर्ष", " years ", t)
@@ -56,7 +62,10 @@ def collect(ctx):
     if not links:
         ctx.problem("no bulk-deposit PDF link on the page - page changed")
         return
-    stamp = lambda u: re.sub(r"\D", "", u.rsplit("/", 1)[-1])[:14]
+
+    def stamp(u):
+        return re.sub("\\D", "", u.rsplit("/", 1)[-1])[:14]
+
     url = max(links, key=stamp)
     if len(links) > 1:
         ctx.note(f"{len(links)} bulk PDFs linked; the newest by upload stamp is used: {url.rsplit('/', 1)[-1]}")
@@ -68,8 +77,9 @@ def collect(ctx):
             continue
         product = "noncallable" if re.search(r"(?i)non-callable", title) else "callable"
         labels = [tenor(t) for t, _ in g["rows"]]
-        n = ctx.add_grid(product, labels, g["columns"], [v for _, v in g["rows"]], find_effective(title), url,
-                         extra={"customer": "general"}, band_parser=band, what=product)
+        n = ctx.add_grid(
+            product, labels, g["columns"], [v for _, v in g["rows"]], find_effective(title), url, extra={"customer": "general"}, band_parser=band, what=product
+        )
         if n:
             got.add(product)
     for p in ("callable", "noncallable"):

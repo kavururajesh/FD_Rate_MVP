@@ -1,6 +1,7 @@
 """Measures the question engine on evals/nl2sql_golden.yaml, using the Raw workbook and whatever AI engine is configured.
 Decide whether to switch on AI-written SQL (NL2SQL_GENERATED_SQL=true) from this report. Exit code 1 if any case fails.
   python scripts/nl2sql_golden.py [--mode raw|live]"""
+
 import argparse
 import sys
 import tempfile
@@ -9,11 +10,11 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.config import settings as S                       # noqa: E402
-from src.domain import raw_workbook                        # noqa: E402
-from src.llm.factory import get_llm                        # noqa: E402
-from src.nl2sql import datasets                            # noqa: E402
-from src.nl2sql.engine import Engine                       # noqa: E402
+from src.config import settings as S  # noqa: E402
+from src.domain import raw_workbook  # noqa: E402
+from src.llm.factory import get_llm  # noqa: E402
+from src.nl2sql import datasets  # noqa: E402
+from src.nl2sql.engine import Engine  # noqa: E402
 
 
 def main():
@@ -25,9 +26,10 @@ def main():
     if a.mode == "raw":
         df = raw_workbook.load()[1]
     else:
-        from src.service import FDService
-        from src.memory.store import Store
         from src.datastore.files import FileStore
+        from src.memory.store import Store
+        from src.service import FDService
+
         rid, df, _ = FDService(Store(S.DATA_DIR / "memory.db"), get_llm(), FileStore(S.DATA_DIR)).data(None, "live")
         if df is None or df.empty:
             sys.exit("no live data yet - run a refresh first")
@@ -35,9 +37,11 @@ def main():
     llm = get_llm()
     online = not getattr(llm, "is_offline", True)
     eng = Engine(llm)
-    cases = yaml.safe_load(open(S.ROOT / "evals" / "nl2sql_golden.yaml", encoding="utf-8"))
+    cases = yaml.safe_load((S.ROOT / "evals" / "nl2sql_golden.yaml").read_text(encoding="utf-8"))
     ran = failed = skipped = bad_runs = 0
-    print(f"AI engine: {'online (' + getattr(llm, 'name', '?') + ')' if online else 'offline - AI-only cases are skipped'}; AI-written SQL flag: {S.NL2SQL_GENERATED_SQL}\n")
+    print(
+        f"AI engine: {'online (' + getattr(llm, 'name', '?') + ')' if online else 'offline - AI-only cases are skipped'}; AI-written SQL flag: {S.NL2SQL_GENERATED_SQL}\n"
+    )
     for c in cases:
         if c.get("needs_llm") and not online:
             skipped += 1

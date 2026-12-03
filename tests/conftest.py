@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 os.environ["LLM_MODE"] = "offline"
-os.environ.setdefault("BROWSER_CHANNEL", "msedge")   # tries installed Edge first, then bundled Chromium
+os.environ.setdefault("BROWSER_CHANNEL", "msedge")  # tries installed Edge first, then bundled Chromium
 os.environ["SOURCE_MODE"] = "local"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -13,12 +13,14 @@ import pytest
 @pytest.fixture()
 def store(tmp_path):
     from src.memory.store import Store
+
     return Store(tmp_path / "t.db")
 
 
 @pytest.fixture(scope="session")
 def fixture_site():
     from src.localsite import fixture_server
+
     fixture_server.set_drift(False)
     return fixture_server.start()
 
@@ -26,6 +28,7 @@ def fixture_site():
 @pytest.fixture()
 def browser():
     from src.tools.browser import BrowserManager, BrowserUnavailable
+
     b = BrowserManager()
     try:
         b._start()
@@ -38,4 +41,5 @@ def browser():
 @pytest.fixture()
 def files(tmp_path):
     from src.datastore.files import DatasetFiles
+
     return DatasetFiles(tmp_path / "current", tmp_path / "staging")

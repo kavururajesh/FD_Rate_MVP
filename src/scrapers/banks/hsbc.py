@@ -7,6 +7,7 @@ HSBC publishes a daily rate sheet: https://www.hsbc.bank.in/content/dam/hsbc/in/
 Slabs are in INR million (M): 30 M = Rs 3 Cr. Only slabs of INR 30 M (Rs 3 Cr) and above are kept; 'Below INR 30 M' is a retail rate.
 The T-Bill linked spreads are not rates and are not used. HSBC's page is a personal-banking page: the source is marked 'proxy'.
 Run:  python -m src.scrapers.banks.hsbc --out-dir out"""
+
 import re
 
 from src.scrapers.common.base import find_effective, run
@@ -17,12 +18,12 @@ NAME, BANK = "hsbc", "HSBC"
 URL = "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/accounts/fixed-deposits/rate-sheet.pdf"
 
 
-BULK_FROM_M = 30                       # INR 30 M = Rs 3 Cr: HSBC's own threshold for these slabs
+BULK_FROM_M = 30  # INR 30 M = Rs 3 Cr: HSBC's own threshold for these slabs
 
 
 def _bounds(text: str):
     """Explicit (lower, upper, open_ended) in INR M from one jumbled header; any of them may be missing."""
-    t = re.sub(r"\d{1,2}-[A-Za-z]{3}-\d{2,4}", " ", text)               # dates
+    t = re.sub(r"\d{1,2}-[A-Za-z]{3}-\d{2,4}", " ", text)  # dates
     toks = [(m.group(1), m.start()) for m in re.finditer(r"(?<![\d.])(\d+(?:\.\d+)?)(?![\d.])", t)]
     nums = [float(n) for n, _ in toks]
     open_ended = bool(re.search(r"(?i)\babove\b|>=", t))
@@ -42,7 +43,7 @@ def slab_bands(columns, retail_first: bool):
     raw = [_bounds(c) for c in columns]
     skip = set()
     if retail_first and raw and raw[0][1] is None and raw[0][0] == BULK_FROM_M and not raw[0][2]:
-        skip.add(0)                                                    # 'Below INR 30 M' (retail)
+        skip.add(0)  # 'Below INR 30 M' (retail)
     keep = [k for k in range(len(raw)) if k not in skip]
     lows = [raw[k][0] for k in keep]
     highs = [raw[k][1] for k in keep]
@@ -58,17 +59,28 @@ def slab_bands(columns, retail_first: bool):
         if lo is None or (hi is None and not open_) or (hi is not None and hi <= lo):
             out[k] = "unreadable"
             continue
-        out[k] = dict(lo=lo / 10, hi=BIG if hi is None else hi / 10, amount_min_cr=lo / 10, amount_max_cr=BIG if hi is None else hi / 10,
-                      label=f"INR {lo:g} M and above" if hi is None else f"INR {lo:g} M to < INR {hi:g} M")
+        out[k] = dict(
+            lo=lo / 10,
+            hi=BIG if hi is None else hi / 10,
+            amount_min_cr=lo / 10,
+            amount_max_cr=BIG if hi is None else hi / 10,
+            label=f"INR {lo:g} M and above" if hi is None else f"INR {lo:g} M to < INR {hi:g} M",
+        )
     return out
 
 
 def collect(ctx):
     pdf = ctx.get(URL, "rate-sheet.pdf")
     grids = read_grids(pdf, boundary=lambda t: bool(re.search(r"(?i)revisit later|rate valid for|daily basis", t)))
-    eff = next((find_effective(g["context"].replace("Rate Valid for", "valid for")) for g in grids
-                if find_effective(g["context"].replace("Rate Valid for", "valid for"))), "")
-    parts = {}                                                         # (product, customer) -> [(columns, rows)]
+    eff = next(
+        (
+            find_effective(g["context"].replace("Rate Valid for", "valid for"))
+            for g in grids
+            if find_effective(g["context"].replace("Rate Valid for", "valid for"))
+        ),
+        "",
+    )
+    parts = {}  # (product, customer) -> [(columns, rows)]
     for g in grids:
         c = g["context"]
         if re.search(r"(?i)t\s*bill|mibor|spread", c):
@@ -95,8 +107,17 @@ def collect(ctx):
         return
     for (product, customer), pages in parts.items():
         for page, bands, rows in pages:
-            ctx.add_grid(product, [t for t, _ in rows], bands, [v for _, v in rows], eff, URL, extra={"customer": customer},
-                         band_parser=lambda b: b, what=f"p{page} {product} {customer}")
+            ctx.add_grid(
+                product,
+                [t for t, _ in rows],
+                bands,
+                [v for _, v in rows],
+                eff,
+                URL,
+                extra={"customer": customer},
+                band_parser=lambda b: b,
+                what=f"p{page} {product} {customer}",
+            )
 
 
 if __name__ == "__main__":

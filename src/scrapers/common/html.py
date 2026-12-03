@@ -1,7 +1,7 @@
 """HTML rate tables for scrapers: every <table> with its cells (rowspan/colspan expanded) and the text written just above it (the heading
 that says 'Callable' / 'Non-callable' / which amounts). HTML comments are ignored, so old tables a bank leaves commented out are never read."""
+
 import re
-from typing import Dict, List
 
 from lxml import html as LH
 
@@ -10,14 +10,15 @@ def _text(el) -> str:
     return re.sub(r"\s+", " ", " ".join(t for t in el.itertext() if isinstance(t, str))).strip()
 
 
-def _grid(tbl) -> List[List[str]]:
+def _grid(tbl) -> list[list[str]]:
     grid, busy = {}, {}
     trs = tbl.xpath("./thead/tr|./tbody/tr|./tfoot/tr|./tr")
     for r, tr in enumerate(trs):
         c = 0
         for cell in tr.xpath("./th|./td"):
             while (r, c) in busy:
-                grid[(r, c)] = busy[(r, c)]; c += 1
+                grid[(r, c)] = busy[(r, c)]
+                c += 1
             text = _text(cell)
             try:
                 cs, rs = max(1, int(cell.get("colspan", 1) or 1)), max(1, int(cell.get("rowspan", 1) or 1))
@@ -31,7 +32,8 @@ def _grid(tbl) -> List[List[str]]:
                         busy[(r + dr, c + dc)] = text
             c += cs
         while (r, c) in busy:
-            grid[(r, c)] = busy[(r, c)]; c += 1
+            grid[(r, c)] = busy[(r, c)]
+            c += 1
     if not grid:
         return []
     nr, nc = max(k[0] for k in grid) + 1, max(k[1] for k in grid) + 1
@@ -43,21 +45,22 @@ def _context(tbl, limit=600) -> str:
     parts, size, el = [], 0, tbl
     while el is not None and size < limit:
         prev = el.getprevious()
-        while prev is not None and not isinstance(prev.tag, str):     # skip comments / processing instructions
+        while prev is not None and not isinstance(prev.tag, str):  # skip comments / processing instructions
             prev = prev.getprevious()
         if prev is None:
             el = el.getparent()
             continue
         el = prev
         if el.tag == "table":
-            break                                                      # the previous table's own text is not our heading
+            break  # the previous table's own text is not our heading
         t = _text(el)
         if t:
-            parts.append(t[-limit:]); size += len(t)
+            parts.append(t[-limit:])
+            size += len(t)
     return " ".join(reversed(parts))[-limit:]
 
 
-def tables(html: str) -> List[Dict]:
+def tables(html: str) -> list[dict]:
     """[{index, context, rows}] for every table in the page, in page order."""
     doc = LH.fromstring(html)
     out = []
@@ -68,13 +71,14 @@ def tables(html: str) -> List[Dict]:
     return out
 
 
-def grid(rows: List[List[str]], header_row: int, label_col: int, cols: List[int]):
+def grid(rows: list[list[str]], header_row: int, label_col: int, cols: list[int]):
     """(tenor labels, slab headers, values) from a table: slab names in `header_row`, tenors in `label_col`, rates in `cols`.
     Only rows below the header whose label contains a digit are rate rows."""
     from src.scrapers.common.tenor import parse_tenor
+
     heads = [rows[header_row][c] for c in cols]
     labels, values = [], []
-    for r in rows[header_row + 1:]:
+    for r in rows[header_row + 1 :]:
         lab = r[label_col].strip() if label_col < len(r) else ""
         if not lab or parse_tenor(lab)[0] is None:
             continue
@@ -83,7 +87,7 @@ def grid(rows: List[List[str]], header_row: int, label_col: int, cols: List[int]
     return labels, heads, values
 
 
-def find_row(rows: List[List[str]], pattern: str) -> int:
+def find_row(rows: list[list[str]], pattern: str) -> int:
     """Index of the first row with a cell matching `pattern` (regex, case-insensitive), or -1."""
     rx = re.compile(pattern, re.I)
     return next((i for i, r in enumerate(rows) if any(rx.search(c) for c in r)), -1)

@@ -1,7 +1,7 @@
 """Checks SQL before it is allowed near the database. Parse -> single read-only SELECT -> only approved views and columns ->
 only allow-listed functions -> no joins without a condition -> row limit added. Anything else is refused with a plain reason."""
+
 from dataclasses import dataclass
-from typing import Dict, List, Optional
 
 import sqlglot
 from sqlglot import exp
@@ -11,12 +11,74 @@ from sqlglot.optimizer.qualify import qualify
 from src.config import settings as S
 
 MAX_CHARS, MAX_TABLES, MAX_JOINS = 3000, 5, 3
-FUNCTIONS = {"avg", "sum", "min", "max", "count", "median", "stddev", "stddev_pop", "variance", "quantile_cont", "round", "abs", "floor", "ceil", "ceiling",
-             "coalesce", "nullif", "lower", "upper", "trim", "length", "concat", "greatest", "least", "cast", "try_cast", "row_number", "rank", "dense_rank",
-             "lag", "lead", "first_value", "last_value", "ntile", "if", "ifnull", "list_aggr", "string_agg", "any_value", "mode"}
-BANNED = (exp.Insert, exp.Update, exp.Delete, exp.Create, exp.Drop, exp.Alter, exp.Command, exp.Merge, exp.Set, exp.Use, exp.Copy,
-          exp.Pragma, exp.Attach, exp.Detach, exp.Into, exp.Placeholder, exp.Parameter, exp.Transaction, exp.Commit, exp.Rollback, exp.Describe,
-          exp.Show, exp.LoadData, exp.Export)
+FUNCTIONS = {
+    "avg",
+    "sum",
+    "min",
+    "max",
+    "count",
+    "median",
+    "stddev",
+    "stddev_pop",
+    "variance",
+    "quantile_cont",
+    "round",
+    "abs",
+    "floor",
+    "ceil",
+    "ceiling",
+    "coalesce",
+    "nullif",
+    "lower",
+    "upper",
+    "trim",
+    "length",
+    "concat",
+    "greatest",
+    "least",
+    "cast",
+    "try_cast",
+    "row_number",
+    "rank",
+    "dense_rank",
+    "lag",
+    "lead",
+    "first_value",
+    "last_value",
+    "ntile",
+    "if",
+    "ifnull",
+    "list_aggr",
+    "string_agg",
+    "any_value",
+    "mode",
+}
+BANNED = (
+    exp.Insert,
+    exp.Update,
+    exp.Delete,
+    exp.Create,
+    exp.Drop,
+    exp.Alter,
+    exp.Command,
+    exp.Merge,
+    exp.Set,
+    exp.Use,
+    exp.Copy,
+    exp.Pragma,
+    exp.Attach,
+    exp.Detach,
+    exp.Into,
+    exp.Placeholder,
+    exp.Parameter,
+    exp.Transaction,
+    exp.Commit,
+    exp.Rollback,
+    exp.Describe,
+    exp.Show,
+    exp.LoadData,
+    exp.Export,
+)
 
 
 class SqlRejected(Exception):
@@ -25,8 +87,8 @@ class SqlRejected(Exception):
 
 @dataclass
 class Checked:
-    sql: str                  # the SQL that may run (row limit applied)
-    views: List[str]          # approved views it reads
+    sql: str  # the SQL that may run (row limit applied)
+    views: list[str]  # approved views it reads
 
 
 def _fname(n: exp.Expression) -> str:
@@ -38,7 +100,7 @@ def _fname(n: exp.Expression) -> str:
         return type(n).__name__.lower()
 
 
-def check(sql: str, schema: Dict[str, List[str]], max_rows: Optional[int] = None) -> Checked:
+def check(sql: str, schema: dict[str, list[str]], max_rows: int | None = None) -> Checked:
     """schema = {view: [columns]}. Raises SqlRejected."""
     max_rows = max_rows or S.NL2SQL_MAX_ROWS
     sql = (sql or "").strip().rstrip(";").strip()
@@ -51,7 +113,7 @@ def check(sql: str, schema: Dict[str, List[str]], max_rows: Optional[int] = None
     try:
         parsed = sqlglot.parse(sql, read="duckdb")
     except ParseError as e:
-        raise SqlRejected(f"not valid SQL: {str(e).splitlines()[0][:160]}")
+        raise SqlRejected(f"not valid SQL: {str(e).splitlines()[0][:160]}") from e
     if len(parsed) != 1 or parsed[0] is None:
         raise SqlRejected("exactly one statement is allowed")
     tree = parsed[0]
@@ -89,13 +151,14 @@ def check(sql: str, schema: Dict[str, List[str]], max_rows: Optional[int] = None
             continue
         if name not in FUNCTIONS:
             raise SqlRejected(f"function '{name}' is not allowed")
-    try:                                                                  # binds every column to an approved view (and expands SELECT *)
-        qualified = qualify(tree.copy(), schema={v: {c: "text" for c in cols} for v, cols in schema.items()}, dialect="duckdb",
-                            validate_qualify_columns=True, identify=False)
+    try:  # binds every column to an approved view (and expands SELECT *)
+        qualified = qualify(
+            tree.copy(), schema={v: {c: "text" for c in cols} for v, cols in schema.items()}, dialect="duckdb", validate_qualify_columns=True, identify=False
+        )
     except OptimizeError as e:
-        raise SqlRejected(f"unknown column or ambiguous reference: {str(e)[:160]}")
+        raise SqlRejected(f"unknown column or ambiguous reference: {str(e)[:160]}") from e
     except Exception as e:
-        raise SqlRejected(f"could not check the query: {str(e)[:120]}")
+        raise SqlRejected(f"could not check the query: {str(e)[:120]}") from e
     final = qualified
     if isinstance(final, exp.Select):
         lim = final.args.get("limit")

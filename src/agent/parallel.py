@@ -11,11 +11,12 @@ Design (why it is safe):
 - Failure isolation. One source failing (or crashing, or timing out) never stops the others. Transient network errors are
   retried with back-off. A total deadline protects the run from a hung page.
 - workers=1 runs everything in the calling thread with the browser it was given (the old, sequential behaviour)."""
+
 import queue
 import re
 import threading
 import time
-from typing import Callable, Dict, List
+from collections.abc import Callable
 from urllib.parse import urlparse
 
 from src.agent.collector import CollectorAgent, CollectResult
@@ -58,9 +59,20 @@ class HostGate:
 
 
 class ParallelCollector:
-    def __init__(self, llm, store, trace, evidence_dir, browser_factory: Callable = None, workers: int = None,
-                 per_host: int = None, llm_limit: int = None, retries: int = None, total_deadline_s: int = None,
-                 agent_factory: Callable = None):
+    def __init__(
+        self,
+        llm,
+        store,
+        trace,
+        evidence_dir,
+        browser_factory: Callable = None,
+        workers: int = None,
+        per_host: int = None,
+        llm_limit: int = None,
+        retries: int = None,
+        total_deadline_s: int = None,
+        agent_factory: Callable = None,
+    ):
         self.store, self.trace, self.evidence_dir = store, trace, evidence_dir
         self.workers = max(1, workers if workers is not None else S.COLLECT_WORKERS)
         self.llm = LimitedLLM(llm, llm_limit if llm_limit is not None else S.COLLECT_LLM_LIMIT)
@@ -78,14 +90,14 @@ class ParallelCollector:
             t0 = time.time()
             try:
                 r = agent.collect(source, run_id, prev)
-            except Exception as e:                                           # a crash in one source must not stop the others
+            except Exception as e:  # a crash in one source must not stop the others
                 r = CollectResult(source.id, False, "failed", errors=[f"{type(e).__name__}: {e}"])
             r.metrics = dict(r.metrics or {}, seconds=round(time.time() - t0, 1), attempts=attempt)
             transient = (not r.ok) and any(_TRANSIENT.search(str(e)) for e in r.errors)
             if r.ok or not transient or attempt > self.retries:
                 return r
             self.trace.emit(f"collector:{source.id}", "warning", f"Temporary problem ({r.errors[0][:120]}); retrying ({attempt}/{self.retries})")
-            time.sleep(min(2 ** attempt, 8))
+            time.sleep(min(2**attempt, 8))
 
     # ---------- the shared worker pool ----------
     def _pool(self, sources, make_ctx, work, on_timeout, label, browser=None):
@@ -102,14 +114,14 @@ class ParallelCollector:
                 results[s.id] = work(ctx, s)
             return results
         self.trace.emit("supervisor", "info", f"{label} {len(sources)} sources in parallel with {n_workers} workers")
-        q: "queue.Queue[SourceConfig]" = queue.Queue()
+        q: queue.Queue[SourceConfig] = queue.Queue()
         for s in sources:
             q.put(s)
         lock, remaining, closed, start_errors = threading.Lock(), [len(sources)], [False], []
 
         def worker(idx: int):
             bm = None
-            try:                                                           # a browser that cannot start ends THIS worker at once
+            try:  # a browser that cannot start ends THIS worker at once
                 bm = self.browser_factory() if self.browser_factory else None
                 ctx = make_ctx(bm)
             except Exception as e:
@@ -125,14 +137,14 @@ class ParallelCollector:
             try:
                 while True:
                     with lock:
-                        if remaining[0] <= 0 or closed[0]:                 # all done, or the run's deadline has passed
+                        if remaining[0] <= 0 or closed[0]:  # all done, or the run's deadline has passed
                             return
                     try:
                         s = q.get(timeout=0.3)
                     except queue.Empty:
                         continue
                     sem = self.gate.sem(s.url)
-                    if not sem.acquire(blocking=False):                    # host busy: let another source go first
+                    if not sem.acquire(blocking=False):  # host busy: let another source go first
                         q.put(s)
                         time.sleep(0.15)
                         continue
@@ -141,7 +153,7 @@ class ParallelCollector:
                     finally:
                         sem.release()
                     with lock:
-                        if closed[0]:                                      # finished after the deadline: the run has moved on
+                        if closed[0]:  # finished after the deadline: the run has moved on
                             return
                         results[s.id] = r
                         remaining[0] -= 1
@@ -151,7 +163,7 @@ class ParallelCollector:
             finally:
                 if bm is not None:
                     try:
-                        bm.close()                                         # closed by the same thread that opened it
+                        bm.close()  # closed by the same thread that opened it
                     except Exception:
                         pass
 
@@ -159,41 +171,72 @@ class ParallelCollector:
         for t in threads:
             t.start()
         end = t0 + self.deadline
-        while time.time() < end and any(t.is_alive() for t in threads):   # returns early when every worker has stopped
+        while time.time() < end and any(t.is_alive() for t in threads):  # returns early when every worker has stopped
             for t in threads:
                 t.join(timeout=0.2)
         with lock:
-            closed[0] = True                                               # late workers may no longer write results
+            closed[0] = True  # late workers may no longer write results
             all_failed = len(start_errors) == n_workers
-            for s in sources:                                              # anything still missing timed out (or had no worker)
+            for s in sources:  # anything still missing timed out (or had no worker)
                 if s.id not in results:
                     results[s.id] = on_timeout(s, start_errors[0] if all_failed else f"timed out after {self.deadline}s")
-            results = dict(results)                                        # hand back a copy a late worker cannot touch
+            results = dict(results)  # hand back a copy a late worker cannot touch
         self.trace.emit("supervisor", "info", f"{label} finished in {time.time() - t0:.1f}s")
         return results
 
     # ---------- public ----------
-    def collect(self, sources: List[SourceConfig], run_id: str, prev, browser=None) -> Dict[str, CollectResult]:
-        return self._pool(sources, self.agent_factory, lambda agent, s: self._collect_one(agent, s, run_id, prev),
-                          lambda s, msg: CollectResult(s.id, False, "failed", errors=[msg]), "Collecting", browser)
+    def collect(self, sources: list[SourceConfig], run_id: str, prev, browser=None) -> dict[str, CollectResult]:
+        return self._pool(
+            sources,
+            self.agent_factory,
+            lambda agent, s: self._collect_one(agent, s, run_id, prev),
+            lambda s, msg: CollectResult(s.id, False, "failed", errors=[msg]),
+            "Collecting",
+            browser,
+        )
 
-    def probe(self, sources: List[SourceConfig], browser=None) -> Dict[str, dict]:
+    def probe(self, sources: list[SourceConfig], browser=None) -> dict[str, dict]:
         """Open every source (no extraction) and report what was found - used to calibrate new banks quickly."""
+
         def make_ctx(bm):
             return bm
 
         def work(bm, s):
             from src.tools.acquire import SourceSession
+
             t0 = time.time()
             sess = SourceSession(s, bm or browser)
             try:
                 info = sess.open()
-                return dict(id=s.id, bank=s.bank, kind=s.kind, ok=info["n_tables"] > 0, tables=info["n_tables"],
-                            effective=info["effective_detected"] or "", seconds=round(time.time() - t0, 1), error="")
+                return dict(
+                    id=s.id,
+                    bank=s.bank,
+                    kind=s.kind,
+                    ok=info["n_tables"] > 0,
+                    tables=info["n_tables"],
+                    effective=info["effective_detected"] or "",
+                    seconds=round(time.time() - t0, 1),
+                    error="",
+                )
             except Exception as e:
-                return dict(id=s.id, bank=s.bank, kind=s.kind, ok=False, tables=0, effective="", seconds=round(time.time() - t0, 1),
-                            error=f"{type(e).__name__}: {str(e).splitlines()[0][:140]}")
+                return dict(
+                    id=s.id,
+                    bank=s.bank,
+                    kind=s.kind,
+                    ok=False,
+                    tables=0,
+                    effective="",
+                    seconds=round(time.time() - t0, 1),
+                    error=f"{type(e).__name__}: {str(e).splitlines()[0][:140]}",
+                )
             finally:
                 sess.close()
-        return self._pool(sources, make_ctx, work, lambda s, msg: dict(id=s.id, bank=s.bank, kind=s.kind, ok=False, tables=0, effective="", seconds=0, error=msg),
-                          "Probing", browser)
+
+        return self._pool(
+            sources,
+            make_ctx,
+            work,
+            lambda s, msg: dict(id=s.id, bank=s.bank, kind=s.kind, ok=False, tables=0, effective="", seconds=0, error=msg),
+            "Probing",
+            browser,
+        )

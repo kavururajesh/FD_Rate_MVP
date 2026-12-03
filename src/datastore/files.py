@@ -4,6 +4,7 @@ Layout (all local, relative to data/ so the folder can be moved to another envir
   data/staging/<run_id>/   rates.csv, manifest.json, evidence/   <- a refresh writes here first
   data/current/            rates.csv, manifest.json, evidence/   <- the ONE live dataset the app reads
 Rule: the old dataset is deleted only after the new one is written, read back, checksum-verified, validated and swapped in."""
+
 import hashlib
 import json
 import os
@@ -11,7 +12,6 @@ import re
 import shutil
 import time
 from pathlib import Path
-from typing import Optional, Tuple
 
 import pandas as pd
 
@@ -45,7 +45,7 @@ class DatasetFiles:
         self.current = Path(current or S.CURRENT_DIR)
         self.staging = Path(staging or S.STAGING_DIR)
         self.staging.mkdir(parents=True, exist_ok=True)
-        self.previous = self.current.with_name(self.current.name + ".prev")      # last good dataset, kept for rollback
+        self.previous = self.current.with_name(self.current.name + ".prev")  # last good dataset, kept for rollback
         self.recover()
 
     def _old(self) -> Path:
@@ -103,7 +103,7 @@ class DatasetFiles:
         except PromotionError:
             raise
         except Exception as e:
-            raise PromotionError(f"staged files are missing or unreadable: {e}")
+            raise PromotionError(f"staged files are missing or unreadable: {e}") from e
         if len(df) != manifest["rows"] or list(df.columns) != COLUMNS:
             raise PromotionError("staged file does not match its manifest (row count / columns)")
         errors, _ = validate_dataset(df)
@@ -115,23 +115,23 @@ class DatasetFiles:
         """Swap the staged dataset in as the live one. The previous live files are removed only after the swap succeeded."""
         self.verify(run_id)
         new, old = self.staging_dir(run_id), self._old()
-        if old.exists():                                   # leftover from a crashed earlier swap
+        if old.exists():  # leftover from a crashed earlier swap
             shutil.rmtree(old, ignore_errors=True)
         had_current = self.current.exists()
         try:
             if had_current:
-                os.replace(self.current, old)              # step 1: move the live dataset aside (nothing deleted yet)
-            os.replace(new, self.current)                  # step 2: new dataset becomes live
+                os.replace(self.current, old)  # step 1: move the live dataset aside (nothing deleted yet)
+            os.replace(new, self.current)  # step 2: new dataset becomes live
         except Exception as e:
             if had_current and old.exists() and not self.current.exists():
-                os.replace(old, self.current)              # roll back: the previous data stays live
-            raise PromotionError(f"could not switch to the new dataset, previous data kept: {e}")
+                os.replace(old, self.current)  # roll back: the previous data stays live
+            raise PromotionError(f"could not switch to the new dataset, previous data kept: {e}") from e
         removed = []
-        if old.exists():                                   # step 3: only now delete the superseded files
+        if old.exists():  # step 3: only now delete the superseded files
             removed = [str(p.relative_to(old)) for p in old.rglob("*") if p.is_file()]
             shutil.rmtree(self.previous, ignore_errors=True)
             try:
-                os.replace(old, self.previous)             # keep one generation back so an approval can be undone (rollback)
+                os.replace(old, self.previous)  # keep one generation back so an approval can be undone (rollback)
             except OSError:
                 shutil.rmtree(old, ignore_errors=True)
         self.clean_staging(keep=())
@@ -145,8 +145,8 @@ class DatasetFiles:
                 shutil.rmtree(d, ignore_errors=True)
 
     # ---------- reading ----------
-    def manifest(self) -> Optional[dict]:
-        for _ in range(20):                                # a reader may arrive in the instant between the two renames of a swap
+    def manifest(self) -> dict | None:
+        for _ in range(20):  # a reader may arrive in the instant between the two renames of a swap
             if self.current.exists() or not self._old().exists():
                 break
             time.sleep(0.05)
@@ -154,13 +154,13 @@ class DatasetFiles:
         m = self.current / "manifest.json"
         return json.loads(m.read_text(encoding="utf-8")) if m.exists() else None
 
-    def load_current(self) -> Tuple[Optional[str], Optional[pd.DataFrame]]:
+    def load_current(self) -> tuple[str | None, pd.DataFrame | None]:
         m = self.manifest()
         if not m or not (self.current / "rates.csv").exists():
             return None, None
         return m["run_id"], pd.read_csv(self.current / "rates.csv")
 
-    def find_evidence(self, run_id: str, filename: str) -> Optional[Path]:
+    def find_evidence(self, run_id: str, filename: str) -> Path | None:
         """Evidence moves from staging to current on promotion - look in both. Names come from a URL, so anything that could
         leave the evidence folder (separators, '..', drive letters) is refused and the resolved path is checked again."""
         if not _safe_name(run_id) or not _safe_name(filename):

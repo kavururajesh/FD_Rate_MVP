@@ -1,4 +1,5 @@
 """Phase 1 safety fixes: GigaChat-only mode, crash recovery + rollback, access keys / approver identity, stricter number check, dates."""
+
 import os
 
 import pytest
@@ -9,7 +10,6 @@ from src.llm import factory
 from src.llm.offline import OfflineLLM
 from src.service import FDService
 from src.tools.acquire import detect_effective_date, effective_dates
-
 
 # ---------- numbers ----------
 EV = ["Sberbank 90d 10Cr rate 7.25", "HDFC 90d 10Cr rate 6.50"]
@@ -35,7 +35,7 @@ def test_effective_date_is_latest_not_first_and_ignores_expiry_and_future():
 # ---------- LLM policy ----------
 def test_no_third_party_model_can_be_selected(monkeypatch):
     monkeypatch.setattr(factory.GigaChatClient, "problems", lambda self: ["no certificate"])
-    assert factory.get_llm("auto").is_offline                                # GigaChat unavailable -> offline rules, never another provider
+    assert factory.get_llm("auto").is_offline  # GigaChat unavailable -> offline rules, never another provider
     with pytest.raises(ValueError):
         factory.get_llm("openrouter")
 
@@ -43,26 +43,28 @@ def test_no_third_party_model_can_be_selected(monkeypatch):
 # ---------- dataset files ----------
 def _promote(files, store, browser, rid):
     from tests.test_files import run
+
     run(store, browser, files, rid)
     FDService(store, OfflineLLM(), files).approve(rid)
 
 
 def test_crash_between_the_two_renames_is_recovered(store, browser, fixture_site, files):
     _promote(files, store, browser, "r1")
-    os.replace(files.current, files._old())                    # simulate: process died after step 1 of the swap
+    os.replace(files.current, files._old())  # simulate: process died after step 1 of the swap
     assert not files.current.exists()
-    assert files.manifest()["run_id"] == "r1"                  # reader recovers the live data instead of seeing nothing
+    assert files.manifest()["run_id"] == "r1"  # reader recovers the live data instead of seeing nothing
     assert files.current.exists()
 
 
 def test_previous_dataset_is_kept_and_rollback_works(store, browser, fixture_site, files):
     _promote(files, store, browser, "r1")
     from tests.test_files import run
+
     assert run(store, browser, files, "r2").status == "published"
     assert files.manifest()["run_id"] == "r2" and files.previous.exists()
     files.rollback()
     assert files.manifest()["run_id"] == "r1"
-    files.rollback()                                           # and forward again
+    files.rollback()  # and forward again
     assert files.manifest()["run_id"] == "r2"
 
 
@@ -74,5 +76,6 @@ def test_rollback_without_previous_fails(files):
 # ---------- access keys ----------
 def test_planner_repairs_raw_newlines_and_trailing_commas():
     from src.agent.planner import parse_action
+
     a = parse_action('```json\n{"thought": "line one\nline two", "action": "compare", "args": {"amount_cr": 10,},}\n```')
     assert a.name == "compare" and a.args == {"amount_cr": 10} and "line two" in a.thought

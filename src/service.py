@@ -1,7 +1,8 @@
 """FDService: the one façade used by the UI, the API and the CLI. Wires store + LLM + agents together."""
+
 import threading
 from collections import OrderedDict
-from typing import Callable, Optional
+from collections.abc import Callable
 
 from src.agent.analyst import AnalystAgent, Answer, commentary
 from src.agent.memory import ConversationMemory
@@ -27,19 +28,19 @@ class FDService:
         self.llm = llm or get_llm()
         self.files = files or DatasetFiles()
         self.publisher = Publisher(self.store, self.files)
-        self.memory = ConversationMemory()                      # single-user callers (CLI)
-        self._memories: "OrderedDict[str, ConversationMemory]" = OrderedDict()   # web: one conversation per signed-in person
+        self.memory = ConversationMemory()  # single-user callers (CLI)
+        self._memories: OrderedDict[str, ConversationMemory] = OrderedDict()  # web: one conversation per signed-in person
         self._mem_lock = threading.Lock()
 
     MAX_CONVERSATIONS = 200
 
-    def memory_for(self, user: Optional[str]) -> ConversationMemory:
+    def memory_for(self, user: str | None) -> ConversationMemory:
         """The conversation of one person. Never shared: one user's questions and answers must not reach another user's prompt."""
         if not user:
             return self.memory
         with self._mem_lock:
             mem = self._memories.pop(user, None) or ConversationMemory()
-            self._memories[user] = mem                          # most recently used last
+            self._memories[user] = mem  # most recently used last
             while len(self._memories) > self.MAX_CONVERSATIONS:
                 self._memories.popitem(last=False)
             return mem
@@ -52,11 +53,12 @@ class FDService:
     def sources(self):
         if S.SOURCE_MODE == "local":
             from src.localsite import fixture_server
+
             fixture_server.start()
         return load_sources()
 
     # ---------- refresh (data agents) ----------
-    def refresh(self, callback: Optional[Callable[[TraceEvent], None]] = None, only: list = None) -> RunContext:
+    def refresh(self, callback: Callable[[TraceEvent], None] | None = None, only: list = None) -> RunContext:
         if not _refresh_lock.acquire(blocking=False):
             raise RuntimeError("a refresh is already running")
         browser = BrowserManager()
@@ -78,7 +80,7 @@ class FDService:
         try:
             self.publisher.publish(run_id, by)
         except PromotionError as e:
-            raise ValueError(str(e))
+            raise ValueError(str(e)) from e
 
     def reject(self, run_id, by="reviewer"):
         run = self.store.get_run(run_id)
@@ -86,12 +88,14 @@ class FDService:
             raise ValueError(f"run {run_id} cannot be rejected")
         self.store.set_status(run_id, "rejected", by)
         import shutil
+
         shutil.rmtree(self.files.staging_dir(run_id), ignore_errors=True)
 
     # ---------- analyst ----------
     def raw_data(self):
         """(manifest, rates) of the RAW dataset = the shared reference workbook converted to our standard table."""
         from src.domain import raw_workbook
+
         return raw_workbook.load()
 
     def manifest(self, mode="live"):
@@ -105,27 +109,28 @@ class FDService:
         ids = self.store.published_ids()
         if run_id:
             df = self.store.load_rates(run_id)
-            if run_id in ids:                                    # a published run: compare with the one published just BEFORE it
+            if run_id in ids:  # a published run: compare with the one published just BEFORE it
                 i = ids.index(run_id)
                 prev = self.store.load_rates(ids[i + 1]) if i + 1 < len(ids) else None
-            else:                                                # not published (e.g. waiting for review): compare with what is live now
+            else:  # not published (e.g. waiting for review): compare with what is live now
                 prev = self.store.load_rates(ids[0]) if ids else None
             return run_id, df, prev
         rid, df = self.files.load_current()
-        if df is None:                                           # first start after a migration: fall back to the database copy
+        if df is None:  # first start after a migration: fall back to the database copy
             rid, df = self.store.published(0)
         if df is None:
             return None, None, None
         prev = self.store.load_rates(ids[1]) if len(ids) > 1 and ids[0] == rid else None
         return rid, df, prev
 
-    def ask(self, question: str, run_id=None, include_stale=False, mode="live", user: Optional[str] = None) -> Answer:
+    def ask(self, question: str, run_id=None, include_stale=False, mode="live", user: str | None = None) -> Answer:
         _, df, prev = self.data(run_id, mode)
         if df is None or df.empty:
             return Answer("No Live data yet - it appears after the daily scheduled refresh. Switch to Raw meanwhile.", grounded=False, status="no_data")
-        return AnalystAgent(self.llm, df, prev, self.memory_for(user), history=lambda: self.store.history() if mode == "live" else []).ask(question, include_stale)
+        return AnalystAgent(self.llm, df, prev, self.memory_for(user), history=lambda: self.store.history() if mode == "live" else []).ask(
+            question, include_stale
+        )
 
     def commentary(self, amount, run_id=None, mode="live") -> Answer:
         _, df, _ = self.data(run_id, mode)
         return commentary(self.llm, df, amount)
-

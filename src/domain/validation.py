@@ -1,4 +1,5 @@
 """Quality gates. Errors = structurally invalid (blocked). Warnings = plausible but needs a human look."""
+
 import pandas as pd
 
 from src.config.settings import MAX_RATE_MOVE_PP, SBER
@@ -29,8 +30,13 @@ def validate_source(df, expect=None, prev=None):
         errors.append(f"only {len(df)} rates found (expected at least {min_rows})")
     if "slabs" in expect and df["amt_label"].nunique() != expect["slabs"]:
         errors.append(f"found {df['amt_label'].nunique()} amount slabs, expected {expect['slabs']}")
-    metrics = dict(rows=len(df), slabs=int(df["amt_label"].nunique()), tenors=int(df["tenor_label"].nunique()),
-                   rate_min=float(df["rate"].min()), rate_max=float(df["rate"].max()))
+    metrics = dict(
+        rows=len(df),
+        slabs=int(df["amt_label"].nunique()),
+        tenors=int(df["tenor_label"].nunique()),
+        rate_min=float(df["rate"].min()),
+        rate_max=float(df["rate"].max()),
+    )
     if prev is not None and len(prev):
         merged = _keyed(df).merge(_keyed(prev)[KEY + ["rate"]], on=KEY, how="outer", suffixes=("", "_old"), indicator=True)
         both = merged[merged["_merge"] == "both"]
@@ -66,8 +72,8 @@ def validate_dataset(df, prev=None):
             warnings.append(f"series missing compared with the published data: {sorted(missing)}")
     grids = {k: g.set_index(["amt_lo", "amt_hi", "d_lo", "d_hi"])["rate"] for k, g in df.groupby("series")}
     names = sorted(grids)
-    for i, a in enumerate(names):                                  # two different series with the same numbers = a table was probably read twice
-        for b in names[i + 1:]:
+    for i, a in enumerate(names):  # two different series with the same numbers = a table was probably read twice
+        for b in names[i + 1 :]:
             if len(grids[a]) >= 20 and len(grids[a]) == len(grids[b]) and grids[a].index.equals(grids[b].index) and (grids[a] == grids[b]).all():
                 warnings.append(f"{a} and {b} have identical rates in every cell - check that the right table was read for each")
     non_current = df[df["status"] != "current"].drop_duplicates(["series", "status"])
@@ -84,7 +90,8 @@ def diff_runs(cur, prev):
     key = ["series"] + KEY
     a, b = _keyed(cur), _keyed(prev)
     m = a[key + ["amt_label", "tenor_label", "rate"]].merge(
-        b[key + ["amt_label", "tenor_label", "rate"]], on=key, how="outer", suffixes=("_new", "_old"), indicator=True)
+        b[key + ["amt_label", "tenor_label", "rate"]], on=key, how="outer", suffixes=("_new", "_old"), indicator=True
+    )
     m["amt_label"] = m["amt_label_new"].fillna(m["amt_label_old"])
     m["tenor_label"] = m["tenor_label_new"].fillna(m["tenor_label_old"])
     m["kind"] = m["_merge"].map({"left_only": "added", "right_only": "removed", "both": "changed"})

@@ -1,12 +1,13 @@
 import json
 
+import pytest
+
 from src.agent.executor import ReActExecutor
 from src.agent.guardrails import unverified_numbers
 from src.agent.planner import ParseError, parse_action
 from src.agent.state import Trace
 from src.llm.offline import ScriptedLLM
 from src.tools.registry import ToolRegistry
-import pytest
 
 
 def reg():
@@ -39,7 +40,14 @@ def test_invalid_json_recovers_then_gives_up():
 
 
 def test_unknown_tool_and_bad_args_are_feedback_not_crashes():
-    res, llm = run([J(thought="x", action="nope", args={}), J(thought="x", action="add", args={"a": 1}), J(thought="x", action="boom", args={}), J(thought="d", final="done")])
+    res, llm = run(
+        [
+            J(thought="x", action="nope", args={}),
+            J(thought="x", action="add", args={"a": 1}),
+            J(thought="x", action="boom", args={}),
+            J(thought="d", final="done"),
+        ]
+    )
     assert res.status == "final"
     obs = [m["content"] for _, msgs in llm.calls for m in msgs if m["content"].startswith("OBSERVATION")]
     assert any("unknown tool" in o for o in obs) and any("needs argument" in o for o in obs) and any("ZeroDivisionError" in o for o in obs)
@@ -55,6 +63,7 @@ def test_repeat_call_blocked_and_step_limit():
 
 def test_llm_error_is_reported():
     from src.llm.client import LLMError
+
     res, _ = run([LLMError("down")])
     assert res.status == "llm_error"
 

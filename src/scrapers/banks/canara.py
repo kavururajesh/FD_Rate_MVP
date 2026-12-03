@@ -4,6 +4,7 @@ Page: https://www.canarabank.bank.in/term-deposits-rate-of-interest-p.a.
   "Bulk Deposits (Callable)"      9 slabs from 3 Cr to above 1000 Cr  -> callable
   "Bulk Deposits (Non-Callable)"  same slabs, NA = not offered         -> noncallable
 The Green Deposit and Hindi copies of the tables are not used. Run:  python -m src.scrapers.banks.canara --out-dir out"""
+
 import re
 
 from src.scrapers.common import html as H

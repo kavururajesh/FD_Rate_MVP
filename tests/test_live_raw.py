@@ -1,4 +1,5 @@
 """Live + Raw data sets: raw workbook conversion, scraper adapter, live refresh pipeline, dual-mode API, standard export."""
+
 import time
 from pathlib import Path
 
@@ -45,7 +46,9 @@ def test_raw_workbook_converts_to_standard_table(raw_dir):
 
 def test_raw_workbook_rejects_wrong_file(raw_dir, tmp_path):
     import openpyxl
-    wb = openpyxl.Workbook(); wb.save(tmp_path / "bad.xlsx")
+
+    wb = openpyxl.Workbook()
+    wb.save(tmp_path / "bad.xlsx")
     with pytest.raises(raw_workbook.RawWorkbookError):
         raw_workbook.convert(tmp_path / "bad.xlsx")
 
@@ -53,6 +56,7 @@ def test_raw_workbook_rejects_wrong_file(raw_dir, tmp_path):
 @pytest.mark.parametrize("name", adapter.NAMES)
 def test_real_scraper_output_converts_to_canonical(name):
     from src.tools.sources import load_sources
+
     raw = pd.read_excel(FIX / f"{name}.xlsx", sheet_name="Rates")
     srcs = [s for s in load_sources(S.BANKS_FILE) if s.scraper == name]
     assert srcs
@@ -66,14 +70,21 @@ def test_live_refresh_publishes_scraped_banks_and_falls_back_for_pdfs(store, fil
     monkeypatch.setattr(S, "SOURCES_FILE", S.BANKS_FILE)
     monkeypatch.setattr(S, "RAW_WORKBOOK", S.ROOT / "samples" / "reference_workbook.xlsx")
     svc = FDService(store, OfflineLLM(), files)
-    sources = [s for s in svc.sources() if s.scraper]            # scrapers only: PDF sources need the real internet
+    sources = [s for s in svc.sources() if s.scraper]  # scrapers only: PDF sources need the real internet
     for s in sources:
-        s.expect = {}                                            # saved test files are small; the real pages are checked against min_rows
+        s.expect = {}  # saved test files are small; the real pages are checked against min_rows
     monkeypatch.setattr(svc, "sources", lambda: sources)
     ctx = svc.refresh(only=[s.id for s in sources])
     assert sources and ctx.run_id
     run = store.get_run(ctx.run_id)
-    assert run["status"] in ("published", "pending_review"), (ctx.status, ctx.block_reasons if hasattr(ctx, "block_reasons") else None, "ERR", ctx.errors, "REASONS", ctx.reasons)
+    assert run["status"] in ("published", "pending_review"), (
+        ctx.status,
+        ctx.block_reasons if hasattr(ctx, "block_reasons") else None,
+        "ERR",
+        ctx.errors,
+        "REASONS",
+        ctx.reasons,
+    )
     if run["status"] == "pending_review":
         svc.approve(ctx.run_id)
     monkeypatch.setattr(web, "svc", svc)
@@ -90,7 +101,7 @@ def test_dual_mode_api(store, files, raw_dir, monkeypatch):
     c = TestClient(create_app())
     meta = c.get("/api/meta").json()
     assert meta["default_mode"] == "raw" and meta["datasets"]["raw"]["has_data"] and not meta["datasets"]["live"]["has_data"]
-    assert c.get("/api/market/overview", params={"mode": "live"}).status_code == 404          # Live has no data yet: a clean message, not an error
+    assert c.get("/api/market/overview", params={"mode": "live"}).status_code == 404  # Live has no data yet: a clean message, not an error
     d = c.get("/api/market/overview", params={"mode": "raw", "amount": 10, "tenor": 90}).json()
     assert d["headline"]["sb_rate"] == 7.0 and d["headline"]["rank"] == 1
     assert c.get("/api/market/overview", params={"mode": "nonsense"}).status_code == 422
@@ -100,6 +111,7 @@ def test_dual_mode_api(store, files, raw_dir, monkeypatch):
 
 def test_preflight_explains_blocked_pages(monkeypatch):
     from src.tools import preflight
+
     out = preflight.check_all()
     assert out and all({"id", "ok", "message"} <= set(r) for r in out)
 

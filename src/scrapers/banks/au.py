@@ -6,6 +6,7 @@ Page: https://www.au.bank.in/interest-rates/bulk-fixed-deposit-interest-rates
   "Non-Callable (Non-Financial and Financial) Rates"  -> noncallable
 13 amount slabs from 3 Cr to 200 Cr and above. The monthly-payout tables are not used (they are a payout option, not a different deposit).
 Run:  python -m src.scrapers.banks.au --out-dir out"""
+
 import re
 
 from src.scrapers.common import html as H
@@ -13,9 +14,11 @@ from src.scrapers.common.base import find_effective, run
 
 NAME, BANK = "au", "AU SFB"
 URL = "https://www.au.bank.in/interest-rates/bulk-fixed-deposit-interest-rates"
-WANTED = [(r"^non-financial callable rates$", "callable", "non_financial"),
-          (r"^financial callable rates$", "callable", "financial"),
-          (r"^non-callable \(non-financial and financial\) rates$", "noncallable", "non_financial")]
+WANTED = [
+    (r"^non-financial callable rates$", "callable", "non_financial"),
+    (r"^financial callable rates$", "callable", "financial"),
+    (r"^non-callable \(non-financial and financial\) rates$", "noncallable", "non_financial"),
+]
 
 
 def collect(ctx):

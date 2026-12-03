@@ -1,5 +1,6 @@
 """SBI bulk-deposit scraper: amount bands (25 / 60 / 100 Cr boundaries), PDF discovery from the page, per-band effective dates,
 commented-out old tables ignored, PDF row parsing. Texts below are copied from the SBI page and PDFs of 14-Nov-2026."""
+
 import pandas as pd
 import pytest
 
@@ -25,7 +26,9 @@ General Public Tenors General Public
 6.00 6.00 3 years to less than 5 years 6.00 6.00
 6.00 6.00 5 years and up to 10 years 6.00 6.00
 Premature penalty for Bulk Term Deposits for all tenors will be 1%."""
-PDF_100 = PDF_25_60.replace("above ₹25Cr to ₹60Cr", "above ₹100Cr").replace("6.85 6.75 1 year to 15 months 7.00 7.00", "7.60 7.01 1 year to 15 months 7.65 7.65")
+PDF_100 = PDF_25_60.replace("above ₹25Cr to ₹60Cr", "above ₹100Cr").replace(
+    "6.85 6.75 1 year to 15 months 7.00 7.00", "7.60 7.01 1 year to 15 months 7.65 7.65"
+)
 
 PAGE = """<html><body>
 <ul><li><a href="#menu_0"><span>Interest Rates on Domestic Bulk Term Deposits Rs. 3 Crores to 25 Crores</span></a></li>
@@ -47,13 +50,16 @@ PAGE = """<html><body>
 </body></html>"""
 
 
-@pytest.mark.parametrize("title, lo, hi, label", [
-    ("Interest Rates on Domestic Bulk Term Deposits Rs. 3 Crores to 25 Crores w.e.f 19.10.2026", 3, 25 + sbi.EPS_CR, "₹3Cr to ₹25Cr"),
-    ("Interest Rate on Domestic Bulk Term Deposits of above ₹25Cr to ₹60Cr w.e.f. 14.11.2026", 25 + sbi.EPS_CR, 60 + sbi.EPS_CR, "Above ₹25Cr to ₹60Cr"),
-    ("Interest Rate on Domestic Bulk Term Deposits of above ₹100Cr w.e.f. 14.11.2026", 100 + sbi.EPS_CR, sbi.BIG, "Above ₹100Cr"),
-    ("Deposits of above ₹100Cr to below ₹400Cr", 100 + sbi.EPS_CR, 400, "Above ₹100Cr to below ₹400Cr"),
-    ("Deposits of ₹400Cr and above", 400, sbi.BIG, "₹400Cr and above"),
-])
+@pytest.mark.parametrize(
+    "title, lo, hi, label",
+    [
+        ("Interest Rates on Domestic Bulk Term Deposits Rs. 3 Crores to 25 Crores w.e.f 19.10.2026", 3, 25 + sbi.EPS_CR, "₹3Cr to ₹25Cr"),
+        ("Interest Rate on Domestic Bulk Term Deposits of above ₹25Cr to ₹60Cr w.e.f. 14.11.2026", 25 + sbi.EPS_CR, 60 + sbi.EPS_CR, "Above ₹25Cr to ₹60Cr"),
+        ("Interest Rate on Domestic Bulk Term Deposits of above ₹100Cr w.e.f. 14.11.2026", 100 + sbi.EPS_CR, sbi.BIG, "Above ₹100Cr"),
+        ("Deposits of above ₹100Cr to below ₹400Cr", 100 + sbi.EPS_CR, 400, "Above ₹100Cr to below ₹400Cr"),
+        ("Deposits of ₹400Cr and above", 400, sbi.BIG, "₹400Cr and above"),
+    ],
+)
 def test_amount_bands_follow_the_bank_wording(title, lo, hi, label):
     b = sbi.parse_band(title)
     assert b["amount_min_cr"] == pytest.approx(lo, abs=1e-12) and b["amount_max_cr"] == pytest.approx(hi, abs=1e-12) and b["label"] == label
@@ -61,37 +67,49 @@ def test_amount_bands_follow_the_bank_wording(title, lo, hi, label):
 
 def test_boundary_amounts_fall_in_the_band_sbi_publishes():
     bands = [sbi.parse_band(t) for t in ("Rs. 3 Crores to 25 Crores", "above ₹25Cr to ₹60Cr", "above ₹60Cr to ₹100Cr", "above ₹100Cr")]
-    pick = lambda x: next(b["label"] for b in bands if b["amount_min_cr"] <= x < b["amount_max_cr"])
+
+    def pick(x):
+        return next(b["label"] for b in bands if b["amount_min_cr"] <= x < b["amount_max_cr"])
+
     assert pick(25) == "₹3Cr to ₹25Cr" and pick(25.01) == "Above ₹25Cr to ₹60Cr"
     assert pick(60) == "Above ₹25Cr to ₹60Cr" and pick(100) == "Above ₹60Cr to ₹100Cr" and pick(100.01) == "Above ₹100Cr"
     for a, b in zip(bands, bands[1:]):
-        assert round(a["amount_max_cr"], 6) == round(b["amount_min_cr"], 6)            # no gap, no overlap (also after the app's rounding)
+        assert round(a["amount_max_cr"], 6) == round(b["amount_min_cr"], 6)  # no gap, no overlap (also after the app's rounding)
 
 
 def test_page_sections_find_every_band_its_pdf_and_its_own_date():
     secs = sbi.page_sections(PAGE, "https://sbi.bank.in/web/x")
     assert [s["band"]["label"] for s in secs] == ["₹3Cr to ₹25Cr", "Above ₹25Cr to ₹60Cr", "Above ₹100Cr"]
-    assert [s["effective"] for s in secs] == ["2026-10-19", "2026-11-14", "2026-11-14"]           # not the newest date of the whole page
+    assert [s["effective"] for s in secs] == ["2026-10-19", "2026-11-14", "2026-11-14"]  # not the newest date of the whole page
     assert secs[0]["pdf_urls"] == [] and len(sbi.html_rows(secs[0]["tables"])) == 3
     assert secs[1]["pdf_urls"] == ["https://sbi.bank.in/documents/1/Rates+for+Abv25Cr+to+Rs+60+Cr.pdf/abc?t=1"]
-    assert secs[2]["pdf_urls"] == ["https://sbi.bank.in/documents/1/Rates+for+Abv100Cr.pdf/def?t=2"]   # footer PDF not attached
-    assert secs[1]["tables"] == []                                                                     # commented-out old table ignored
+    assert secs[2]["pdf_urls"] == ["https://sbi.bank.in/documents/1/Rates+for+Abv100Cr.pdf/def?t=2"]  # footer PDF not attached
+    assert secs[1]["tables"] == []  # commented-out old table ignored
 
 
 def test_collect_reads_table_and_pdfs(monkeypatch):
     texts = {"Abv25Cr": PDF_25_60, "Abv100Cr": PDF_100}
     monkeypatch.setattr(sbi, "pdf_to_text", lambda data: texts[data.decode()])
-    get = lambda url: (b"Abv25Cr" if "Abv25Cr" in url else b"Abv100Cr")
+
+    def get(url):
+        return b"Abv25Cr" if "Abv25Cr" in url else b"Abv100Cr"
+
     blocks, secs = sbi.collect(PAGE, get, "https://sbi.bank.in/web/x")
     assert [(b["band"]["label"], b["kind"], len(b["rows"]), b["effective"]) for b in blocks] == [
-        ("₹3Cr to ₹25Cr", "html", 3, "2026-10-19"), ("Above ₹25Cr to ₹60Cr", "pdf", 16, "2026-11-14"), ("Above ₹100Cr", "pdf", 16, "2026-11-14")]
+        ("₹3Cr to ₹25Cr", "html", 3, "2026-10-19"),
+        ("Above ₹25Cr to ₹60Cr", "pdf", 16, "2026-11-14"),
+        ("Above ₹100Cr", "pdf", 16, "2026-11-14"),
+    ]
     rows = pd.DataFrame([r for b in blocks for r in sbi.to_rows(b["band"], b["rows"], b["kind"], b["effective"], b["source"])])
-    one = lambda band, tenor, prod, who: rows[(rows.amount_band == band) & (rows.tenor_label == tenor) & (rows["product"] == prod) & (rows.customer == who)].rate_pct.tolist()
-    assert one("Above ₹25Cr to ₹60Cr", "46 days to 90 days", "callable", "public") == [6.25]          # PDF value, not the stale 6.05
+
+    def one(band, tenor, prod, who):
+        return rows[(rows.amount_band == band) & (rows.tenor_label == tenor) & (rows["product"] == prod) & (rows.customer == who)].rate_pct.tolist()
+
+    assert one("Above ₹25Cr to ₹60Cr", "46 days to 90 days", "callable", "public") == [6.25]  # PDF value, not the stale 6.05
     assert one("Above ₹100Cr", "1 year to 15 months", "callable", "public") == [7.60]
     assert one("Above ₹100Cr", "1 year to 15 months", "noncallable", "fi") == [7.65]
-    assert one("Above ₹25Cr to ₹60Cr", "7 days to 14 days", "noncallable", "public") == []           # NA = not offered
-    assert all(not sbi.checks(b["rows"]) for b in blocks)                                              # tenors join up, rates sane
+    assert one("Above ₹25Cr to ₹60Cr", "7 days to 14 days", "noncallable", "public") == []  # NA = not offered
+    assert all(not sbi.checks(b["rows"]) for b in blocks)  # tenors join up, rates sane
 
 
 def test_pdf_rows_and_tenor_days():

@@ -1,4 +1,5 @@
 """Market-intelligence API + grounded chart/dashboard Q&A (raw dataset = the shared workbook in our standard format; no mocks of results)."""
+
 import json
 
 import pytest
@@ -26,7 +27,7 @@ def test_overview_numbers_match_the_dataset(client):
     assert j["source"]["mode"] == "raw" and h["amount"] == 10 and h["tenor_days"] == 365
     # independent check straight from the standard table: Sberbank corporate at 10 Cr / 1y
     df = raw_workbook.load()[1]
-    s = df[(df.series == S.SBER) & (df.amt_lo <= 10) & (10 < df.amt_hi) & (df.d_lo <= 365) & (365 <= df.d_hi)]
+    s = df[(df.series == S.SBER) & (df.amt_lo <= 10) & (df.amt_hi > 10) & (df.d_lo <= 365) & (df.d_hi >= 365)]
     assert h["sb_rate"] == float(s.rate.iloc[0])
     assert set(j["charts"]) == {"curve", "position", "heatmap", "lead_cost"} and j["findings"]
 
@@ -55,7 +56,7 @@ def test_new_bank_in_the_standard_file_flows_to_every_view(client, tmp_path, mon
     pd_concat = __import__("pandas").concat([df, new], ignore_index=True)
     pd_concat.to_csv(f, index=False)
     monkeypatch.setattr(S, "RAW_STANDARD", f)
-    raw_workbook.build_dataset()                                     # what the app does when the Raw file changes
+    raw_workbook.build_dataset()  # what the app does when the Raw file changes
     opts = client.get("/api/market/options", params=dict(mode="raw")).json()
     assert "Canara Bank" in opts["banks"]
     cmp = client.get("/api/market/compare", params=dict(mode="raw", amount=10, tenor=90)).json()
@@ -93,28 +94,36 @@ def test_llm_answer_with_verified_numbers_is_kept(client, monkeypatch):
 
 def test_simulator_question_sees_the_simulated_rate(client, monkeypatch):
     sim = client.get("/api/market/simulate", params=dict(mode="raw", amount=3, tenor=270, adj_bps=100)).json()["scenario"]
-    llm = ScriptedLLM([f"After the change Sberbank pays {sim['sb_rate_adj']:g}%."]); llm.is_offline = False
+    llm = ScriptedLLM([f"After the change Sberbank pays {sim['sb_rate_adj']:g}%."])
+    llm.is_offline = False
     monkeypatch.setattr(web.svc, "llm", llm)
-    r = client.post("/api/market/ask", json=dict(question="What is our rate after the change?", mode="raw", scope="dashboard", amount=3, tenor=270, adj_bps=100)).json()
+    r = client.post(
+        "/api/market/ask", json=dict(question="What is our rate after the change?", mode="raw", scope="dashboard", amount=3, tenor=270, adj_bps=100)
+    ).json()
     sent = llm.calls[0][1][1]["content"]
-    assert '"simulation"' in sent and '"sb_rate_adj"' in sent and sent.index('"simulation"') < sent.index('"scenarios"')   # never cut off by the size limit
+    assert '"simulation"' in sent and '"sb_rate_adj"' in sent and sent.index('"simulation"') < sent.index('"scenarios"')  # never cut off by the size limit
     assert r["engine"] == "llm" and f"{sim['sb_rate_adj']:g}%" in r["text"]
 
 
 def test_long_context_is_shortened_by_whole_rows_not_cut(monkeypatch):
     from src.agent import market_qa
+
     ctx = dict(scope="dashboard", headline=dict(sb_rate=7.0), simulation=dict(change_bps=25), scenarios=[dict(id=i, pad="x" * 200) for i in range(200)])
-    out = json.loads(market_qa._fit(ctx, limit=5000))                                # still valid JSON: nothing cut mid-way
+    out = json.loads(market_qa._fit(ctx, limit=5000))  # still valid JSON: nothing cut mid-way
     assert out["simulation"]["change_bps"] == 25 and out["headline"]["sb_rate"] == 7.0 and 0 < len(out["scenarios"]) < 200
 
 
 def test_heatmap_chart_and_ask_ai_use_the_page_filters(client, monkeypatch):
     allh = client.get("/api/market/heatmap", params=dict(mode="raw")).json()["chart"]
     lag = client.get("/api/market/heatmap", params=dict(mode="raw", position="Lagging")).json()
-    filled = lambda ch: sum(v is not None for s in ch["series"] for v in s["values"])
+
+    def filled(ch):
+        return sum(v is not None for s in ch["series"] for v in s["values"])
+
     assert 0 < filled(lag["chart"]) < filled(allh) and filled(lag["chart"]) == len(lag["table"]["rows"] if isinstance(lag["table"], dict) else lag["table"])
-    llm = ScriptedLLM(["ok"]); llm.is_offline = False
+    llm = ScriptedLLM(["ok"])
+    llm.is_offline = False
     monkeypatch.setattr(web.svc, "llm", llm)
     client.post("/api/market/ask", json=dict(question="Summarise", mode="raw", scope="dashboard", position="Lagging"))
     sent = llm.calls[0][1][1]["content"]
-    assert '"position":"Lagging"' in sent and '"Leader"' not in sent.split('"scenarios"')[1]   # only the filtered scenarios reach the AI
+    assert '"position":"Lagging"' in sent and '"Leader"' not in sent.split('"scenarios"')[1]  # only the filtered scenarios reach the AI

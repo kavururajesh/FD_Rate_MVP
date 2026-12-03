@@ -1,6 +1,7 @@
 """Builds local copies of the bank pages from the reference workbook, so the whole system can run offline.
 Includes the awkward cases real pages have: JS tab, PDF tables, transposed table, decoy table, single default column,
 and a 'drift' variant of the Sberbank page (layout changed) to demonstrate self-healing."""
+
 import html
 import math
 from pathlib import Path
@@ -10,8 +11,17 @@ import openpyxl
 from src.config import settings as S
 
 SITE = S.FIXTURE_DIR / "site"
-SHEETS = dict(sber="Sberbank Raw", hdfc="HDFC Raw", rbl_c="RBL Callable Raw", rbl_n="RBL Noncall Raw", idfc_c="IDFC Callable 30Apr",
-              idfc_n="IDFC Noncall 30Apr", sbi="SBI Raw", icici_c="ICICI Default Current", icici_n="ICICI Default Noncall")
+SHEETS = dict(
+    sber="Sberbank Raw",
+    hdfc="HDFC Raw",
+    rbl_c="RBL Callable Raw",
+    rbl_n="RBL Noncall Raw",
+    idfc_c="IDFC Callable 30Apr",
+    idfc_n="IDFC Noncall 30Apr",
+    sbi="SBI Raw",
+    icici_c="ICICI Default Current",
+    icici_n="ICICI Default Noncall",
+)
 
 CSS = "<style>body{font-family:Arial;margin:30px}table{border-collapse:collapse;margin:14px 0}td,th{border:1px solid #999;padding:5px 9px;text-align:right}th,td:first-child{text-align:left;background:#eef}</style>"
 
@@ -19,7 +29,7 @@ CSS = "<style>body{font-family:Arial;margin:30px}table{border-collapse:collapse;
 def read_sheet(wb, name):
     rows = [r for r in wb[name].iter_rows(values_only=True)]
     header = [str(c) for c in rows[2] if c is not None]
-    data = [list(r[:len(header)]) for r in rows[3:] if r[0] is not None]
+    data = [list(r[: len(header)]) for r in rows[3:] if r[0] is not None]
     return header, data
 
 
@@ -44,12 +54,13 @@ def transpose(header, data):
 def write_pdf(path, title, header, data):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A3, landscape
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, PageBreak
     from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Table, TableStyle
+
     font = "Helvetica"
-    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf"):      # needs a font that has the rupee sign
+    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf"):  # needs a font that has the rupee sign
         if Path(f).exists():
             pdfmetrics.registerFont(TTFont("Demo", f))
             font = "Demo"
@@ -62,8 +73,16 @@ def write_pdf(path, title, header, data):
         story.append(Paragraph(f"{title} - effective 21-Oct-2026 (page {i + 1})", st["Heading3"]))
         rows = [header] + [[cell(v) for v in r] for r in chunk]
         t = Table(rows, repeatRows=1)
-        t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, colors.black), ("FONTSIZE", (0, 0), (-1, -1), 6.5), ("FONTNAME", (0, 0), (-1, -1), font),
-                               ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey)]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 6.5),
+                    ("FONTNAME", (0, 0), (-1, -1), font),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                ]
+            )
+        )
         story += [t, PageBreak()] if i == 0 else [t]
     doc.build(story)
 
@@ -82,13 +101,20 @@ def build(force=False):
     h2 = ["Product", "Maturity"] + h[1:]
     d2 = [["Corporate FD", r[0]] + r[1:] for r in d]
     notice = table(["Notice", "Date"], [["Rates revised", "21-Oct-2026"]])
-    (SITE / "sber_drift.html").write_text(page("Sberbank India - Tariffs", "<h1>Corporate Fixed Deposit rates</h1>" + note + notice + table(h2, d2)), encoding="utf-8")
+    (SITE / "sber_drift.html").write_text(
+        page("Sberbank India - Tariffs", "<h1>Corporate Fixed Deposit rates</h1>" + note + notice + table(h2, d2)), encoding="utf-8"
+    )
 
     h, d = sh["hdfc"]
-    script = ("<script>document.getElementById('show').onclick=function(){document.getElementById('rates').innerHTML="
-              + repr(table(h, d)) + ";};</script>")
-    (SITE / "hdfc.html").write_text(page("HDFC Bank - Interest rates",
-        "<h1>Domestic / NRE / NRO term deposits</h1><p>Effective 21-Oct-2026</p><button id='show'>Show large deposit rates</button><div id='rates'></div>", script), encoding="utf-8")
+    script = "<script>document.getElementById('show').onclick=function(){document.getElementById('rates').innerHTML=" + repr(table(h, d)) + ";};</script>"
+    (SITE / "hdfc.html").write_text(
+        page(
+            "HDFC Bank - Interest rates",
+            "<h1>Domestic / NRE / NRO term deposits</h1><p>Effective 21-Oct-2026</p><button id='show'>Show large deposit rates</button><div id='rates'></div>",
+            script,
+        ),
+        encoding="utf-8",
+    )
 
     for key, name in (("rbl_c", "callable"), ("rbl_n", "non-callable")):
         h, d = sh[key]
@@ -101,7 +127,9 @@ def build(force=False):
 
     h, d = sh["sbi"]
     decoy = table(["Loan type", "Rate"], [["Home loan", "8.50%"], ["Car loan", "8.90%"]])
-    (SITE / "sbi.html").write_text(page("SBI - Bulk term deposits", "<h1>Domestic bulk term deposits</h1><p>w.e.f. 17-Oct-2026</p>" + decoy + table(h, d)), encoding="utf-8")
+    (SITE / "sbi.html").write_text(
+        page("SBI - Bulk term deposits", "<h1>Domestic bulk term deposits</h1><p>w.e.f. 17-Oct-2026</p>" + decoy + table(h, d)), encoding="utf-8"
+    )
 
     for key in ("icici_c", "icici_n"):
         h, d = sh[key]

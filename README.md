@@ -67,7 +67,14 @@ src/llm/      GigaChat client (mutual TLS) + offline rules      src/nl2sql/  che
 src/scrapers/ one scraper per bank (used by the scheduled refresh)
 web/src/      App.jsx, pages/Overview.jsx, pages/Analytics.jsx, pages/Assistant.jsx, components/ (charts, filters, Help, Ask AI)
 tests/        automated tests (python -m pytest)
+docs/         FD_Rate_Intelligence_Technical_Guide.docx - setup, architecture, requirements review, deployment
 ```
+
+Full technical documentation and the requirements review: `docs/FD_Rate_Intelligence_Technical_Guide.docx`.
+
+## Daily market report
+The daily HTML market report and e-mail draft are a separate project in `..\FD_Market_Report` (one command: `run_report.bat`).
+It uses this MVP's data and Live refresh; no report code lives in this folder.
 
 ## What was removed from the full application
 Admin screens (banks & users), duplicate charts, sign-in and roles, Data operations, Bank health, Standard data, Excel / CSV export, the separate

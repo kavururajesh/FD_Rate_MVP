@@ -18,19 +18,30 @@ Extra columns (customer, citizen, table_no ...) are allowed and can be used in a
 
 save_rates() writes that file (plus a "Run info" sheet) and refuses rows that break the contract, so a scraper can never publish a broken table.
 The pipeline checks the same rules again (validate_rates) before the rows are used or cached as "last verified"."""
+
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, List, Tuple
 
 import pandas as pd
 
-REQUIRED = ["product", "effective", "amount_band", "amount_min_cr", "amount_max_cr", "tenor_label", "tenor_min_days", "tenor_max_days",
-            "rate_pct", "source_url"]
+REQUIRED = [
+    "product",
+    "effective",
+    "amount_band",
+    "amount_min_cr",
+    "amount_max_cr",
+    "tenor_label",
+    "tenor_min_days",
+    "tenor_max_days",
+    "rate_pct",
+    "source_url",
+]
 RATE_RANGE = (0.0, 20.0)
-BIG = 10 ** 9
+BIG = 10**9
 EPS_CR = 1e-6
 
 
-def validate_rates(df: pd.DataFrame) -> List[str]:
+def validate_rates(df: pd.DataFrame) -> list[str]:
     """Contract problems of a scraper's Rates table ([] = fine)."""
     if df is None or df.empty:
         return ["no rates"]
@@ -54,9 +65,10 @@ def validate_rates(df: pd.DataFrame) -> List[str]:
     return out
 
 
-def save_rates(rows: Iterable[dict], name: str, out_dir, info: List[Tuple[str, object]] = (), stamp: str = "") -> Path:
+def save_rates(rows: Iterable[dict], name: str, out_dir, info: list[tuple[str, object]] = (), stamp: str = "") -> Path:
     """Write <name>_fd_rates_<date>.xlsx (Rates + Rate card + Run info). Raises ValueError if the rows break the contract."""
     from datetime import datetime
+
     df = pd.DataFrame(list(rows))
     problems = validate_rates(df)
     if problems:
@@ -67,8 +79,9 @@ def save_rates(rows: Iterable[dict], name: str, out_dir, info: List[Tuple[str, o
     path = out_dir / f"{name}_fd_rates_{stamp or datetime.now().strftime('%Y-%m-%d')}.xlsx"
     with pd.ExcelWriter(path, engine="openpyxl") as w:
         df.to_excel(w, sheet_name="Rates", index=False)
-        df.pivot_table(index=["product", "tenor_label"], columns="amount_band", values="rate_pct", aggfunc="first", sort=False).reset_index() \
-          .to_excel(w, sheet_name="Rate card", index=False)
+        df.pivot_table(index=["product", "tenor_label"], columns="amount_band", values="rate_pct", aggfunc="first", sort=False).reset_index().to_excel(
+            w, sheet_name="Rate card", index=False
+        )
         pd.DataFrame(list(info), columns=["Item", "Value"]).to_excel(w, sheet_name="Run info", index=False)
         for ws in w.book.worksheets:
             for col in ws.columns:

@@ -4,6 +4,7 @@ This module converts every sheet into the app's ONE standard rate table (same co
 
 Sheet -> source mapping is fixed below because the workbook has a fixed structure (title rows 1-2, header on row 3: Tenor | amount slabs...).
 Original bank labels (e.g. '>₹4–5.60Cr', '241 days–<1 year') are kept in amt_label / tenor_label; numeric ranges come from them."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -17,17 +18,17 @@ from src.utils.helpers import now_iso
 
 # sheet name -> source (same ids/series as the live sources, so Raw and Live can be compared side by side)
 RAW_SOURCES = {
-    "Sberbank Raw":          dict(id="sber_corporate",    bank="Sberbank",   product="corporate",   status="current",       effective="2026-10-21"),
-    "HDFC Raw":              dict(id="hdfc_withdrawable", bank="HDFC",       product="withdrawable", status="proxy",        effective="2026-10-21"),
-    "RBL Callable Raw":      dict(id="rbl_callable",      bank="RBL",        product="callable",    status="current",       effective="2026-10-21"),
-    "RBL Noncall Raw":       dict(id="rbl_noncallable",   bank="RBL",        product="noncallable", status="current",       effective="2026-10-21"),
-    "IDFC Callable 30Apr":   dict(id="idfc_callable",     bank="IDFC FIRST", product="callable",    status="stale",         effective="2026-04-30"),
-    "IDFC Noncall 30Apr":    dict(id="idfc_noncallable",  bank="IDFC FIRST", product="noncallable", status="stale",         effective="2026-04-30"),
-    "SBI Raw":               dict(id="sbi_callable",      bank="SBI",        product="callable",    status="current",       effective="2026-10-17"),
-    "ICICI Default Current": dict(id="icici_callable",    bank="ICICI",      product="callable",    status="default_table", effective="2026-10-21"),
-    "ICICI Default Noncall": dict(id="icici_noncallable", bank="ICICI",      product="noncallable", status="default_table", effective="2026-10-21"),
+    "Sberbank Raw": dict(id="sber_corporate", bank="Sberbank", product="corporate", status="current", effective="2026-10-21"),
+    "HDFC Raw": dict(id="hdfc_withdrawable", bank="HDFC", product="withdrawable", status="proxy", effective="2026-10-21"),
+    "RBL Callable Raw": dict(id="rbl_callable", bank="RBL", product="callable", status="current", effective="2026-10-21"),
+    "RBL Noncall Raw": dict(id="rbl_noncallable", bank="RBL", product="noncallable", status="current", effective="2026-10-21"),
+    "IDFC Callable 30Apr": dict(id="idfc_callable", bank="IDFC FIRST", product="callable", status="stale", effective="2026-04-30"),
+    "IDFC Noncall 30Apr": dict(id="idfc_noncallable", bank="IDFC FIRST", product="noncallable", status="stale", effective="2026-04-30"),
+    "SBI Raw": dict(id="sbi_callable", bank="SBI", product="callable", status="current", effective="2026-10-17"),
+    "ICICI Default Current": dict(id="icici_callable", bank="ICICI", product="callable", status="default_table", effective="2026-10-21"),
+    "ICICI Default Noncall": dict(id="icici_noncallable", bank="ICICI", product="noncallable", status="default_table", effective="2026-10-21"),
 }
-HEADER_ROW = 3                      # 1-based row that holds 'Tenor' | amount slabs
+HEADER_ROW = 3  # 1-based row that holds 'Tenor' | amount slabs
 
 
 class RawWorkbookError(ValueError):
@@ -39,7 +40,7 @@ def read_sheet(ws):
     if len(rows) <= HEADER_ROW or str(rows[HEADER_ROW - 1][0]).strip().lower() != "tenor":
         raise RawWorkbookError(f"sheet '{ws.title}': expected 'Tenor' in cell A{HEADER_ROW}")
     header = [str(c).strip() for c in rows[HEADER_ROW - 1] if c is not None]
-    data = [r[:len(header)] for r in rows[HEADER_ROW:] if r and r[0] is not None]
+    data = [r[: len(header)] for r in rows[HEADER_ROW:] if r and r[0] is not None]
     return header, data
 
 
@@ -52,8 +53,10 @@ def tidy(header, data) -> pd.DataFrame:
     return pd.DataFrame(out, columns=["tenor_label", "amt_label", "rate"])
 
 
-UPLOADED = S.RAW_DIR / "uploaded_workbook.xlsx"          # a workbook dropped into the app replaces the shared sample
-UPLOADED_CSV = S.RAW_DIR / "uploaded_standard.csv"       # ...or a file already in our standard table (any number of banks - new banks appear everywhere automatically)
+UPLOADED = S.RAW_DIR / "uploaded_workbook.xlsx"  # a workbook dropped into the app replaces the shared sample
+UPLOADED_CSV = (
+    S.RAW_DIR / "uploaded_standard.csv"
+)  # ...or a file already in our standard table (any number of banks - new banks appear everywhere automatically)
 
 
 def active_path() -> Path:
@@ -129,9 +132,17 @@ def build_dataset(path=None, out_dir=None) -> dict:
     d.mkdir(parents=True, exist_ok=True)
     csv = d / "rates.csv"
     df.to_csv(csv, index=False, encoding="utf-8")
-    manifest = dict(run_id="raw-" + hashlib.sha256(path.read_bytes()).hexdigest()[:10], created=now_iso(), rows=int(len(df)), columns=COLUMNS,
-                    sha256=hashlib.sha256(csv.read_bytes()).hexdigest(), mode="raw", workbook=path.name, banks=int(df.series.nunique()),
-                    sources=[dict(id=m["id"], ok=True, method="raw_workbook") for m in RAW_SOURCES.values()])
+    manifest = dict(
+        run_id="raw-" + hashlib.sha256(path.read_bytes()).hexdigest()[:10],
+        created=now_iso(),
+        rows=int(len(df)),
+        columns=COLUMNS,
+        sha256=hashlib.sha256(csv.read_bytes()).hexdigest(),
+        mode="raw",
+        workbook=path.name,
+        banks=int(df.series.nunique()),
+        sources=[dict(id=m["id"], ok=True, method="raw_workbook") for m in RAW_SOURCES.values()],
+    )
     (d / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 

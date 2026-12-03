@@ -3,6 +3,7 @@ tenor / amount label raises ValueError, so a wrongly chosen table can never slip
 
 Convention: 1 month = 30 days; 12/24/36/60 months = 1/2/3/5 years of 365 days.
 """
+
 import re
 
 from src.config.settings import EPS, NO_LIMIT
@@ -41,7 +42,7 @@ def parse_tenor(label):
     """'31-90 days' -> (31, 90);  '1-<2 years' -> (365, 729);  both ends inclusive."""
     if not is_tenor_label(label):
         raise ValueError(f"not a tenor label: {label!r}")
-    text = re.sub(r"(?i)\b(?:less than|below|under)\s*", "<", str(label).strip())          # '36 M 1D to less than 60 M' ends one day before 60 M
+    text = re.sub(r"(?i)\b(?:less than|below|under)\s*", "<", str(label).strip())  # '36 M 1D to less than 60 M' ends one day before 60 M
     parts = re.split(r"\s*[–—-]\s*", re.sub(r"\s+to\s+", "–", text, flags=re.I))
     if len(parts) == 1:
         d = _days(parts[0])

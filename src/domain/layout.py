@@ -1,9 +1,9 @@
 """LayoutSpec = a small JSON recipe that says WHERE the numbers are in a raw table.
 The LLM (or a config file) only produces the recipe; this code reads the numbers. The LLM never types a rate.
 """
+
 import re
 from dataclasses import asdict, dataclass, field
-from typing import List, Optional
 
 import pandas as pd
 
@@ -16,14 +16,14 @@ class LayoutError(ValueError):
 
 @dataclass
 class LayoutSpec:
-    table_index: int = 0                         # which table on the page / PDF
-    orientation: str = "tenor_rows"              # tenor_rows: each row is a tenor, columns are amount slabs | amount_rows: the opposite
-    label_col: int = 0                           # column that holds the row labels
-    value_cols: Optional[List[int]] = None       # columns that hold the rates (None = every other column)
-    header_row: Optional[int] = 0                # row that holds the column labels (None = no header row)
-    column_labels: Optional[List[str]] = None    # override the header labels
-    default_label: Optional[str] = None          # for tables without an amount dimension, e.g. "Default/popular"
-    skip_rows: List[int] = field(default_factory=list)
+    table_index: int = 0  # which table on the page / PDF
+    orientation: str = "tenor_rows"  # tenor_rows: each row is a tenor, columns are amount slabs | amount_rows: the opposite
+    label_col: int = 0  # column that holds the row labels
+    value_cols: list[int] | None = None  # columns that hold the rates (None = every other column)
+    header_row: int | None = 0  # row that holds the column labels (None = no header row)
+    column_labels: list[str] | None = None  # override the header labels
+    default_label: str | None = None  # for tables without an amount dimension, e.g. "Default/popular"
+    skip_rows: list[int] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data):
@@ -38,7 +38,7 @@ class LayoutSpec:
             spec.value_cols = None if spec.value_cols in (None, []) else [int(c) for c in spec.value_cols]
             spec.skip_rows = [int(r) for r in (spec.skip_rows or [])]
         except (TypeError, ValueError) as e:
-            raise LayoutError(f"invalid spec field: {e}")
+            raise LayoutError(f"invalid spec field: {e}") from e
         if spec.orientation not in ("tenor_rows", "amount_rows"):
             raise LayoutError("orientation must be 'tenor_rows' or 'amount_rows'")
         return spec
@@ -87,7 +87,7 @@ def apply_layout(raw, spec):
         labels = [spec.default_label] * len(value_cols)
     else:
         raise LayoutError("no column labels: set header_row, column_labels or default_label")
-    body = t.iloc[(spec.header_row + 1) if spec.header_row is not None else 0:]
+    body = t.iloc[(spec.header_row + 1) if spec.header_row is not None else 0 :]
     body = body.drop(index=[i for i in spec.skip_rows if i in body.index])
     rows = []
     for _, r in body.iterrows():
@@ -116,16 +116,14 @@ def suggest_layout(raw):
         return None
     best = None
     for hr in range(min(4, nrows - 1)):
-        body = t.iloc[hr + 1:]
-        for orientation, header_test, label_test in (("tenor_rows", is_amount_label, is_tenor_label),
-                                                     ("amount_rows", is_tenor_label, is_amount_label)):
+        body = t.iloc[hr + 1 :]
+        for orientation, header_test, label_test in (("tenor_rows", is_amount_label, is_tenor_label), ("amount_rows", is_tenor_label, is_amount_label)):
             scores = [(sum(label_test(v) for v in body[c]), c) for c in range(min(3, ncols))]
             label_score, lc = max(scores, key=lambda s: (s[0], -s[1]))
             if label_score < 2:
                 continue
             rows = body[body[lc].map(label_test)]
-            value_cols = [c for c in range(ncols) if c != lc and len(rows) and
-                          sum(to_number(v) is not None for v in rows[c]) / len(rows) >= 0.6]
+            value_cols = [c for c in range(ncols) if c != lc and len(rows) and sum(to_number(v) is not None for v in rows[c]) / len(rows) >= 0.6]
             header_ok = [c for c in value_cols if header_test(t.iat[hr, c])]
             if header_ok:
                 cols, default, score = header_ok, None, label_score + 2 * len(header_ok)
@@ -134,8 +132,11 @@ def suggest_layout(raw):
             else:
                 continue
             if best is None or (score, -hr) > (best[0], -best[1]):
-                best = (score, hr, dict(orientation=orientation, label_col=lc, value_cols=cols, header_row=hr,
-                                        column_labels=None, default_label=default, skip_rows=[]))
+                best = (
+                    score,
+                    hr,
+                    dict(orientation=orientation, label_col=lc, value_cols=cols, header_row=hr, column_labels=None, default_label=default, skip_rows=[]),
+                )
     if best is None:
         return None
     spec = best[2]

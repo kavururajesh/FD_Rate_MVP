@@ -6,6 +6,7 @@ requires-python = ">=3.11"      # code must stay 3.11-compatible (the conda env 
 [tool.ruff]
 target-version = "py311"        # ruff flags syntax that only newer Pythons accept (e.g. backslashes inside f-string expressions)
 line-length = 160
+extend-exclude = ["src/tools/preflight.py"]   # kept byte-identical to the full application's connection check
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

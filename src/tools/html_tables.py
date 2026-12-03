@@ -1,7 +1,7 @@
 """HTML / PDF tables -> raw DataFrames with ALL rows kept (headers included), rowspan / colspan expanded.
 pandas.read_html moves header rows away from the body, so we parse ourselves."""
+
 import re
-from typing import List
 
 import pandas as pd
 from lxml import html as lxml_html
@@ -11,13 +11,13 @@ def _text(el):
     return re.sub(r"\s+", " ", " ".join(el.itertext())).strip()
 
 
-def parse_html_tables(html: str) -> List[pd.DataFrame]:
+def parse_html_tables(html: str) -> list[pd.DataFrame]:
     if not html or not html.strip():
         return []
     doc = lxml_html.fromstring(html)
     tables = []
     for tbl in doc.iter("table"):
-        grid, busy = {}, {}                       # busy[(row, col)] = text carried down by a rowspan
+        grid, busy = {}, {}  # busy[(row, col)] = text carried down by a rowspan
         trs = tbl.xpath("./thead/tr|./tbody/tr|./tfoot/tr|./tr")
         for r, tr in enumerate(trs):
             c = 0
@@ -48,11 +48,12 @@ def parse_html_tables(html: str) -> List[pd.DataFrame]:
     return tables
 
 
-def pdf_tables(content: bytes) -> List[pd.DataFrame]:
+def pdf_tables(content: bytes) -> list[pd.DataFrame]:
     """Ruled tables from a PDF (pdfplumber). Tables on consecutive pages with the same column count are joined."""
     import io
 
     import pdfplumber
+
     out = []
     with pdfplumber.open(io.BytesIO(content)) as pdf:
         for page in pdf.pages:
@@ -70,6 +71,7 @@ def pdf_text(content: bytes, max_pages=1) -> str:
     import io
 
     import pdfplumber
+
     with pdfplumber.open(io.BytesIO(content)) as pdf:
         return "\n".join((p.extract_text() or "") for p in pdf.pages[:max_pages])
 

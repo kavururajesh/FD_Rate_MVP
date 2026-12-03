@@ -7,6 +7,7 @@ and change with every revision, so the current files are found on the page each 
 (The '-for-fi-' file is for financial institutions and the 'nri-' files are for non-residents; they are not used.)
 If two files of the same kind are linked, the newest date in the file name wins; if that is not clear nothing is saved.
 Run:  python -m src.scrapers.banks.axis --out-dir out"""
+
 import re
 from urllib.parse import urljoin
 
@@ -17,18 +18,17 @@ from src.tools.discover import file_date
 
 NAME, BANK = "axis", "Axis"
 PAGE = "https://www.axis.bank.in/deposits/fixed-deposits/fd-interest-rates"
-KINDS = {"bulk": r"/domestic-fixed-deposit-interest-rates-3-crores-and-above-[^\"'?#]+\.pdf",
-         "plus": r"/domestic-fixed-deposits-plus-[^\"'?#]+\.pdf"}
+KINDS = {"bulk": r"/domestic-fixed-deposit-interest-rates-3-crores-and-above-[^\"'?#]+\.pdf", "plus": r"/domestic-fixed-deposits-plus-[^\"'?#]+\.pdf"}
 
 
 def pick(page: str, kind: str):
     links = sorted({urljoin(PAGE, m.group(0).split('"')[-1]) for m in re.finditer(r"[\"']([^\"']*" + KINDS[kind][1:] + r")", page)})
-    links = sorted({l.split("?")[0] for l in links})
+    links = sorted({link.split("?")[0] for link in links})
     if len(links) <= 1:
         return links[0] if links else None, ""
-    dated = sorted(((file_date(l.rsplit("/", 1)[-1]) or "", l) for l in links), reverse=True)
+    dated = sorted(((file_date(link.rsplit("/", 1)[-1]) or "", link) for link in links), reverse=True)
     if not dated[0][0] or dated[0][0] == dated[1][0]:
-        return None, f"{len(links)} '{kind}' PDFs linked and the newest is not clear: {', '.join(l.rsplit('/', 1)[-1] for l in links)}"
+        return None, f"{len(links)} '{kind}' PDFs linked and the newest is not clear: {', '.join(link.rsplit('/', 1)[-1] for link in links)}"
     return dated[0][1], ""
 
 
@@ -49,8 +49,17 @@ def collect(ctx):
                 ctx.problem(f"{kind} PDF page {g['page']}: title does not match the file ({product})")
                 continue
             customer = "senior" if re.search(r"(?i)senior citizen", g["context"]) else "general"
-            ctx.add_grid(product, [t for t, _ in g["rows"]], g["columns"], [v for _, v in g["rows"]], find_effective(g["context"]), url,
-                         extra={"customer": customer}, band_parser=slab_in, what=f"{kind} p{g['page']} {product} {customer}")
+            ctx.add_grid(
+                product,
+                [t for t, _ in g["rows"]],
+                g["columns"],
+                [v for _, v in g["rows"]],
+                find_effective(g["context"]),
+                url,
+                extra={"customer": customer},
+                band_parser=slab_in,
+                what=f"{kind} p{g['page']} {product} {customer}",
+            )
 
 
 if __name__ == "__main__":

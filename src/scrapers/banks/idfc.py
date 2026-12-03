@@ -15,6 +15,7 @@ Run:   python -m src.scrapers.banks.idfc --out-dir out
        python -m src.scrapers.banks.idfc --pdf Interest-rates-on-deposits-Rs-3-crs-and-above.pdf --out-dir out
 Output: idfc_fd_rates_<date>.xlsx (Rates, Rate card, Run info) + the PDF as proof.
 """
+
 import argparse
 import re
 import sys
@@ -26,9 +27,9 @@ import pandas as pd
 from src.scrapers.common import pdf_grid as G
 
 URL = "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/interest-rate/Interest-rates-on-deposits-Rs-3-crs-and-above-wef-02-12-2026.pdf"
-RATE_PAGE = "https://www.idfcfirst.bank.in/interest-rate"          # official rate page: the CURRENT Rs 3 Cr+ sheet is linked from here
+RATE_PAGE = "https://www.idfcfirst.bank.in/interest-rate"  # official rate page: the CURRENT Rs 3 Cr+ sheet is linked from here
 SHEET_LINK = re.compile(r"""["']([^"'\s]*Interest-rates-on-deposits-Rs-3-crs-and-above[^"'\s]*\.pdf)["']""", re.I)
-EXPECT = 4                                    # tables
+EXPECT = 4  # tables
 
 
 def _sheet_date(link: str):
@@ -44,8 +45,11 @@ def _sheet_date(link: str):
 
 def current_sheet_url(html: str) -> str:
     """The newest 'Rs 3 crs and above' sheet linked on the official rate page (by its wef date), or '' if none is linked."""
-    links = {l if l.startswith("http") else "https://www.idfcfirst.bank.in" + ("" if l.startswith("/") else "/") + l for l in SHEET_LINK.findall(html or "")}
-    dated = sorted((d, l) for l in links if (d := _sheet_date(l)))
+    links = {
+        link if link.startswith("http") else "https://www.idfcfirst.bank.in" + ("" if link.startswith("/") else "/") + link
+        for link in SHEET_LINK.findall(html or "")
+    }
+    dated = sorted((d, link) for link in links if (d := _sheet_date(link)))
     return dated[-1][1] if dated else (sorted(links)[-1] if links else "")
 
 
@@ -88,7 +92,7 @@ def corporate_grids(grids):
 def read_pdf(data: bytes, source: str):
     every = G.read_grids(data)
     grids, scope = corporate_grids(every)
-    eff = max((G.find_effective(g["context"]) for g in every), default="")     # the sheet's date is printed once, above its first table
+    eff = max((G.find_effective(g["context"]) for g in every), default="")  # the sheet's date is printed once, above its first table
     rows, cover, problems = [], [f"tables used: {scope}"], []
     if len(grids) != EXPECT:
         problems.append(f"expected {EXPECT} rate tables, found {len(grids)} - layout changed")
@@ -112,13 +116,27 @@ def read_pdf(data: bytes, source: str):
             for b, v in zip(bands, vals):
                 if v is None:
                     continue
-                rows.append(dict(source_id=f"idfc_{prod}", bank="IDFC FIRST", product=prod, status="official_rate_table", effective=eff,
-                                 amount_band=b["label"], tenor_label=tenor, amount_min_cr=b["amount_min_cr"], amount_max_cr=b["amount_max_cr"],
-                                 tenor_min_days=lo, tenor_max_days=hi, rate_pct=v, source_url=source))
+                rows.append(
+                    dict(
+                        source_id=f"idfc_{prod}",
+                        bank="IDFC FIRST",
+                        product=prod,
+                        status="official_rate_table",
+                        effective=eff,
+                        amount_band=b["label"],
+                        tenor_label=tenor,
+                        amount_min_cr=b["amount_min_cr"],
+                        amount_max_cr=b["amount_max_cr"],
+                        tenor_min_days=lo,
+                        tenor_max_days=hi,
+                        rate_pct=v,
+                        source_url=source,
+                    )
+                )
                 n += 1
         cover.append(f"page {g['page']} {prod}: {len(g['rows'])} tenor rows x {len(bands)} slabs = {n} rates ('{g['title'][:90]}')")
         cover += [f"page {g['page']} {prod}: {x}" for x in notes]
-    for prod, bands in all_bands.items():                  # the two tables of one product must join at 27.50 Cr
+    for prod, bands in all_bands.items():  # the two tables of one product must join at 27.50 Cr
         bands = sorted(bands, key=lambda b: b["amount_min_cr"])
         problems += [f"{prod}: {x}" for x in G.band_checks(bands)]
         if not bands:
@@ -141,7 +159,8 @@ def main(argv=None):
     ap.add_argument("--headed", action="store_true", help="accepted for compatibility (no browser is needed)")
     ap.add_argument("--channel", default="", help="accepted for compatibility (no browser is needed)")
     a = ap.parse_args(argv)
-    out_dir = Path(a.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(a.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d")
     if a.pdf:
         data, src = Path(a.pdf).read_bytes(), a.pdf
@@ -153,7 +172,7 @@ def main(argv=None):
                 print(f"Current sheet on {RATE_PAGE}: {url or 'none linked'}")
             except Exception as e:
                 print(f"  could not open the rate page ({str(e).splitlines()[0][:120]})")
-            url = url or URL                                     # last known sheet when the page cannot be read
+            url = url or URL  # last known sheet when the page cannot be read
         print(f"Downloading {url} ...")
         data, src = G.http_get(url).content, url
         (out_dir / f"idfc_rates_{stamp}.pdf").write_bytes(data)
@@ -164,10 +183,15 @@ def main(argv=None):
         sys.exit("No rates saved. See the messages above.")
     df = pd.DataFrame(rows).drop_duplicates(["product", "amount_band", "tenor_label"], keep="first")
     df = df.sort_values(["product", "amount_min_cr", "tenor_min_days"], kind="stable").reset_index(drop=True)
-    info = [("Source", src), ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")), ("Effective date", eff or "NOT FOUND"), ("Rows saved", len(df)),
-            ("Note", f"The current Rs 3 Cr+ sheet linked on {RATE_PAGE} (found on every run by its 'wef' date)."),
-            ("Amount rule", "amount_min_cr <= deposit < amount_max_cr; '> X' starts at X + 0.000001 Cr, '<= Y' / 'to Y' ends at Y + 0.000001 Cr."),
-            ("Tenor rule", "1 month = 30 days, 1 year = 365 days; a row starting on the last day of the previous row starts the next day.")] + [("Coverage check", c) for c in cover]
+    info = [
+        ("Source", src),
+        ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
+        ("Effective date", eff or "NOT FOUND"),
+        ("Rows saved", len(df)),
+        ("Note", f"The current Rs 3 Cr+ sheet linked on {RATE_PAGE} (found on every run by its 'wef' date)."),
+        ("Amount rule", "amount_min_cr <= deposit < amount_max_cr; '> X' starts at X + 0.000001 Cr, '<= Y' / 'to Y' ends at Y + 0.000001 Cr."),
+        ("Tenor rule", "1 month = 30 days, 1 year = 365 days; a row starting on the last day of the previous row starts the next day."),
+    ] + [("Coverage check", c) for c in cover]
     xlsx = out_dir / f"idfc_fd_rates_{stamp}.xlsx"
     G.write_excel(xlsx, df, info)
     print(f"\nSaved {len(df)} rates  ->  {xlsx.resolve()}")

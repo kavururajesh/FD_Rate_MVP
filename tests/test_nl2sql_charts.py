@@ -1,4 +1,5 @@
 """Charts for 'Ask the data' answers: chosen from the result's shape by fixed rules; every plotted value is a cell of the result."""
+
 from src.config import settings as S
 from src.nl2sql import charting
 
@@ -32,7 +33,7 @@ def test_measures_across_tenor_labels_give_lines_in_query_order_with_sberbank_fi
     rows = [["7d", 3.7, 3.75, 5.0], ["90d", 5.1, 7.0, 190.0], ["1y", 6.4, 4.0, -240.0]]
     ch = charting.suggest(cols, rows, "Sberbank against the median by tenor")
     assert ch["kind"] == "line" and ch["x"] == ["7d", "90d", "1y"]
-    assert [s["name"] for s in ch["series"]] == [S.SBER, "Peer median"]           # % only: bps never shares the axis
+    assert [s["name"] for s in ch["series"]] == [S.SBER, "Peer median"]  # % only: bps never shares the axis
     assert _plotted(ch) <= _cells(rows)
 
 
@@ -51,17 +52,17 @@ def test_amount_by_tenor_grid_gives_a_heatmap():
 
 
 def test_no_chart_when_it_would_need_merging_or_there_is_nothing_to_plot():
-    assert charting.suggest(["bank", "rate_pct"], [["RBL", 7.0]], "") is None                         # one row: the table is enough
-    assert charting.suggest(["bank", "effective"], [["RBL", "2026-10-21"], ["SBI", "2026-10-17"]], "") is None   # no numbers
+    assert charting.suggest(["bank", "rate_pct"], [["RBL", 7.0]], "") is None  # one row: the table is enough
+    assert charting.suggest(["bank", "effective"], [["RBL", "2026-10-21"], ["SBI", "2026-10-17"]], "") is None  # no numbers
     dup = [["RBL", "callable", 90, 7.0], ["RBL", "callable", 90, 6.9], ["SBI", "callable", 90, 6.0]]
-    assert charting.suggest(["bank", "product", "tenor_days", "rate_pct"], dup, "") is None           # two values for one point: never merged
+    assert charting.suggest(["bank", "product", "tenor_days", "rate_pct"], dup, "") is None  # two values for one point: never merged
 
 
 def test_rate_question_plots_the_rate_and_gaps_say_their_sign():
     cols = ["bank", "rate_pct", "gap_to_sberbank_bps"]
     rows = [["RBL", 7.0, -300.0], ["HDFC", 6.8, -280.0]]
     ch = charting.suggest(cols, rows, "Which banks pay more than 6.5% at 25 Cr for 1 year?")
-    assert ch["series"][0]["values"] == [7.0, 6.8] and ch["unit"] == "%"                # the question is about rates
+    assert ch["series"][0]["values"] == [7.0, 6.8] and ch["unit"] == "%"  # the question is about rates
     gap = charting.suggest(cols, rows, "What is each bank's gap to Sberbank in bps?")
     assert gap["series"][0]["name"] == "Sberbank minus bank" and "(bps)" in gap["title"]
-    assert any("pays MORE than Sberbank" in f for f in gap["facts"])                     # negative gap explained, never read backwards
+    assert any("pays MORE than Sberbank" in f for f in gap["facts"])  # negative gap explained, never read backwards

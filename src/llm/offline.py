@@ -1,9 +1,9 @@
 """Offline stand-in for GigaChat (rule-based). It follows the same JSON protocol so the whole agent system can be
 demonstrated and tested without network access. It is NOT an LLM and the UI always labels it as the rule-based engine.
 ScriptedLLM replays fixed replies (for unit tests)."""
+
 import json
 import re
-from typing import List
 
 from src.agent.planner import extract_json
 from src.domain.parsing import parse_days_arg
@@ -26,7 +26,7 @@ def _history(messages):
             if a.get("action"):
                 calls.append((a["action"], a.get("args") or {}))
         elif m["content"].startswith("OBSERVATION: "):
-            obs.append(m["content"][len("OBSERVATION: "):])
+            obs.append(m["content"][len("OBSERVATION: ") :])
     return calls, obs
 
 
@@ -103,14 +103,47 @@ class OfflineLLM:
                 return _j("Look up the rate.", "get_rates", {"amount_cr": amount or 5, "days": days})
             if any(w in ql for w in ("where", "trail", "lead", "overtak", "beat", "behind", "ahead", "tenor", "curve")):
                 return _j("Compare across tenors.", "compare_tenors", {"amount_cr": amount or 5})
-            if not any(w in ql for w in ("rate", "sber", "fd", "deposit", "bank", "hdfc", "icici", "sbi", "rbl", "idfc", "cr", "crore", "interest", "finding", "summary")):
+            if not any(
+                w in ql
+                for w in ("rate", "sber", "fd", "deposit", "bank", "hdfc", "icici", "sbi", "rbl", "idfc", "cr", "crore", "interest", "finding", "summary")
+            ):
                 return _j("This is outside my scope.", final="I can only help with FD rate comparison (Sberbank vs peer banks).")
             return _j("Get the key findings.", "get_findings", {"amount_cr": amount or 5})
         return _j("Summarise the tool result.", final=self._summarise(calls[-1][0], _load(obs[-1]) or {}))
 
     @staticmethod
     def _plot_choice(ql, amount, days):
-        graph_words = ("chart", "graph", "plot", "visual", "curve", "trend", "compare", "comparison", "versus", " vs ", "across", "over time", "history", "distribution", "share", "breakdown", "heatmap", "heat map", "where", "overtak", "trail", "behind", "ahead", "beat", "how often", "proportion", "effect", "impact", "show")
+        graph_words = (
+            "chart",
+            "graph",
+            "plot",
+            "visual",
+            "curve",
+            "trend",
+            "compare",
+            "comparison",
+            "versus",
+            " vs ",
+            "across",
+            "over time",
+            "history",
+            "distribution",
+            "share",
+            "breakdown",
+            "heatmap",
+            "heat map",
+            "where",
+            "overtak",
+            "trail",
+            "behind",
+            "ahead",
+            "beat",
+            "how often",
+            "proportion",
+            "effect",
+            "impact",
+            "show",
+        )
         if not any(w in ql for w in graph_words):
             return None
         a = amount or 5
@@ -179,16 +212,24 @@ class OfflineLLM:
         if tool == "size_sensitivity":
             rows = d["rows"]
             lo, hi = min(rows, key=lambda r: r["sber_pct"]), max(rows, key=lambda r: r["sber_pct"])
-            return (f"At {d['tenor']}, Sberbank pays {lo['sber_pct']:g}% for Rs {lo['amount_cr']:g} Cr and {hi['sber_pct']:g}% for Rs {hi['amount_cr']:g} Cr.")
+            return f"At {d['tenor']}, Sberbank pays {lo['sber_pct']:g}% for Rs {lo['amount_cr']:g} Cr and {hi['sber_pct']:g}% for Rs {hi['amount_cr']:g} Cr."
         if tool == "scorecard":
             return "Share of points where Sberbank is highest (%): " + "; ".join(
-                f"{k}: " + ", ".join(f"{t} {v:g}" for t, v in row.items()) for k, row in d["sber_win_share_pct"].items())
+                f"{k}: " + ", ".join(f"{t} {v:g}" for t, v in row.items()) for k, row in d["sber_win_share_pct"].items()
+            )
         if tool == "data_quality":
-            return "Non-current sources: " + (", ".join(d["non_current"]) or "none") + ". Sources: " + ", ".join(
-                f"{s['Bank / product']} ({s['Status']}, {s['Effective date']})" for s in d["sources"])
+            return (
+                "Non-current sources: "
+                + (", ".join(d["non_current"]) or "none")
+                + ". Sources: "
+                + ", ".join(f"{s['Bank / product']} ({s['Status']}, {s['Effective date']})" for s in d["sources"])
+            )
         if tool == "recent_changes":
             return f"{d['n_changes']} rate cells changed. Biggest: " + "; ".join(
-                f"{c['series']} {c['tenor_label']} {c['amt_label']}: {c['old']:g}% to {c['new']:g}%" for c in d["top"][:3] if c["old"] == c["old"] and c["new"] == c["new"])
+                f"{c['series']} {c['tenor_label']} {c['amt_label']}: {c['old']:g}% to {c['new']:g}%"
+                for c in d["top"][:3]
+                if c["old"] == c["old"] and c["new"] == c["new"]
+            )
         return "Done."
 
     # ---------------- plain generation tasks ----------------
@@ -198,8 +239,11 @@ class OfflineLLM:
         lines += [f"- {r}" for r in d.get("reasons", [])[:4]]
         lines += [f"- Warning: {w}" for w in d.get("warnings", [])[:3]]
         lines.append(f"- {d.get('n_rate_changes', 0)} rate cell(s) differ from the last published data.")
-        lines.append("- All checks passed; the live dataset was replaced automatically." if d.get("status") == "published" else
-                     "- Before approving: open the evidence for any healed or flagged source and confirm the rates match the bank page.")
+        lines.append(
+            "- All checks passed; the live dataset was replaced automatically."
+            if d.get("status") == "published"
+            else "- Before approving: open the evidence for any healed or flagged source and confirm the rates match the bank page."
+        )
         return "\n".join(lines)
 
     def _commentary(self, messages):
@@ -215,15 +259,16 @@ class OfflineLLM:
         answer = text.split("ANSWER:\n", 1)[-1].split("\n\nDATA:", 1)[0]
         bad = re.search(r"UNVERIFIED:\s*(\[.*?\])", text)
         nums = [float(x) for x in json.loads(bad.group(1))] if bad else []
-        keep = [ln for ln in answer.splitlines() if not any(re.search(rf"(?<![\d.]){re.escape(('%g' % n))}(?![\d])", ln) for n in nums)]
+        keep = [ln for ln in answer.splitlines() if not any(re.search(rf"(?<![\d.]){re.escape('%g' % n)}(?![\d])", ln) for n in nums)]
         return "\n".join(keep) or "I could not verify the figures in my first answer; please see the tables."
 
 
 class ScriptedLLM:
     """Replays fixed replies in order - for tests."""
+
     is_offline = True
 
-    def __init__(self, replies: List[str]):
+    def __init__(self, replies: list[str]):
         self.replies, self.calls = list(replies), []
 
     def chat(self, messages, task=None, temperature=None, **kw):

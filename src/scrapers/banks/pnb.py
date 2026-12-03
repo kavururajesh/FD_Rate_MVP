@@ -6,6 +6,7 @@ each revision, so it is read from the page every time). The PDF ("Annexure-I") h
   Retail Customers -> customer=retail      Non-Financial Entity -> customer=non_financial      Other Legal Entity -> customer=other_legal
 'XXX' = not offered. Deposits of 3-10 Cr are not on this page. The FCNR and MIBOR tables are not used.
 Run:  python -m src.scrapers.banks.pnb --out-dir out"""
+
 import re
 from urllib.parse import urljoin
 
@@ -22,6 +23,7 @@ def html_tables(ctx, page) -> bool:
     """The layout PNB used in 2025: 'Rate of Interest for Single deposit of Above Rs. 10 Crore (Callable) w.e.f ...' and '(Non-Callable)' as HTML
     tables, 4 slabs, one card for all customers (stored as customer=non_financial, the group the sources select). Returns True if both were read."""
     from src.scrapers.common import html as H
+
     got = {}
     for t in H.tables(page):
         title = t["rows"][0][0] if t["rows"] and t["rows"][0] else ""
@@ -45,7 +47,7 @@ def collect(ctx):
     # the rate PDF is the one the page's PDF viewer loads (fileUrl = ...); the page's menus link ~100 other documents the same way
     ids = list(dict.fromkeys(urljoin(PAGE, m) for m in re.findall(r"fileUrl\s*=\s*[`'\"]([^`'\"]*downloadprocess\.aspx\?fid=[^`'\"]+)", page)))
     if not ids:
-        if not html_tables(ctx, page):                                  # the 2025 layout: two HTML tables on the page
+        if not html_tables(ctx, page):  # the 2025 layout: two HTML tables on the page
             ctx.problem("no rate PDF and no bulk rate table on the page - page changed")
         return
     # every PDF the viewer loads is read (one today); the bulk grids are taken from all of them
@@ -66,7 +68,7 @@ def collect(ctx):
     for g in grids:
         url = g["url"]
         if len(g["columns"]) < 10:
-            continue                                                   # FCNR / MIBOR tables
+            continue  # FCNR / MIBOR tables
         group = next((c for rx, c in GROUPS if re.search(rx, g["context"], re.I)), None)
         if group is None or not re.search(r"\(callable\)", g["context"], re.I) or not re.search(r"\(non-callable\)", g["context"], re.I):
             ctx.problem(f"page {g['page']}: a 10-column grid without a recognised customer group / callable+non-callable heading")
@@ -80,10 +82,20 @@ def collect(ctx):
             ctx.problem(f"customer group '{group}' appears in more than one grid - cannot tell which is current")
             continue
         labels = [t for t, _ in g["rows"]]
-        ctx.add_grid("callable", labels, cols[:5], [v[:5] for _, v in g["rows"]], eff, url, extra={"customer": group}, band_parser=slab_in,
-                     what=f"{group} callable")
-        ctx.add_grid("noncallable", labels, cols[5:10], [v[5:10] for _, v in g["rows"]], eff, url, extra={"customer": group}, band_parser=slab_in,
-                     what=f"{group} noncallable")
+        ctx.add_grid(
+            "callable", labels, cols[:5], [v[:5] for _, v in g["rows"]], eff, url, extra={"customer": group}, band_parser=slab_in, what=f"{group} callable"
+        )
+        ctx.add_grid(
+            "noncallable",
+            labels,
+            cols[5:10],
+            [v[5:10] for _, v in g["rows"]],
+            eff,
+            url,
+            extra={"customer": group},
+            band_parser=slab_in,
+            what=f"{group} noncallable",
+        )
         seen.add(group)
     missing = [c for _, c in GROUPS if c not in seen]
     if missing:

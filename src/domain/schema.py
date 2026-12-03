@@ -2,8 +2,7 @@
 
 from src.domain.parsing import parse_amount, parse_tenor
 
-COLUMNS = ["source_id", "bank", "product", "series", "status", "effective", "amt_label", "tenor_label",
-           "amt_lo", "amt_hi", "d_lo", "d_hi", "rate"]
+COLUMNS = ["source_id", "bank", "product", "series", "status", "effective", "amt_label", "tenor_label", "amt_lo", "amt_hi", "d_lo", "d_hi", "rate"]
 
 
 def to_canonical(tidy, meta, effective=None):

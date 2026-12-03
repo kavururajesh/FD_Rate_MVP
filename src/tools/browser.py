@@ -1,5 +1,6 @@
 """Playwright wrapper. Tries the Edge/Chrome already installed on the laptop first (no download), then bundled Chromium.
 One browser per refresh run, one isolated context per source. All Playwright calls must stay in ONE thread."""
+
 from src.config import settings as S
 from src.config.logging_config import get_logger
 
@@ -19,6 +20,7 @@ class BrowserManager:
 
     def _start(self):
         from playwright.sync_api import sync_playwright
+
         self._pw = sync_playwright().start()
         opts = {"headless": S.BROWSER_HEADLESS}
         if S.BROWSER_PROXY:
@@ -35,8 +37,9 @@ class BrowserManager:
                 errors.append(f"{channel or 'bundled chromium'}: {str(e).splitlines()[0][:120]}")
         self._pw.stop()
         self._pw = None
-        raise BrowserUnavailable("No browser could be started (" + "; ".join(errors) +
-                                 "). Install Microsoft Edge or Chrome, or run: playwright install chromium")
+        raise BrowserUnavailable(
+            "No browser could be started (" + "; ".join(errors) + "). Install Microsoft Edge or Chrome, or run: playwright install chromium"
+        )
 
     def new_page(self):
         if self._browser is None:

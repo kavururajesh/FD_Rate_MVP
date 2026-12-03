@@ -1,5 +1,4 @@
 """Short-term conversation memory for the analyst chat (last few question/answer pairs)."""
-from typing import Dict, List
 
 
 class ConversationMemory:
@@ -8,9 +7,9 @@ class ConversationMemory:
 
     def add(self, question: str, answer: str):
         self.turns.append((question, answer))
-        self.turns = self.turns[-self.max_turns:]
+        self.turns = self.turns[-self.max_turns :]
 
-    def history(self) -> List[Dict[str, str]]:
+    def history(self) -> list[dict[str, str]]:
         msgs = []
         for q, a in self.turns:
             msgs += [{"role": "user", "content": "QUESTION: " + q}, {"role": "assistant", "content": '{"thought": "answered", "final": ' + _js(a) + "}"}]
@@ -22,4 +21,5 @@ class ConversationMemory:
 
 def _js(s):
     import json
+
     return json.dumps(s, ensure_ascii=False)

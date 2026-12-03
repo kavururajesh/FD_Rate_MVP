@@ -5,11 +5,12 @@ Safety rules (this fetches URLs an administrator typed, so it is hardened):
   * at most 3 redirects, each re-checked; TLS is always verified; timeouts and a size cap apply; only HTML/PDF content types;
   * more than one equally good PDF -> status 'ambiguous': a person decides, nothing is guessed.
 It never solves CAPTCHAs or evades bot detection: when a site refuses, the result says so and a person opens the page."""
+
 import ipaddress
 import re
 import socket
+from collections.abc import Callable, Iterable
 from html.parser import HTMLParser
-from typing import Callable, Dict, Iterable, List, Optional
 from urllib.parse import urljoin, urlparse
 
 MAX_BYTES = 8 * 1024 * 1024
@@ -32,7 +33,7 @@ def _public_ip(host: str) -> bool:
     try:
         infos = socket.getaddrinfo(host, None)
     except socket.gaierror:
-        raise FetchRefused(f"cannot resolve {host}")
+        raise FetchRefused(f"cannot resolve {host}") from None
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
@@ -52,18 +53,19 @@ def check_url(url: str, allowed: Iterable[str], allow_private: bool = False) -> 
         raise FetchRefused(f"{u.hostname} resolves to a non-public address")
 
 
-def safe_fetch(url: str, allowed: Iterable[str], allow_private: bool = False) -> Dict:
+def safe_fetch(url: str, allowed: Iterable[str], allow_private: bool = False) -> dict:
     """-> dict(url, content_type, body: bytes). Raises FetchRefused with a reason a person can act on."""
     import requests
+
     cur = url
     for _ in range(MAX_REDIRECTS + 1):
         check_url(cur, allowed, allow_private)
         try:
             r = requests.get(cur, headers={"User-Agent": UA}, timeout=TIMEOUT_S, allow_redirects=False, stream=True)
         except requests.exceptions.SSLError as e:
-            raise FetchRefused(f"TLS certificate problem (not bypassed): {str(e)[:120]}")
+            raise FetchRefused(f"TLS certificate problem (not bypassed): {str(e)[:120]}") from e
         except requests.RequestException as e:
-            raise FetchRefused(f"could not reach the page: {str(e)[:120]}")
+            raise FetchRefused(f"could not reach the page: {str(e)[:120]}") from e
         if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location"):
             cur = urljoin(cur, r.headers["location"])
             continue
@@ -102,12 +104,13 @@ class _Links(HTMLParser):
             self._href = None
 
 
-def file_date(s: str) -> Optional[str]:
+def file_date(s: str) -> str | None:
     """ISO date hidden in a file name/link text: 12-november-2026, 01-nov-26, 20261107, 07112026 ..."""
     t = s.lower()
     m = re.search(r"(\d{1,2})[-_ ]?([a-z]{3})[a-z]*[-_ ]?(\d{2,4})", t)
     if m and m.group(2) in MONTHS:
-        y = int(m.group(3)); y += 2000 if y < 100 else 0
+        y = int(m.group(3))
+        y += 2000 if y < 100 else 0
         return f"{y:04d}-{MONTHS[m.group(2)]:02d}-{int(m.group(1)):02d}"
     m = re.search(r"(20\d{2})(\d{2})(\d{2})", t)
     if m and 1 <= int(m.group(2)) <= 12 and 1 <= int(m.group(3)) <= 31:
@@ -131,7 +134,7 @@ def score(href: str, text: str, want: str = "") -> int:
     return pts
 
 
-def candidates(html: str, base_url: str, allowed: Iterable[str], want: str = "") -> List[Dict]:
+def candidates(html: str, base_url: str, allowed: Iterable[str], want: str = "") -> list[dict]:
     p = _Links()
     p.feed(html)
     seen, out = set(), []
@@ -146,7 +149,9 @@ def candidates(html: str, base_url: str, allowed: Iterable[str], want: str = "")
     return sorted(out, key=lambda c: (-c["score"], c["date"] or ""), reverse=False)
 
 
-def resolve(page_url: str, allowed: Iterable[str], want: str = "", fetch: Callable = None, min_score: int = 5, margin: int = 2, allow_private: bool = False) -> Dict:
+def resolve(
+    page_url: str, allowed: Iterable[str], want: str = "", fetch: Callable = None, min_score: int = 5, margin: int = 2, allow_private: bool = False
+) -> dict:
     """-> dict(status: found|ambiguous|none|refused, url, candidates, reason). 'found' only when one PDF is clearly the best (or clearly the latest of equals)."""
     try:
         page = (fetch or (lambda u: safe_fetch(u, allowed, allow_private)))(page_url)
@@ -165,5 +170,7 @@ def resolve(page_url: str, allowed: Iterable[str], want: str = "", fetch: Callab
     dated = [c for c in top if c["date"]]
     if len(dated) == len(top) and len({c["date"] for c in dated}) == len(dated):
         latest = max(dated, key=lambda c: c["date"])
-        return dict(status="found", url=latest["url"], candidates=good[:6], reason=f"latest of {len(top)} similar PDFs by the date in the file name ({latest['date']})")
+        return dict(
+            status="found", url=latest["url"], candidates=good[:6], reason=f"latest of {len(top)} similar PDFs by the date in the file name ({latest['date']})"
+        )
     return dict(status="ambiguous", url=None, candidates=top[:6], reason=f"{len(top)} PDFs look equally right - a person must choose")

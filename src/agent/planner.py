@@ -1,10 +1,11 @@
 """Planner = reads the LLM's next decision. The LLM must answer with one JSON object (see prompts.PROTOCOL).
 GigaChat sometimes adds prose or code fences, so extraction is tolerant."""
+
 import ast
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 class ParseError(ValueError):
@@ -14,8 +15,8 @@ class ParseError(ValueError):
 @dataclass
 class Action:
     thought: str = ""
-    name: Optional[str] = None
-    args: Dict[str, Any] = field(default_factory=dict)
+    name: str | None = None
+    args: dict[str, Any] = field(default_factory=dict)
     final: Any = None
     raw: str = ""
 
@@ -62,7 +63,7 @@ def extract_json(text: str):
             elif ch == "}":
                 depth -= 1
                 if depth == 0:
-                    chunk = text[start:i + 1]
+                    chunk = text[start : i + 1]
                     for loader in (json.loads, lambda c: json.loads(repair_json(c)), ast.literal_eval):
                         try:
                             obj = loader(chunk)

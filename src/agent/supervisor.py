@@ -1,7 +1,7 @@
 """Supervisor agent: runs the whole refresh. It orders the work (list -> collect each source -> finalize -> brief),
 but the publish decision is made by code policy, and publishing always needs a human."""
+
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
 
 import pandas as pd
 
@@ -25,23 +25,24 @@ from src.utils.helpers import dumps
 @dataclass
 class RunContext:
     run_id: str
-    sources: List[SourceConfig]
-    prev: Optional[pd.DataFrame]
-    prev_id: Optional[str]
-    results: Dict[str, CollectResult] = field(default_factory=dict)
-    df: Optional[pd.DataFrame] = None
+    sources: list[SourceConfig]
+    prev: pd.DataFrame | None
+    prev_id: str | None
+    results: dict[str, CollectResult] = field(default_factory=dict)
+    df: pd.DataFrame | None = None
     status: str = "running"
-    reasons: List[str] = field(default_factory=list)
-    errors: List[str] = field(default_factory=list)
-    warnings: List[str] = field(default_factory=list)
+    reasons: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
     brief: str = ""
     finished: bool = False
-    carried: List[str] = field(default_factory=list)
-    from_workbook: List[str] = field(default_factory=list)
+    carried: list[str] = field(default_factory=list)
+    from_workbook: list[str] = field(default_factory=list)
 
 
 def _default_browser_factory():
     from src.tools.browser import BrowserManager
+
     return BrowserManager()
 
 
@@ -52,8 +53,7 @@ class Supervisor:
         self.files = files or DatasetFiles()
         self.publisher = Publisher(store, self.files)
         self.collector = CollectorAgent(llm, store, browser, trace, self.files.staging)
-        self.parallel = ParallelCollector(llm, store, trace, self.files.staging, browser_factory=browser_factory or _default_browser_factory,
-                                          workers=workers)
+        self.parallel = ParallelCollector(llm, store, trace, self.files.staging, browser_factory=browser_factory or _default_browser_factory, workers=workers)
 
     def collect_many(self, ctx: "RunContext", sources) -> dict:
         """Collect the given sources (in parallel when workers > 1) and store the results in ctx."""
@@ -77,14 +77,16 @@ class Supervisor:
                 return f"{source_id} was already collected ({'ok' if ctx.results[source_id].ok else 'failed'})"
             r = self.collector.collect(by_id[source_id], ctx.run_id, ctx.prev)
             ctx.results[source_id] = r
-            return dict(source_id=source_id, ok=r.ok, method=r.method, rows=0 if r.df is None else len(r.df),
-                        errors=r.errors[:2], warnings=r.warnings[:3])
+            return dict(source_id=source_id, ok=r.ok, method=r.method, rows=0 if r.df is None else len(r.df), errors=r.errors[:2], warnings=r.warnings[:3])
 
         def collect_all_sources():
             got = self.collect_many(ctx, ctx.sources)
-            return dict(collected=len(got), ok=sum(r.ok for r in got.values()),
-                        failed=[dict(source_id=k, error=(r.errors[0] if r.errors else "")[:160]) for k, r in got.items() if not r.ok],
-                        slowest_s=max([r.metrics.get("seconds", 0) for r in got.values()] or [0]))
+            return dict(
+                collected=len(got),
+                ok=sum(r.ok for r in got.values()),
+                failed=[dict(source_id=k, error=(r.errors[0] if r.errors else "")[:160]) for k, r in got.items() if not r.ok],
+                slowest_s=max([r.metrics.get("seconds", 0) for r in got.values()] or [0]),
+            )
 
         def finalize_run():
             self._finalize(ctx)
@@ -101,7 +103,12 @@ class Supervisor:
             return "done"
 
         reg.register("list_sources", "list all sources with their ids and whether they are collected", list_sources, {})
-        reg.register("collect_source", "read one source (opens the page, extracts, validates, self-heals if needed)", collect_source, {"source_id": "id from list_sources"})
+        reg.register(
+            "collect_source",
+            "read one source (opens the page, extracts, validates, self-heals if needed)",
+            collect_source,
+            {"source_id": "id from list_sources"},
+        )
         reg.register("collect_all_sources", "read ALL sources at once, in parallel (use this instead of many collect_source calls)", collect_all_sources, {})
         reg.register("finalize_run", "combine, validate and stage the collected data (decides review status)", finalize_run, {})
         reg.register("write_review_brief", "write the review brief for the human approver", write_review_brief, {})
@@ -109,7 +116,7 @@ class Supervisor:
         return reg
 
     # ---------------- run ----------------
-    def run(self, run_id: str, sources: List[SourceConfig], mode: str) -> RunContext:
+    def run(self, run_id: str, sources: list[SourceConfig], mode: str) -> RunContext:
         prev_id, prev = self.store.published(0)
         ctx = RunContext(run_id, sources, prev, prev_id)
         self.trace.emit("supervisor", "info", f"Run {run_id}: {len(sources)} sources; previous published run: {prev_id or 'none'}")
@@ -139,7 +146,7 @@ class Supervisor:
             else:
                 old = ctx.prev[ctx.prev.source_id == s.id].copy() if ctx.prev is not None and len(ctx.prev) else pd.DataFrame(columns=COLUMNS)
                 from_workbook = False
-                if not len(old):                                      # never read live: fall back to the shared workbook (kept visible as 'stale')
+                if not len(old):  # never read live: fall back to the shared workbook (kept visible as 'stale')
                     old, from_workbook = self._raw_rows(s.id), True
                 if len(old):
                     old["status"] = "stale"
@@ -153,17 +160,29 @@ class Supervisor:
         for s in ctx.sources:
             r = ctx.results.get(s.id)
             if r is None or not r.ok:
-                own = f"{s.bank} {s.product}" == S.SBER                       # our own rates must be fresh: never carry them forward silently
-                (errors if own else warnings).append(                   # one unreadable peer must not stop the whole refresh
-                    
-                    f"{s.bank} {s.product}: could not be read" +
-                    ((f" - shared workbook values{self._workbook_date(s.id)} shown instead, marked stale" if s.id in ctx.from_workbook else " - previous published rates carried forward and marked stale") if s.id in ctx.carried else "") +
-                    (f" ({r.errors[0]})" if r and r.errors else ""))
+                own = f"{s.bank} {s.product}" == S.SBER  # our own rates must be fresh: never carry them forward silently
+                (errors if own else warnings).append(  # one unreadable peer must not stop the whole refresh
+                    f"{s.bank} {s.product}: could not be read"
+                    + (
+                        (
+                            f" - shared workbook values{self._workbook_date(s.id)} shown instead, marked stale"
+                            if s.id in ctx.from_workbook
+                            else " - previous published rates carried forward and marked stale"
+                        )
+                        if s.id in ctx.carried
+                        else ""
+                    )
+                    + (f" ({r.errors[0]})" if r and r.errors else "")
+                )
                 continue
             warnings += [f"{s.id}: {w}" for w in r.warnings]
             if r.healed:
                 first = s.layout is None and self.store.get_spec(s.id) is None
-                reasons.append(f"{s.bank} {s.product}: " + ("layout calibrated by the agent for the first time" if first else "layout changed - agent healed it") + " (check evidence)")
+                reasons.append(
+                    f"{s.bank} {s.product}: "
+                    + ("layout calibrated by the agent for the first time" if first else "layout changed - agent healed it")
+                    + " (check evidence)"
+                )
             moved = r.metrics.get("max_move_pp")
             if moved and moved > S.MAX_RATE_MOVE_PP:
                 reasons.append(f"{s.bank} {s.product}: a rate moved by {moved:g} pp (limit {S.MAX_RATE_MOVE_PP:g})")
@@ -190,6 +209,7 @@ class Supervisor:
         """Rows of one source from the converted shared workbook (empty if the workbook is not available)."""
         try:
             from src.domain import raw_workbook
+
             _, raw = raw_workbook.load()
             return raw[raw.source_id == source_id].copy() if raw is not None else pd.DataFrame(columns=COLUMNS)
         except Exception:
@@ -205,18 +225,28 @@ class Supervisor:
     # ---------------- brief ----------------
     def _write_brief(self, ctx: RunContext):
         changes = diff_runs(ctx.df, ctx.prev)
-        data = dict(status=ctx.status, reasons=ctx.reasons, errors=ctx.errors[:6], warnings=ctx.warnings[:8],
-                    sources=[dict(id=s.id, ok=ctx.results[s.id].ok, method=ctx.results[s.id].method, rows=0 if ctx.results[s.id].df is None else len(ctx.results[s.id].df))
-                             for s in ctx.sources if s.id in ctx.results],
-                    n_sources=sum(1 for s in ctx.sources if s.id in ctx.results),
-                    n_sources_ok=sum(1 for s in ctx.sources if s.id in ctx.results and ctx.results[s.id].ok),
-                    n_sources_failed=sum(1 for s in ctx.sources if s.id in ctx.results and not ctx.results[s.id].ok),   # counts the brief may quote
-                    n_rate_changes=int(len(changes)), biggest_changes=changes.head(5)[["series", "amt_label", "tenor_label", "old", "new", "change_pp"]].to_dict("records"))
+        data = dict(
+            status=ctx.status,
+            reasons=ctx.reasons,
+            errors=ctx.errors[:6],
+            warnings=ctx.warnings[:8],
+            sources=[
+                dict(id=s.id, ok=ctx.results[s.id].ok, method=ctx.results[s.id].method, rows=0 if ctx.results[s.id].df is None else len(ctx.results[s.id].df))
+                for s in ctx.sources
+                if s.id in ctx.results
+            ],
+            n_sources=sum(1 for s in ctx.sources if s.id in ctx.results),
+            n_sources_ok=sum(1 for s in ctx.sources if s.id in ctx.results and ctx.results[s.id].ok),
+            n_sources_failed=sum(1 for s in ctx.sources if s.id in ctx.results and not ctx.results[s.id].ok),  # counts the brief may quote
+            n_rate_changes=int(len(changes)),
+            biggest_changes=changes.head(5)[["series", "amt_label", "tenor_label", "old", "new", "change_pp"]].to_dict("records"),
+        )
         blob = dumps(data)
         text = ""
         try:
-            text = self.llm.chat([{"role": "system", "content": get_system_prompt("brief")}, {"role": "user", "content": "DATA:\n" + blob}],
-                                 task="brief", temperature=0.1).strip()
+            text = self.llm.chat(
+                [{"role": "system", "content": get_system_prompt("brief")}, {"role": "user", "content": "DATA:\n" + blob}], task="brief", temperature=0.1
+            ).strip()
             bad = unverified_numbers(text, [blob])
             if bad:
                 self.trace.emit("supervisor", "warning", f"Brief contained unverified figures {bad}; using the deterministic brief")
@@ -231,21 +261,27 @@ class Supervisor:
         lines += [f"- {r}" for r in d["reasons"][:5]]
         lines += [f"- Warning: {w}" for w in d["warnings"][:4]]
         lines.append(f"- {d['n_rate_changes']} rate cell(s) differ from the last published data.")
-        lines.append("- All checks passed; the live dataset was replaced automatically." if d["status"] == "published" else
-                     "- Check the evidence (screenshot / file) of any healed or flagged source, then approve or reject.")
+        lines.append(
+            "- All checks passed; the live dataset was replaced automatically."
+            if d["status"] == "published"
+            else "- Check the evidence (screenshot / file) of any healed or flagged source, then approve or reject."
+        )
         return "\n".join(lines)
 
     def _save(self, ctx: RunContext, mode: str):
-        results = [dict(source_id=s.id, ok=ctx.results[s.id].ok, method=ctx.results[s.id].method, detail=ctx.results[s.id].detail())
-                   for s in ctx.sources if s.id in ctx.results]
+        results = [
+            dict(source_id=s.id, ok=ctx.results[s.id].ok, method=ctx.results[s.id].method, detail=ctx.results[s.id].detail())
+            for s in ctx.sources
+            if s.id in ctx.results
+        ]
         qa = dict(errors=ctx.errors, warnings=ctx.warnings, carried=ctx.carried, prev_run=ctx.prev_id)
         wanted = ctx.status
         self.store.save_run(ctx.run_id, "pending_review" if wanted == "published" else wanted, mode, ctx.df, results, ctx.reasons, qa, ctx.brief)
-        if wanted == "blocked":                                      # nothing is staged; evidence stays for diagnosis until the next good run
+        if wanted == "blocked":  # nothing is staged; evidence stays for diagnosis until the next good run
             return
         meta = dict(mode=mode, sources=[dict(id=s.id, ok=ctx.results[s.id].ok, method=ctx.results[s.id].method) for s in ctx.sources if s.id in ctx.results])
         self.publisher.stage(ctx.run_id, ctx.df, meta)
-        if wanted == "published":                                    # clean + validated: replace the live dataset automatically
+        if wanted == "published":  # clean + validated: replace the live dataset automatically
             try:
                 self.publisher.publish(ctx.run_id, "auto")
             except PromotionError as e:

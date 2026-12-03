@@ -1,4 +1,5 @@
 """Long-term memory (SQLite): datasets per run, per-source results + evidence, layout specs, agent traces."""
+
 import json
 import sqlite3
 from contextlib import closing
@@ -37,15 +38,19 @@ class Store:
     # ------------- runs -------------
     def save_run(self, run_id, status, mode, df, source_results, reasons=None, qa=None, brief=None):
         with closing(self._conn()) as con, con:
-            con.execute("INSERT OR REPLACE INTO runs(run_id,created,status,mode,reasons,qa,brief) VALUES(?,?,?,?,?,?,?)",
-                        (run_id, now_iso(), status, mode, dumps(reasons or []), dumps(qa or {}), brief))
+            con.execute(
+                "INSERT OR REPLACE INTO runs(run_id,created,status,mode,reasons,qa,brief) VALUES(?,?,?,?,?,?,?)",
+                (run_id, now_iso(), status, mode, dumps(reasons or []), dumps(qa or {}), brief),
+            )
             con.execute("DELETE FROM rates WHERE run_id=?", (run_id,))
             con.execute("DELETE FROM source_results WHERE run_id=?", (run_id,))
             if df is not None and len(df):
                 df[COLUMNS].assign(run_id=run_id).to_sql("rates", con, if_exists="append", index=False)
             for r in source_results:
-                con.execute("INSERT INTO source_results(run_id,source_id,ok,method,detail) VALUES(?,?,?,?,?)",
-                            (run_id, r["source_id"], int(r["ok"]), r["method"], dumps(r.get("detail", {}))))
+                con.execute(
+                    "INSERT INTO source_results(run_id,source_id,ok,method,detail) VALUES(?,?,?,?,?)",
+                    (run_id, r["source_id"], int(r["ok"]), r["method"], dumps(r.get("detail", {}))),
+                )
         self.prune()
 
     def get_run(self, run_id):
@@ -56,14 +61,12 @@ class Store:
             run = dict(row)
             for k in ("reasons", "qa"):
                 run[k] = json.loads(run[k] or "null")
-            run["sources"] = [dict(r, detail=json.loads(r["detail"] or "{}")) for r in
-                              con.execute("SELECT * FROM source_results WHERE run_id=?", (run_id,))]
+            run["sources"] = [dict(r, detail=json.loads(r["detail"] or "{}")) for r in con.execute("SELECT * FROM source_results WHERE run_id=?", (run_id,))]
             return run
 
     def list_runs(self, limit=30):
         with closing(self._conn()) as con:
-            return pd.read_sql("SELECT run_id, created, status, mode, decided_by, decided_at FROM runs ORDER BY created DESC LIMIT ?",
-                               con, params=[limit])
+            return pd.read_sql("SELECT run_id, created, status, mode, decided_by, decided_at FROM runs ORDER BY created DESC LIMIT ?", con, params=[limit])
 
     def load_rates(self, run_id):
         with closing(self._conn()) as con:
@@ -97,10 +100,6 @@ class Store:
             created = {r["run_id"]: r["created"] for r in con.execute("SELECT run_id, created FROM runs")}
         return [(i, created.get(i), self.load_rates(i)) for i in ids]
 
-    def set_brief(self, run_id, brief):
-        with closing(self._conn()) as con, con:
-            con.execute("UPDATE runs SET brief=? WHERE run_id=?", (brief, run_id))
-
     def prune(self, keep=KEEP_RUNS):
         with closing(self._conn()) as con, con:
             ids = [r["run_id"] for r in con.execute("SELECT run_id FROM runs ORDER BY created DESC")]
@@ -113,8 +112,10 @@ class Store:
     # ------------- layout specs -------------
     def save_spec(self, source_id, spec, origin, run_id, approved=False):
         with closing(self._conn()) as con, con:
-            con.execute("INSERT INTO specs(source_id,spec,origin,run_id,created,approved,approved_at) VALUES(?,?,?,?,?,?,?)",
-                        (source_id, json.dumps(spec), origin, run_id, now_iso(), int(approved), now_iso() if approved else None))
+            con.execute(
+                "INSERT INTO specs(source_id,spec,origin,run_id,created,approved,approved_at) VALUES(?,?,?,?,?,?,?)",
+                (source_id, json.dumps(spec), origin, run_id, now_iso(), int(approved), now_iso() if approved else None),
+            )
 
     def get_spec(self, source_id):
         """Latest APPROVED layout spec for a source, or None."""
@@ -126,16 +127,10 @@ class Store:
         with closing(self._conn()) as con, con:
             con.execute("UPDATE specs SET approved=1, approved_at=? WHERE run_id=? AND approved=0", (now_iso(), run_id))
 
-    def list_specs(self, limit=50):
-        with closing(self._conn()) as con:
-            return pd.read_sql("SELECT id, source_id, origin, run_id, created, approved, spec FROM specs ORDER BY id DESC LIMIT ?", con, params=[limit])
-
     # ------------- traces -------------
     def add_trace(self, run_id, agent, kind, text, data=None):
         with closing(self._conn()) as con, con:
-            con.execute("INSERT INTO traces(run_id,ts,agent,kind,text,data) VALUES(?,?,?,?,?,?)",
-                        (run_id, now_iso(), agent, kind, text, dumps(data) if data is not None else None))
-
-    def get_traces(self, run_id):
-        with closing(self._conn()) as con:
-            return pd.read_sql("SELECT ts, agent, kind, text FROM traces WHERE run_id=? ORDER BY id", con, params=[run_id])
+            con.execute(
+                "INSERT INTO traces(run_id,ts,agent,kind,text,data) VALUES(?,?,?,?,?,?)",
+                (run_id, now_iso(), agent, kind, text, dumps(data) if data is not None else None),
+            )

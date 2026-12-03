@@ -1,9 +1,9 @@
 """Loads config/semantic_layer.yaml: the only views, columns, meanings and reviewed queries the question engine may use."""
-from dataclasses import dataclass, field
-from functools import lru_cache
-from typing import Dict, List
 
 import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
 
 import yaml
 
@@ -15,18 +15,18 @@ class VerifiedQuery:
     id: str
     title: str
     sql: str
-    triggers: List[str] = field(default_factory=list)
-    params: Dict[str, object] = field(default_factory=dict)
-    needs: List[str] = field(default_factory=list)
+    triggers: list[str] = field(default_factory=list)
+    params: dict[str, object] = field(default_factory=dict)
+    needs: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
 class Semantic:
-    glossary: Dict[str, str]
-    views: Dict[str, Dict]                 # name -> {description, columns{name: meaning}}
-    queries: Dict[str, VerifiedQuery]
+    glossary: dict[str, str]
+    views: dict[str, dict]  # name -> {description, columns{name: meaning}}
+    queries: dict[str, VerifiedQuery]
 
-    def schema(self) -> Dict[str, List[str]]:
+    def schema(self) -> dict[str, list[str]]:
         return {v: list(d["columns"]) for v, d in self.views.items()}
 
     def prompt_text(self) -> str:
@@ -41,14 +41,20 @@ class Semantic:
 
 @lru_cache(maxsize=4)
 def _load(path: str) -> Semantic:
-    raw = yaml.safe_load(open(path, encoding="utf-8"))
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     views = raw.get("views") or {}
     if not views:
         raise ValueError("semantic layer has no views")
     qs = {}
     for q in raw.get("verified_queries") or []:
-        qs[q["id"]] = VerifiedQuery(id=q["id"], title=q["title"], sql=re.sub(r"(?<![:\w]):([a-z_]+)\b", r"$\1", " ".join(str(q["sql"]).split())), triggers=[t.lower() for t in q.get("triggers", [])],
-                                    params=dict(q.get("params") or {}), needs=list(q.get("needs") or []))
+        qs[q["id"]] = VerifiedQuery(
+            id=q["id"],
+            title=q["title"],
+            sql=re.sub(r"(?<![:\w]):([a-z_]+)\b", r"$\1", " ".join(str(q["sql"]).split())),
+            triggers=[t.lower() for t in q.get("triggers", [])],
+            params=dict(q.get("params") or {}),
+            needs=list(q.get("needs") or []),
+        )
     return Semantic(glossary=dict(raw.get("glossary") or {}), views=views, queries=qs)
 
 

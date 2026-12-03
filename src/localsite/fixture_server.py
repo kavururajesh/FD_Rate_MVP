@@ -1,4 +1,5 @@
 """Tiny local web server for the local bank-page snapshots. Create the file samples/.drift to make the Sberbank page change layout."""
+
 import functools
 import threading
 import time
@@ -29,7 +30,7 @@ class Handler(SimpleHTTPRequestHandler):
         return super().translate_path(path)
 
     def do_GET(self):
-        if S.FIXTURE_DELAY_MS:                                   # testing aid: pretend the bank site is slow (real sites take 5-40 s)
+        if S.FIXTURE_DELAY_MS:  # testing aid: pretend the bank site is slow (real sites take 5-40 s)
             time.sleep(S.FIXTURE_DELAY_MS / 1000)
         super().do_GET()
 
@@ -51,7 +52,7 @@ def start():
     handler = functools.partial(Handler, directory=str(SITE))
     try:
         _server = ThreadingHTTPServer(("127.0.0.1", S.FIXTURE_PORT), handler)
-    except OSError:                          # already served by another process (e.g. API + UI)
+    except OSError:  # already served by another process (e.g. API + UI)
         _server = False
         return base
     threading.Thread(target=_server.serve_forever, daemon=True).start()

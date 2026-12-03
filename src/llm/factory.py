@@ -1,5 +1,6 @@
 """Pick the language engine: GigaChat when configured, otherwise the offline rules (the app keeps working, every number
 still comes from the analytics code). No other AI provider exists in this application."""
+
 from src.config import settings as S
 from src.llm.client import GigaChatClient
 from src.llm.offline import OfflineLLM

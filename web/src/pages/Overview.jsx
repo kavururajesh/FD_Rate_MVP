@@ -25,14 +25,14 @@ export default function Overview({ meta, mode, f, setF, opts, theme }) {
               <div className="hero card">
                 <div className="hero-ico"><Icon name="trend" /></div>
                 <div className="hero-text">
-                  <div className="hero-kicker">{d.selected.band} · {tenor}</div>
+                  <div className="hero-kicker">{d.selected.band} · {tenor} · {mode === 'live' ? 'Live - official bank pages' : 'Raw - historical workbook'}{meta.as_of ? ` · Sberbank as of ${meta.as_of}` : ''}</div>
                   <div className="hero-line">{h.sb_rate == null ? <>No Sberbank rate in this view. If its rates are marked as older, switch on <b>Older rates</b> under "Include rates from".</>
                     : <>Sberbank pays <b>{rate(h.sb_rate)}</b> and ranks <b>{h.rank} of {h.ranked}</b> banks{h.peer_median != null && <> - <b>{bps(h.gap_median_bps)} bps</b> ({h.gap_median_bps >= 0 ? 'above' : 'below'} the market median of {rate(h.peer_median)})</>}.</>}</div>
                 </div>
                 <button className="btn" onClick={askAll}><Icon name="sparkle" size={16} />Ask AI about this view</button>
               </div>
               <div className="kpis">
-                <Kpi accent label="Sberbank rate" sub={`${d.selected.band} · ${tenor}`}>{rate(h.sb_rate)}</Kpi>
+                <Kpi accent label="Sberbank rate" sub={`${d.selected.band} · ${tenor}${meta.as_of ? ` · as of ${meta.as_of}` : ''}`}>{rate(h.sb_rate)}</Kpi>
                 <Kpi label="Rank" tip="1 = highest rate among the banks compared" sub={h.ranked ? `out of ${h.ranked} banks` : '–'}>{h.rank ?? '–'}</Kpi>
                 <Kpi label="Gap to market median" tip="Sberbank's rate minus the middle rate of the other banks; 100 bps = 1%" tone={h.gap_median_bps > 0 ? 'up' : h.gap_median_bps < 0 ? 'down' : ''} sub={`median ${rate(h.peer_median)}`}>{bps(h.gap_median_bps)} <small>bps</small></Kpi>
                 <Kpi label="Increase needed to be #1" tip="Basis points Sberbank would add to match the best other bank (0 = already #1)" sub={h.best_peer ? `best other bank: ${h.best_peer} ${rate(h.peer_max)}` : '–'}>{h.bps_to_lead ?? '–'} <small>bps</small></Kpi>

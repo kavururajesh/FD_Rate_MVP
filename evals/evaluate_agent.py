@@ -1,5 +1,6 @@
 """Agent evaluation: (1) data agents extract the local snapshots exactly, (2) the analyst answers the cases in cases.yaml correctly and grounded.
 Uses LLM_MODE from .env (offline engine; set LLM_MODE=gigachat to evaluate the real model)."""
+
 import sys
 import tempfile
 from pathlib import Path
@@ -27,7 +28,10 @@ def main():
             missing = [m for m in c["must_contain"] if m.lower() not in a.text.lower()]
             ok = not missing and (a.grounded or not c.get("grounded", True))
             passed += ok
-            print(f"{'PASS' if ok else 'FAIL'}  {c['q']}" + ("" if ok else f"\n      missing={missing} grounded={a.grounded} unverified={a.unverified}\n      answer={a.text[:200]!r}"))
+            print(
+                f"{'PASS' if ok else 'FAIL'}  {c['q']}"
+                + ("" if ok else f"\n      missing={missing} grounded={a.grounded} unverified={a.unverified}\n      answer={a.text[:200]!r}")
+            )
         print(f"analyst: {passed}/{len(cases)} cases passed")
         return 0 if ext_ok == len(rows) and passed == len(cases) else 1
 

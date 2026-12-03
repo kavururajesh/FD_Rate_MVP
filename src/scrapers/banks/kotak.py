@@ -5,6 +5,7 @@ Page: https://www.kotak.bank.in/en/rates.html  (the rate tables are in the page,
   "PREMATURE WITHDRAWAL ALLOWED" table 2   5 Cr and above (5 slabs)                    -> callable
   "PREMATURE WITHDRAWAL NOT ALLOWED"       3 Cr and above (6 slabs, NA = not offered)  -> noncallable
 Regular (non-senior) rates only: they are the rates a company gets. Run:  python -m src.scrapers.banks.kotak --out-dir out"""
+
 import re
 
 from src.scrapers.common import html as H
@@ -15,7 +16,7 @@ URL = "https://www.kotak.bank.in/en/rates.html"
 
 
 def collect(ctx):
-    page = ctx.render(URL, "page.html")                       # the FD tables are built by the page's scripts
+    page = ctx.render(URL, "page.html")  # the FD tables are built by the page's scripts
     allowed, not_allowed = [], []
     for t in H.tables(page):
         head = " ".join(" ".join(r) for r in t["rows"][:3])
@@ -30,12 +31,16 @@ def collect(ctx):
         return
     for t, product in ((allowed[0], "callable"), (allowed[1], "callable"), (not_allowed[0], "noncallable")):
         rows = t["rows"]
-        eff = find_effective(" ".join(rows[0])) or find_effective(t["context"])        # each table carries its own date in its title row
+        eff = find_effective(" ".join(rows[0])) or find_effective(t["context"])  # each table carries its own date in its title row
         h = H.find_row(rows, r"maturity period")
         group = rows[h - 1] if h > 0 else [""] * len(rows[h])
-        cols = [c for c in range(1, len(rows[h])) if re.search(r"(?i)\d.*(crore|\bcr\b)", rows[h][c])
-                and not re.search(r"(?i)senior", group[c] if c < len(group) else "")
-                and not re.search(r"(?i)less than rs\.?\s*3 crore", rows[h][c])]          # retail (< 3 Cr) column is not a bulk rate
+        cols = [
+            c
+            for c in range(1, len(rows[h]))
+            if re.search(r"(?i)\d.*(crore|\bcr\b)", rows[h][c])
+            and not re.search(r"(?i)senior", group[c] if c < len(group) else "")
+            and not re.search(r"(?i)less than rs\.?\s*3 crore", rows[h][c])
+        ]  # retail (< 3 Cr) column is not a bulk rate
         labels, heads, values = H.grid(rows, h, 0, cols)
         ctx.add_grid(product, labels, heads, values, eff, URL, extra={"customer": "general"}, what=f"{product} ({heads[0][:30]}...)")
 

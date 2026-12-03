@@ -15,8 +15,8 @@ def test_tenor_parsing():
 
 
 def test_amount_parsing_slab_edges():
-    assert parse_amount("₹3Cr–<₹10Cr") == (3.0, 10.0)           # [3,10)
-    lo, hi = parse_amount(">₹3.50–4Cr")                          # (3.5,4]
+    assert parse_amount("₹3Cr–<₹10Cr") == (3.0, 10.0)  # [3,10)
+    lo, hi = parse_amount(">₹3.50–4Cr")  # (3.5,4]
     assert lo > 3.5 and hi > 4.0 and lo < 3.51
     assert parse_amount("₹3Cr to ₹10Cr")[0] == 3.0
 
@@ -80,7 +80,7 @@ def test_big_move_and_row_drift_flagged():
     cur = prev.copy()
     cur.loc[0, "rate"] += 2
     assert validate_source(cur, {"min_rows": 1}, prev)["warnings"]
-    assert validate_source(cur.head(2), {"min_rows": 1}, prev)["errors"]      # >35% rows lost
+    assert validate_source(cur.head(2), {"min_rows": 1}, prev)["errors"]  # >35% rows lost
 
 
 def test_diff_runs():
@@ -95,20 +95,23 @@ def test_bank_config_is_one_file_and_every_enabled_source_has_a_scraper():
     from src.config import settings as S
     from src.scrapers.adapter import available_scrapers
     from src.tools.sources import load_banks, load_sources
+
     live = load_sources(S.BANKS_FILE, include_disabled=True)
     ids = [s.id for s in live]
     assert len(ids) == len(set(ids)) and len({b["id"] for b in load_banks()}) == len(load_banks())
     on = [s for s in live if s.enabled]
-    assert {"Sberbank", "HDFC", "ICICI", "SBI", "IDFC FIRST", "RBL"} <= {s.bank for s in on}          # the banks shared by the business are on
+    assert {"Sberbank", "HDFC", "ICICI", "SBI", "IDFC FIRST", "RBL"} <= {s.bank for s in on}  # the banks shared by the business are on
     assert all(s.url.startswith("https://") for s in on)
-    assert all(s.scraper in available_scrapers() for s in on)                                       # every enabled source uses a proven scraper
+    assert all(s.scraper in available_scrapers() for s in on)  # every enabled source uses a proven scraper
     assert {"rbl_callable", "rbl_noncallable", "idfc_callable", "idfc_noncallable"} <= {s.id for s in on}
-    assert not any(s.enabled for s in live if s.bank == "PNB Housing Finance")                        # separate institution stays off
+    assert not any(s.enabled for s in live if s.bank == "PNB Housing Finance")  # separate institution stays off
 
 
 def test_dotenv_inline_comments_are_ignored(tmp_path, monkeypatch):
     import os
+
     from src.config import settings as S
+
     f = tmp_path / ".env"
     f.write_text('T_MODE=local     # local = snapshots | live\nT_QUOTED="a # b"  # c\nT_URL=https://h/v1#frag\n')
     for k in ("T_MODE", "T_QUOTED", "T_URL"):
@@ -121,6 +124,7 @@ def test_dotenv_inline_comments_are_ignored(tmp_path, monkeypatch):
 
 def test_gigachat_client_uses_mutual_tls_and_parses_the_answer(monkeypatch, tmp_path):
     from src.llm import client as C
+
     files = [tmp_path / n for n in ("c.crt", "c.key", "chain.pem")]
     for f in files:
         f.write_text("x")
@@ -130,19 +134,24 @@ def test_gigachat_client_uses_mutual_tls_and_parses_the_answer(monkeypatch, tmp_
 
     class R:
         status_code = 200
-        def json(self): return {"choices": [{"message": {"content": "hello"}}]}
+
+        def json(self):
+            return {"choices": [{"message": {"content": "hello"}}]}
 
     def fake_post(url, json=None, headers=None, cert=None, verify=None, timeout=None):
-        seen.update(url=url, cert=cert, verify=verify, model=json["model"]); return R()
+        seen.update(url=url, cert=cert, verify=verify, model=json["model"])
+        return R()
+
     monkeypatch.setattr(C.requests, "post", fake_post)
     assert llm.chat([{"role": "user", "content": "hi"}]) == "hello"
     assert seen["url"] == "https://giga.example/v1/chat/completions" and seen["cert"] == (str(files[0]), str(files[1]))
-    assert seen["verify"] == str(files[2])                                    # TLS verification uses the bank chain, never False
+    assert seen["verify"] == str(files[2])  # TLS verification uses the bank chain, never False
 
 
 def test_gigachat_errors_are_clear_and_not_retried_forever(monkeypatch, tmp_path):
     from src.llm import client as C
-    assert C.GigaChatClient(base_url="", cert="nope", key="nope", chain="nope").problems()   # missing config listed, no crash
+
+    assert C.GigaChatClient(base_url="", cert="nope", key="nope", chain="nope").problems()  # missing config listed, no crash
     for n in ("a", "b", "c"):
         (tmp_path / n).write_text("x")
     llm = C.GigaChatClient(base_url="https://g/v1", cert=str(tmp_path / "a"), key=str(tmp_path / "b"), chain=str(tmp_path / "c"), retries=3)
@@ -151,14 +160,16 @@ def test_gigachat_errors_are_clear_and_not_retried_forever(monkeypatch, tmp_path
     class R:
         status_code = 401
         text = "unauthorized"
+
     monkeypatch.setattr(C.requests, "post", lambda *a, **k: calls.append(1) or R())
     with pytest.raises(C.LLMError, match="HTTP 401"):
         llm.chat([{"role": "user", "content": "hi"}])
-    assert len(calls) == 1                                                    # a 401 is not retried
+    assert len(calls) == 1  # a 401 is not retried
 
 
 def test_factory_offers_only_gigachat_or_offline_rules(monkeypatch):
     from src.llm import factory
+
     monkeypatch.setattr(factory.GigaChatClient, "problems", lambda self: ["no certificate"])
     assert factory.get_llm("auto").is_offline and factory.get_llm("offline").is_offline
     assert factory.get_llm("gigachat").name == "GigaChat"

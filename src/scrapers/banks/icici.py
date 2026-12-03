@@ -18,6 +18,7 @@ Run (Sber laptop):
 
 Output: icici_fd_rates_<date>.xlsx (Rates, Rate card, Run info) + icici_page_<date>.png / .html / _text.txt as proof.
 """
+
 import argparse
 import re
 import sys
@@ -26,15 +27,22 @@ from pathlib import Path
 
 import pandas as pd
 
-URL = "https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates"      # must match config/banks.yaml (a test checks it)
-BIG = 10 ** 9
+URL = "https://www.icici.bank.in/business-banking/fixed-deposit/fd-interest-rates"  # must match config/banks.yaml (a test checks it)
+BIG = 10**9
 TAB_RE = re.compile(r"^((less|more) than.*cr\.?|[\d.]+\s*-\s*<?\s*[\d.]+\s*cr\.?)$", re.I)
-FALLBACK_TABS = ["Less than ₹3 Cr.", "3 - < 5 Cr.", "5 - < 5.10 Cr.", "5.10 - < 24.90 Cr.", "24.90 - < 25 Cr.",
-                 "25 - < 100 Cr.", "100 - < 250 Cr.", "250 - < 500 Cr.", "More than 500 Cr."]
+FALLBACK_TABS = [
+    "Less than ₹3 Cr.",
+    "3 - < 5 Cr.",
+    "5 - < 5.10 Cr.",
+    "5.10 - < 24.90 Cr.",
+    "24.90 - < 25 Cr.",
+    "25 - < 100 Cr.",
+    "100 - < 250 Cr.",
+    "250 - < 500 Cr.",
+    "More than 500 Cr.",
+]
 TENOR_CELL = re.compile(r"\b(day|days|month|months|year|years)\b", re.I)
 SAVER = re.compile(r"^\d+\s*Y\s*\(Tax Saver FD\)", re.I)
-TWO = ["general", "senior"]
-FOUR = ["callable_general", "callable_senior", "noncallable_general", "noncallable_senior"]
 
 
 # --------------------------------------------------------------------------- parsing helpers (same rules as the other scripts)
@@ -92,8 +100,11 @@ def parse_rate(cell):
 
 
 def find_effective(text):
-    pat = re.compile(r"(?:effective|w\.?e\.?f\.?|with effect from|as (?:of|on))\W{0,12}"
-                     r"(\d{1,2}(?:st|nd|rd|th)?[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4})", re.I)
+    pat = re.compile(
+        r"(?:effective|w\.?e\.?f\.?|with effect from|as (?:of|on))\W{0,12}"
+        r"(\d{1,2}(?:st|nd|rd|th)?[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4})",
+        re.I,
+    )
     found = []
     for m in pat.finditer(text or ""):
         raw = re.sub(r"(?<=\d)(?:st|nd|rd|th)", "", m.group(1), flags=re.I)
@@ -107,11 +118,17 @@ def is_tenor(s):
     s = s.strip()
     if SAVER.match(s):
         return True
-    return bool(TENOR_CELL.search(s)) and bool(re.search(r"\d", s)) and "%" not in s and not re.search(r"(?i)crore|\bcr\b|₹|for tenure|duration|maturity", s) and len(s) < 45
+    return (
+        bool(TENOR_CELL.search(s))
+        and bool(re.search(r"\d", s))
+        and "%" not in s
+        and not re.search(r"(?i)crore|\bcr\b|₹|for tenure|duration|maturity", s)
+        and len(s) < 45
+    )
 
 
 def clean_lines(text):
-    return [re.sub(r"\s+", " ", l.replace("\xa0", " ")).strip() for l in str(text).splitlines()]
+    return [re.sub(r"\s+", " ", line.replace("\xa0", " ")).strip() for line in str(text).splitlines()]
 
 
 def table_state(text):
@@ -126,7 +143,7 @@ def column_slot(header_text):
     prod = "noncallable" if re.search(r"without premature|non[- ]?callable", h) else "callable" if re.search(r"with premature|\bcallable", h) else "?"
     who = "senior" if "senior" in h else "general" if "general" in h else None
     if who is None and prod != "?":
-        who = "general"                                         # corporate page: one rate per product ('Callable FD' / 'Non Callable FD'), no senior rates
+        who = "general"  # corporate page: one rate per product ('Callable FD' / 'Non Callable FD'), no senior rates
     return f"{prod}_{who}" if who else None
 
 
@@ -136,36 +153,47 @@ def region_rows(text):
     Two layouts are understood, and anything that does not add up exactly is REFUSED (empty result) instead of guessed:
       side by side : [with: general senior]  tenure  [without: general senior]   (header 'With ... Tenure ... Without ...')
       one product  : tenure  general  senior                                        (product taken from the switch)"""
-    lines = [l for l in clean_lines(text) if l]
-    tab_idx = [i for i, l in enumerate(lines) if TAB_RE.match(l)]
-    start = next((i for i, l in enumerate(lines) if re.fullmatch(r"(?i)tenure", l) and (not tab_idx or i > tab_idx[0])), None)
+    lines = [line for line in clean_lines(text) if line]
+    tab_idx = [i for i, line in enumerate(lines) if TAB_RE.match(line)]
+    start = next((i for i, line in enumerate(lines) if re.fullmatch(r"(?i)tenure", line) and (not tab_idx or i > tab_idx[0])), None)
     if start is None:
         return [], ""
-    end = next((i for i in range(start + 1, len(lines)) if re.match(r"(?i)(fd with premature|fd without premature|icici bank fd interest rates$|penalty on premature)", lines[i])), len(lines))
+    end = next(
+        (
+            i
+            for i in range(start + 1, len(lines))
+            if re.match(r"(?i)(fd with premature|fd without premature|icici bank fd interest rates$|penalty on premature)", lines[i])
+        ),
+        len(lines),
+    )
     head_from = max(0, start - 3)
-    seg = lines[start + 1:end]
-    heading = " ".join(lines[head_from:start + 6])
-    tokens = [("T", l) if is_tenor(l) else ("R", parse_rate(l)) for l in seg if is_tenor(l) or "%" in l]
+    seg = lines[start + 1 : end]
+    heading = " ".join(lines[head_from : start + 6])
+    tokens = [("T", line) if is_tenor(line) else ("R", parse_rate(line)) for line in seg if is_tenor(line) or "%" in line]
     tenors = [i for i, (k, _) in enumerate(tokens) if k == "T"]
     if not tenors:
         return [], heading
-    side_by_side = bool(re.search(r"(?i)with premature.*tenure.*without premature", " ".join(lines[head_from:start + 2])))
+    side_by_side = bool(re.search(r"(?i)with premature.*tenure.*without premature", " ".join(lines[head_from : start + 2])))
     rows = []
     if side_by_side:
         if sum(1 for k, _ in tokens if k == "R") != 4 * len(tenors):
-            return [], heading                                  # does not add up: refuse
+            return [], heading  # does not add up: refuse
         for i in tenors:
-            before, after = tokens[i - 2:i], tokens[i + 1:i + 3]
+            before, after = tokens[i - 2 : i], tokens[i + 1 : i + 3]
             if len(before) != 2 or len(after) != 2 or any(k != "R" for k, _ in before + after):
                 return [], heading
-            rows.append((tokens[i][1], {"callable_general": before[0][1], "callable_senior": before[1][1],
-                                        "noncallable_general": after[0][1], "noncallable_senior": after[1][1]}))
+            rows.append(
+                (
+                    tokens[i][1],
+                    {"callable_general": before[0][1], "callable_senior": before[1][1], "noncallable_general": after[0][1], "noncallable_senior": after[1][1]},
+                )
+            )
         return rows, heading
     for n, i in enumerate(tenors):
         nxt = tenors[n + 1] if n + 1 < len(tenors) else len(tokens)
-        rates = [v for k, v in tokens[i + 1:nxt] if k == "R"]
+        rates = [v for k, v in tokens[i + 1 : nxt] if k == "R"]
         if len(rates) != 2:
-            return [], heading                                  # not the simple 'tenure general senior' layout: refuse
+            return [], heading  # not the simple 'tenure general senior' layout: refuse
         rows.append((tokens[i][1], {"?_general": rates[0], "?_senior": rates[1]}))
     return rows, heading
 
@@ -182,10 +210,10 @@ def table_rows(tables):
         head_rows = t[:first]
         head = " ".join(" ".join(r) for r in head_rows).lower()
         if not re.search(r"general|senior|callable", head) or re.search(r"tenure of deposit|penal", head):
-            continue                                            # the rate table only - never the premature-withdrawal penalty table
+            continue  # the rate table only - never the premature-withdrawal penalty table
         width = max(len(r) for r in t)
         labels = [" ".join(r[c] for r in head_rows if c < len(r)) for c in range(width)]
-        slots = [column_slot(l) for l in labels]
+        slots = [column_slot(label) for label in labels]
         if not any(slots):
             continue
         rows = []
@@ -206,16 +234,31 @@ def to_rows(band, state, rows, effective, url):
     out = []
     for tenor, rates in rows:
         if "business-banking" in str(url) and SAVER.match(str(tenor).strip()):
-            continue                                             # 5Y Tax Saver FD is for individuals (80C), not a corporate deposit
+            continue  # 5Y Tax Saver FD is for individuals (80C), not a corporate deposit
         t_lo, t_hi = parse_tenor(tenor)
-        for slot, rate in rates.items():                     # slot = 'callable_general' ... ; '?' = product shown by the switch
+        for slot, rate in rates.items():  # slot = 'callable_general' ... ; '?' = product shown by the switch
             if rate is None:
                 continue
             prod, who = slot.split("_")
             prod = state if prod == "?" else prod
-            out.append(dict(source_id=f"icici_{prod}", bank="ICICI", product=prod, citizen=who, status="current_table", effective=effective,
-                            amount_band=band, tenor_label=tenor, amount_min_cr=a_lo, amount_max_cr=a_hi, tenor_min_days=t_lo,
-                            tenor_max_days=t_hi, rate_pct=rate, source_url=url))
+            out.append(
+                dict(
+                    source_id=f"icici_{prod}",
+                    bank="ICICI",
+                    product=prod,
+                    citizen=who,
+                    status="current_table",
+                    effective=effective,
+                    amount_band=band,
+                    tenor_label=tenor,
+                    amount_min_cr=a_lo,
+                    amount_max_cr=a_hi,
+                    tenor_min_days=t_lo,
+                    tenor_max_days=t_hi,
+                    rate_pct=rate,
+                    source_url=url,
+                )
+            )
     return out
 
 
@@ -232,25 +275,42 @@ def tables_from_html(html):
 
     class P(HTMLParser):
         def __init__(s):
-            super().__init__(); s.tabs, s.cur, s.row, s.cell, s.txt = [], None, None, None, []
+            super().__init__()
+            s.tabs, s.cur, s.row, s.cell, s.txt = [], None, None, None, []
+
         def handle_starttag(s, tag, a):
-            if tag == "table": s.cur = []
-            elif tag == "tr" and s.cur is not None: s.row = []
+            if tag == "table":
+                s.cur = []
+            elif tag == "tr" and s.cur is not None:
+                s.row = []
             elif tag in ("td", "th") and s.row is not None:
                 s.cell = []
                 try:
                     s.span = max(1, int(dict(a).get("colspan") or 1))
                 except ValueError:
                     s.span = 1
-            elif tag in ("br", "p", "div", "li", "tr", "h1", "h2", "h3", "h4"): s.txt.append("\n")
+            elif tag in ("br", "p", "div", "li", "tr", "h1", "h2", "h3", "h4"):
+                s.txt.append("\n")
+
         def handle_data(s, d):
-            if s.cell is not None: s.cell.append(d)
+            if s.cell is not None:
+                s.cell.append(d)
             s.txt.append(d)
+
         def handle_endtag(s, tag):
-            if tag in ("td", "th") and s.cell is not None: s.row += ["".join(s.cell).strip()] * s.span; s.cell = None; s.txt.append("\n")   # repeated over colspan
-            elif tag == "tr" and s.row is not None: s.cur.append(s.row); s.row = None
-            elif tag == "table" and s.cur is not None: s.tabs.append(s.cur); s.cur = None
-    p = P(); p.feed(html)
+            if tag in ("td", "th") and s.cell is not None:
+                s.row += ["".join(s.cell).strip()] * s.span
+                s.cell = None
+                s.txt.append("\n")  # repeated over colspan
+            elif tag == "tr" and s.row is not None:
+                s.cur.append(s.row)
+                s.row = None
+            elif tag == "table" and s.cur is not None:
+                s.tabs.append(s.cur)
+                s.cur = None
+
+    p = P()
+    p.feed(html)
     return p.tabs, "".join(p.txt)
 
 
@@ -269,7 +329,8 @@ def read_view(page):
     rows, head = table_rows(tables)
     how = "table"
     if not rows:
-        rows, head = region_rows(txt); how = "page text"
+        rows, head = region_rows(txt)
+        how = "page text"
     return rows, how, table_state(txt)
 
 
@@ -286,7 +347,8 @@ def click_text(page, label, last=False):
 
 def fetch_with_browser(url, headed, channel, out_dir, stamp, cdp=""):
     from playwright.sync_api import sync_playwright
-    views = []                                                   # (band, state, rows)
+
+    views = []  # (band, state, rows)
     with sync_playwright() as p:
         if cdp:
             browser = p.chromium.connect_over_cdp(cdp)
@@ -313,10 +375,13 @@ def fetch_with_browser(url, headed, channel, out_dir, stamp, cdp=""):
                 pass
         page.wait_for_timeout(3000)
         for _ in range(5):
-            page.mouse.wheel(0, 1000); page.wait_for_timeout(400)
+            page.mouse.wheel(0, 1000)
+            page.wait_for_timeout(400)
         txt0 = page_text(page)
         if re.search(r"403|request could not be satisfied|access denied", txt0[:800], re.I):
-            print("\n  The website refused this browser (403). On the Sber network that can be a country block - ask IT, or use --text / --html from another machine.")
+            print(
+                "\n  The website refused this browser (403). On the Sber network that can be a country block - ask IT, or use --text / --html from another machine."
+            )
         tabs = [t for t in page.evaluate(JS_TABS) if TAB_RE.match(t)]
         tabs = list(dict.fromkeys(tabs))
         print(f"  amount tabs found by pattern: {tabs}")
@@ -326,22 +391,27 @@ def fetch_with_browser(url, headed, channel, out_dir, stamp, cdp=""):
         for tab in tabs:
             try:
                 if not click_text(page, tab):
-                    print(f"  tab '{tab}' not on this page - skipped"); continue
+                    print(f"  tab '{tab}' not on this page - skipped")
+                    continue
             except Exception as e:
-                print(f"  tab '{tab}' not clickable ({str(e).splitlines()[0][:60]}) - skipped"); continue
+                print(f"  tab '{tab}' not clickable ({str(e).splitlines()[0][:60]}) - skipped")
+                continue
             rows, how, (state, _) = read_view(page)
             print(f"    {tab!r}: {len(rows)} tenor rows ({how}), switch shows: {state}")
             views.append((tab, state, rows))
             if any(not s.startswith("?") for _, vals in rows for s in vals):
-                continue                                         # the table already labels callable / non-callable columns: no switch needed
+                continue  # the table already labels callable / non-callable columns: no switch needed
             # the with/without premature-withdrawal switch (the one under the tabs, i.e. the LAST such element on the page)
             try:
-                other, label = ("noncallable", "Without premature withdrawal facility") if state == "callable" else ("callable", "With premature withdrawal facility")
+                other, label = (
+                    ("noncallable", "Without premature withdrawal facility") if state == "callable" else ("callable", "With premature withdrawal facility")
+                )
                 for lab in (label, label.replace(" facility", "")):
                     if click_text(page, lab, last=True):
                         r2, how2, (st2, found) = read_view(page)
                         if found and st2 == other and r2:
-                            print(f"       switch -> {st2}: {len(r2)} rows"); views.append((tab, st2, r2))
+                            print(f"       switch -> {st2}: {len(r2)} rows")
+                            views.append((tab, st2, r2))
                         click_text(page, "With premature withdrawal facility" if state == "callable" else "Without premature withdrawal facility", last=True)
                         break
             except Exception:
@@ -359,7 +429,8 @@ def fetch_with_browser(url, headed, channel, out_dir, stamp, cdp=""):
             n = 0
             for ln in text.splitlines():
                 if re.search(r"(?i)days?|years?|%", ln) and n < 40:
-                    print("    |", re.sub(r"\s+", " ", ln)[:110]); n += 1
+                    print("    |", re.sub(r"\s+", " ", ln)[:110])
+                    n += 1
         if not cdp:
             browser.close()
     return views, text, html, png
@@ -377,7 +448,8 @@ def main():
     ap.add_argument("--channel", default="", help="msedge or chrome")
     a = ap.parse_args()
 
-    out_dir = Path(a.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(a.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d")
     png = None
     if a.text or a.html:
@@ -391,7 +463,7 @@ def main():
         else:
             text = raw
             rows, _ = region_rows(text)
-        band = next((l for l in clean_lines(text) if TAB_RE.match(l)), "Popular FD Rates")
+        band = next((line for line in clean_lines(text) if TAB_RE.match(line)), "Popular FD Rates")
         views = [("Popular FD Rates (as saved - tab not known)", table_state(text)[0], rows)]
         source = src
     else:
@@ -414,29 +486,47 @@ def main():
         if rr:
             sig.setdefault((state, tuple((r[0], tuple(sorted(r[1].items()))) for r in rr)), []).append(band)
     cover = [f"{band} [{state}]: {len(rr)} tenor rows" + ("   <-- EMPTY" if not rr else "") for band, state, rr in views]
-    cover += ["IDENTICAL rates under tabs: " + " | ".join(v) + "   (genuine, or the click did not change the table? check the screenshot)" for v in sig.values() if len(v) > 1]
+    cover += [
+        "IDENTICAL rates under tabs: " + " | ".join(v) + "   (genuine, or the click did not change the table? check the screenshot)"
+        for v in sig.values()
+        if len(v) > 1
+    ]
     nc = df[df["product"] == "noncallable"]
-    cover.append(f"Non-callable rates read: {len(nc)} cells in {nc.amount_band.nunique()} amount bands (the page shows callable and non-callable side by side for amounts of 3 Cr and above)")
+    cover.append(
+        f"Non-callable rates read: {len(nc)} cells in {nc.amount_band.nunique()} amount bands (the page shows callable and non-callable side by side for amounts of 3 Cr and above)"
+    )
     if nc.empty:
         cover.append("NO non-callable rates found - check the page / screenshot.")
     df["_o"] = df.amount_min_cr.fillna(-1)
     df = df.sort_values(["_o", "tenor_min_days", "tenor_max_days", "product", "citizen"], kind="stable").drop(columns="_o").reset_index(drop=True)
     for band, g in df.groupby("amount_band", sort=False):
-        c = set(g[g["product"] == "callable"].tenor_label); n = set(g[g["product"] == "noncallable"].tenor_label)
+        c = set(g[g["product"] == "callable"].tenor_label)
+        n = set(g[g["product"] == "noncallable"].tenor_label)
         if n and (c - n):
             cover.append(f"{band}: tenor rows in 'callable' but not in 'noncallable': {sorted(c - n)}  (not on the page in that view, or a label differs)")
     wide = df.pivot_table(index=["amount_band", "tenor_label"], columns=["product", "citizen"], values="rate_pct", aggfunc="first", sort=False)
     wide.columns = [f"{p}_{c}" for p, c in wide.columns]
     order = pd.MultiIndex.from_frame(df.drop_duplicates(["amount_band", "tenor_label"])[["amount_band", "tenor_label"]])
     wide = wide.reindex(order).reset_index()
-    info = pd.DataFrame([
-        ("Source page", source), ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
-        ("Effective date found on page", eff or "NOT FOUND - check the page"),
-        ("Rows saved", len(df)), ("Amount tabs read", len({b for b, _, r in views if r})), ("Tenors", df.tenor_label.nunique()),
-        ("Rows with unreadable tenor/band", int((df.tenor_min_days.isna()).sum())),
-        ("Status", "Official ICICI Corporate FD page (business banking). callable = with premature withdrawal, noncallable = without." if "business-banking" in str(source)
-         else "Public ICICI FD page. callable = with premature withdrawal, noncallable = without. This is the retail/personal page - the corporate page is the default."),
-    ] + [("Coverage check", c) for c in cover], columns=["Item", "Value"])
+    info = pd.DataFrame(
+        [
+            ("Source page", source),
+            ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
+            ("Effective date found on page", eff or "NOT FOUND - check the page"),
+            ("Rows saved", len(df)),
+            ("Amount tabs read", len({b for b, _, r in views if r})),
+            ("Tenors", df.tenor_label.nunique()),
+            ("Rows with unreadable tenor/band", int((df.tenor_min_days.isna()).sum())),
+            (
+                "Status",
+                "Official ICICI Corporate FD page (business banking). callable = with premature withdrawal, noncallable = without."
+                if "business-banking" in str(source)
+                else "Public ICICI FD page. callable = with premature withdrawal, noncallable = without. This is the retail/personal page - the corporate page is the default.",
+            ),
+        ]
+        + [("Coverage check", c) for c in cover],
+        columns=["Item", "Value"],
+    )
 
     xlsx = out_dir / f"icici_fd_rates_{stamp}.xlsx"
     with pd.ExcelWriter(xlsx, engine="openpyxl") as w:
@@ -449,7 +539,8 @@ def main():
             ws.freeze_panes = "A2"
     print(f"\nSaved {len(df)} rates  ->  {xlsx.resolve()}")
     print(f"Effective date on page: {eff or 'NOT FOUND'}")
-    print("Coverage check:"); [print("  " + c) for c in cover]
+    print("Coverage check:")
+    [print("  " + c) for c in cover]
     if png:
         print(f"Screenshot (proof): {png.resolve()}")
 

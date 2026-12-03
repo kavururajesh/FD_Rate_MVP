@@ -16,6 +16,7 @@ Output (next to the script, or --out-dir):
     sber_page_<date>.png / .html / _text.txt   proof of what the browser saw
 Nothing is sent anywhere. It only reads Sber's public tariff page.
 """
+
 import argparse
 import re
 import sys
@@ -26,7 +27,7 @@ import pandas as pd
 
 URL = "https://sber.bank.in/customer-information/tariffs-and-conditions"
 ACCORDION = "Fixed Deposit Rates"
-BIG = 10 ** 9
+BIG = 10**9
 TENOR_CELL = re.compile(r"\b(day|days|month|months|year|years)\b", re.I)
 
 
@@ -85,8 +86,11 @@ def parse_rate(cell):
 
 
 def find_effective(text):
-    pat = re.compile(r"(?:effective|w\.?e\.?f\.?|with effect from|as (?:of|on)|applicable from)\W{0,12}"
-                     r"(\d{1,2}(?:st|nd|rd|th)?[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4})", re.I)
+    pat = re.compile(
+        r"(?:effective|w\.?e\.?f\.?|with effect from|as (?:of|on)|applicable from)\W{0,12}"
+        r"(\d{1,2}(?:st|nd|rd|th)?[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4})",
+        re.I,
+    )
     found = []
     for m in pat.finditer(text or ""):
         raw = re.sub(r"(?<=\d)(?:st|nd|rd|th)", "", m.group(1), flags=re.I)
@@ -116,9 +120,9 @@ def tables_to_card(tables):
             bands = [c for c in row if is_band(c)]
             if len(bands) >= 1 and any(re.fullmatch(r"(?i)tenor|tenure|period", c) for c in row[:2]):
                 body = []
-                for r in t[i + 1:]:
+                for r in t[i + 1 :]:
                     if r and is_tenor(r[0]):
-                        rates = [parse_rate(c) if "%" in c or re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", c) else None for c in r[1:1 + len(bands)]]
+                        rates = [parse_rate(c) if "%" in c or re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", c) else None for c in r[1 : 1 + len(bands)]]
                         rates += [None] * (len(bands) - len(rates))
                         body.append((r[0], rates))
                 if body and (best is None or len(body) * len(bands) > len(best[1]) * len(best[0])):
@@ -129,9 +133,9 @@ def tables_to_card(tables):
 
 def text_to_card(text):
     """Fallback for a div/grid layout: header lines that mention INR ... crore, then 'tenor line' followed by one % line per band."""
-    lines = [re.sub(r"\s+", " ", l.replace("\xa0", " ")).strip() for l in str(text).splitlines()]
-    lines = [l for l in lines if l]
-    hdr = next((i for i, l in enumerate(lines) if re.fullmatch(r"(?i)tenor|tenure", l)), None)
+    lines = [re.sub(r"\s+", " ", line.replace("\xa0", " ")).strip() for line in str(text).splitlines()]
+    lines = [line for line in lines if line]
+    hdr = next((i for i, line in enumerate(lines) if re.fullmatch(r"(?i)tenor|tenure", line)), None)
     if hdr is None:
         return None
     bands, j = [], hdr + 1
@@ -146,13 +150,17 @@ def text_to_card(text):
         if is_tenor(lines[j]):
             rates, k = [], j + 1
             while k < len(lines) and len(rates) < len(bands) and "%" in lines[k]:
-                rates.append(parse_rate(lines[k])); k += 1
+                rates.append(parse_rate(lines[k]))
+                k += 1
             if len(rates) == len(bands):
-                body.append((lines[j], rates)); j = k; continue
+                body.append((lines[j], rates))
+                j = k
+                continue
             if not body and not rates:
-                j += 1; continue
+                j += 1
+                continue
             break
-        elif body and "%" not in lines[j]:
+        if body and "%" not in lines[j]:
             break
         j += 1
     return (bands, body) if body else None
@@ -167,9 +175,23 @@ def to_rows(card, effective, url):
             if rate is None:
                 continue
             a_lo, a_hi = parse_band(band)
-            rows.append(dict(source_id="sber_fd", bank="Sberbank", product="corporate_fd", status="official_tariff", effective=effective,
-                             amount_band=band, tenor_label=tenor, amount_min_cr=a_lo, amount_max_cr=a_hi, tenor_min_days=t_lo,
-                             tenor_max_days=t_hi, rate_pct=rate, source_url=url))
+            rows.append(
+                dict(
+                    source_id="sber_fd",
+                    bank="Sberbank",
+                    product="corporate_fd",
+                    status="official_tariff",
+                    effective=effective,
+                    amount_band=band,
+                    tenor_label=tenor,
+                    amount_min_cr=a_lo,
+                    amount_max_cr=a_hi,
+                    tenor_min_days=t_lo,
+                    tenor_max_days=t_hi,
+                    rate_pct=rate,
+                    source_url=url,
+                )
+            )
     return rows
 
 
@@ -185,20 +207,38 @@ def tables_from_html(html):
 
     class P(HTMLParser):
         def __init__(s):
-            super().__init__(); s.tabs, s.cur, s.row, s.cell, s.txt = [], None, None, None, []
+            super().__init__()
+            s.tabs, s.cur, s.row, s.cell, s.txt = [], None, None, None, []
+
         def handle_starttag(s, tag, a):
-            if tag == "table": s.cur = []
-            elif tag == "tr" and s.cur is not None: s.row = []
-            elif tag in ("td", "th") and s.row is not None: s.cell = []
-            elif tag in ("br", "p", "div", "li", "tr", "h1", "h2", "h3", "h4"): s.txt.append("\n")
+            if tag == "table":
+                s.cur = []
+            elif tag == "tr" and s.cur is not None:
+                s.row = []
+            elif tag in ("td", "th") and s.row is not None:
+                s.cell = []
+            elif tag in ("br", "p", "div", "li", "tr", "h1", "h2", "h3", "h4"):
+                s.txt.append("\n")
+
         def handle_data(s, d):
-            if s.cell is not None: s.cell.append(d)
+            if s.cell is not None:
+                s.cell.append(d)
             s.txt.append(d)
+
         def handle_endtag(s, tag):
-            if tag in ("td", "th") and s.cell is not None: s.row.append("".join(s.cell).strip()); s.cell = None; s.txt.append("\n")
-            elif tag == "tr" and s.row is not None: s.cur.append(s.row); s.row = None
-            elif tag == "table" and s.cur is not None: s.tabs.append(s.cur); s.cur = None
-    p = P(); p.feed(html)
+            if tag in ("td", "th") and s.cell is not None:
+                s.row.append("".join(s.cell).strip())
+                s.cell = None
+                s.txt.append("\n")
+            elif tag == "tr" and s.row is not None:
+                s.cur.append(s.row)
+                s.row = None
+            elif tag == "table" and s.cur is not None:
+                s.tabs.append(s.cur)
+                s.cur = None
+
+    p = P()
+    p.feed(html)
     return p.tabs, "".join(p.txt)
 
 
@@ -220,6 +260,7 @@ def read_card(page):
 
 def fetch_with_browser(url, headed, channel, out_dir, stamp, cdp=""):
     from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         if cdp:
             browser = p.chromium.connect_over_cdp(cdp)
@@ -245,7 +286,7 @@ def fetch_with_browser(url, headed, channel, out_dir, stamp, cdp=""):
             except Exception:
                 pass
         page.wait_for_timeout(3000)
-        card, how, ntab = read_card(page)                         # maybe it is already open
+        card, how, ntab = read_card(page)  # maybe it is already open
         if card is None:
             loc = page.get_by_text(re.compile(r"^\s*" + re.escape(ACCORDION) + r"\s*$", re.I))
             if not loc.count():
@@ -273,7 +314,8 @@ def fetch_with_browser(url, headed, channel, out_dir, stamp, cdp=""):
             n = 0
             for ln in text.splitlines():
                 if re.search(r"(?i)days?|years?|%|crore", ln) and n < 40:
-                    print("    |", re.sub(r"\s+", " ", ln)[:110]); n += 1
+                    print("    |", re.sub(r"\s+", " ", ln)[:110])
+                    n += 1
             print(f"  page text saved: sber_page_{stamp}_text.txt")
         if not cdp:
             browser.close()
@@ -291,7 +333,8 @@ def main():
     ap.add_argument("--channel", default="", help="msedge or chrome to use the installed browser")
     a = ap.parse_args()
 
-    out_dir = Path(a.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(a.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d")
     png = None
     if a.html:
@@ -305,8 +348,10 @@ def main():
         (out_dir / f"sber_page_{stamp}.html").write_text(html, encoding="utf-8")
         source = a.url
     if card is None:
-        sys.exit("Could not find the FD rate table (a 'Tenor' header with INR ... crore columns).\n"
-                 "Open the saved sber_page_*.png / _text.txt / .html, make sure the 'Fixed Deposit Rates' section is open, then re-run with --headed.")
+        sys.exit(
+            "Could not find the FD rate table (a 'Tenor' header with INR ... crore columns).\n"
+            "Open the saved sber_page_*.png / _text.txt / .html, make sure the 'Fixed Deposit Rates' section is open, then re-run with --headed."
+        )
 
     bands, body = card
     eff = find_effective(text)
@@ -317,18 +362,28 @@ def main():
 
     blanks = [(t, b) for t, rates in body for b, r in zip(bands, rates) if r is None]
     unread = df[df.tenor_min_days.isna() | df.amount_min_cr.isna()]
-    cover = [f"{len(body)} tenors x {len(bands)} amount bands = {len(body) * len(bands)} cells, {len(df)} rates read, {len(blanks)} blank",
-             f"Tenors: {body[0][0]!r} ... {body[-1][0]!r}", "Bands: " + " | ".join(bands)]
+    cover = [
+        f"{len(body)} tenors x {len(bands)} amount bands = {len(body) * len(bands)} cells, {len(df)} rates read, {len(blanks)} blank",
+        f"Tenors: {body[0][0]!r} ... {body[-1][0]!r}",
+        "Bands: " + " | ".join(bands),
+    ]
     cover += [f"   blank: '{t}' / '{b}'" for t, b in blanks]
     note = re.search(r"[^.\n]*(?:sole discretion|bulk deposits?)[^.\n]*", text or "", re.I)
-    info = pd.DataFrame([
-        ("Source page", source), ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
-        ("Effective date found on page", eff or "NOT FOUND - the tariff page may not print one; confirm with the Sber tariff owner"),
-        ("Rows saved", len(df)), ("Tenors", df.tenor_label.nunique()), ("Amount bands", df.amount_band.nunique()),
-        ("Rows with unreadable tenor/band", len(unread)),
-        ("Page note", note.group(0).strip() if note else ""),
-        ("Status", "Sber's own published tariff. Rates are per annum (p.a.) unless the page states otherwise - confirm the wording on the page."),
-    ] + [("Coverage check", c) for c in cover], columns=["Item", "Value"])
+    info = pd.DataFrame(
+        [
+            ("Source page", source),
+            ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
+            ("Effective date found on page", eff or "NOT FOUND - the tariff page may not print one; confirm with the Sber tariff owner"),
+            ("Rows saved", len(df)),
+            ("Tenors", df.tenor_label.nunique()),
+            ("Amount bands", df.amount_band.nunique()),
+            ("Rows with unreadable tenor/band", len(unread)),
+            ("Page note", note.group(0).strip() if note else ""),
+            ("Status", "Sber's own published tariff. Rates are per annum (p.a.) unless the page states otherwise - confirm the wording on the page."),
+        ]
+        + [("Coverage check", c) for c in cover],
+        columns=["Item", "Value"],
+    )
 
     xlsx = out_dir / f"sber_fd_rates_{stamp}.xlsx"
     with pd.ExcelWriter(xlsx, engine="openpyxl") as w:
@@ -341,7 +396,8 @@ def main():
             ws.freeze_panes = "A2"
     print(f"\nSaved {len(df)} rates  ->  {xlsx.resolve()}")
     print(f"Effective date on page: {eff or 'NOT FOUND'}")
-    print("Coverage check:"); [print("  " + c) for c in cover]
+    print("Coverage check:")
+    [print("  " + c) for c in cover]
     print("\nRate card as read:")
     print(wide.to_string(index=False))
     if png:

@@ -1,7 +1,7 @@
 """Open a source (plain HTML, browser page, or PDF), expose its raw tables, and keep audit evidence."""
+
 import re
 from pathlib import Path
-from typing import List, Optional
 
 import pandas as pd
 
@@ -16,7 +16,7 @@ _DATE = r"(\d{1,2}[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.
 _EFFECTIVE = re.compile(r"(?:effective|w\.?e\.?f\.?|with effect from|valid(?: from| for)?|as (?:of|on))\W{0,12}" + _DATE, re.I)
 
 
-def effective_dates(text: str) -> List[str]:
+def effective_dates(text: str) -> list[str]:
     """Every date written next to 'effective / w.e.f. / valid from / as on' (ISO, oldest first). 'Valid till/until' is an expiry, not an
     effective date, and dates more than 2 days in the future are ignored."""
     out, today = set(), pd.Timestamp.today().normalize()
@@ -29,7 +29,7 @@ def effective_dates(text: str) -> List[str]:
     return sorted(out)
 
 
-def detect_effective_date(text: str) -> Optional[str]:
+def detect_effective_date(text: str) -> str | None:
     """The effective date of the page: the MOST RECENT date written next to 'effective / w.e.f. / as on' (a page often also quotes an
     older revision or an old circular in a footnote - the first match is not necessarily the current one)."""
     found = effective_dates(text)
@@ -51,7 +51,7 @@ class SourceSession:
         self.source, self.browser = source, browser
         self.evidence_dir = Path(evidence_dir or S.STAGING_DIR)
         self.page = None
-        self.tables: List[pd.DataFrame] = []
+        self.tables: list[pd.DataFrame] = []
         self.title, self.text, self._html, self._pdf = "", "", "", None
 
     # ---------- open ----------
@@ -118,14 +118,26 @@ class SourceSession:
         return detect_effective_date(self.text)
 
     def summary(self) -> dict:
-        return dict(url=self.source.url, kind=self.source.kind, title=self.title, n_tables=len(self.tables),
-                    effective_detected=self.effective_detected, effective_candidates=effective_dates(self.text))
+        return dict(
+            url=self.source.url,
+            kind=self.source.kind,
+            title=self.title,
+            n_tables=len(self.tables),
+            effective_detected=self.effective_detected,
+            effective_candidates=effective_dates(self.text),
+        )
 
     def save_evidence(self, run_id: str) -> dict:
         d = self.evidence_dir / run_id / "evidence"
         d.mkdir(parents=True, exist_ok=True)
-        info = dict(url=self.source.url, retrieved_at=now_iso(), n_tables=len(self.tables), title=self.title,
-                    effective_detected=self.effective_detected, effective_candidates=effective_dates(self.text))
+        info = dict(
+            url=self.source.url,
+            retrieved_at=now_iso(),
+            n_tables=len(self.tables),
+            title=self.title,
+            effective_detected=self.effective_detected,
+            effective_candidates=effective_dates(self.text),
+        )
         try:
             if self.page is not None:
                 path = d / f"{self.source.id}.png"
@@ -139,7 +151,7 @@ class SourceSession:
                 path = d / f"{self.source.id}.html"
                 path.write_text(self._html, encoding="utf-8")
                 info["file"], info["sha256"] = str(path), sha256(self._html)
-        except Exception as e:                       # evidence is best-effort
+        except Exception as e:  # evidence is best-effort
             info["evidence_error"] = str(e)
         return info
 

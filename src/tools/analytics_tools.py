@@ -1,4 +1,5 @@
 """Tools the Analyst agent may call. Thin wrappers over domain.analytics - the LLM never calculates, it only reads these results."""
+
 import pandas as pd
 
 from src.config import settings as S
@@ -20,35 +21,59 @@ def _day(x):
     return int(parse_days_arg(str(x))) if not isinstance(x, (int, float)) else int(x)
 
 
-def build_analytics_tools(df: pd.DataFrame, prev: pd.DataFrame = None, include_stale: bool = False, sink: list = None, history=None, llm=None) -> ToolRegistry:
+def build_analytics_tools(
+    df: pd.DataFrame, prev: pd.DataFrame = None, include_stale: bool = False, sink: list = None, history=None, llm=None, fallback: list = None
+) -> ToolRegistry:
+    """sink: charts the agent asked for (plot / query_data). fallback: the matching chart for each data tool used,
+    so every answer from data can show a chart. Both are built by Python from the data - the AI never draws."""
     statuses = S.STATUSES if include_stale else S.DEFAULT_STATUSES
     reg = ToolRegistry()
+
+    def offer(build):
+        if fallback is not None:
+            fallback.append(build)  # built only if the agent did not draw a chart itself
 
     def get_rates(amount_cr, days):
         amount, day = _amount(amount_cr), _day(days)
         r = A.rates_at(df, amount, day, statuses)
         if r.empty:
             return dict(note=f"no rates cover Rs {amount:g} Cr at {fmt_day(day)}")
-        return dict(amount_cr=amount, tenor=fmt_day(day), days=day,
-                    ranking=[dict(rank=int(x.rank), bank=x.name, rate_pct=x.rate, vs_sber_pp=x.vs_sber_pp, status=x.status) for x in r.itertuples()])
+        offer(lambda: C.bank_ranking(df, amount, day, statuses))
+        return dict(
+            amount_cr=amount,
+            tenor=fmt_day(day),
+            days=day,
+            ranking=[dict(rank=int(x.rank), bank=x.name, rate_pct=x.rate, vs_sber_pp=x.vs_sber_pp, status=x.status) for x in r.itertuples()],
+        )
 
     def get_findings(amount_cr):
+        offer(lambda: C.lead_share(df, _amount(amount_cr), statuses))
         return dict(amount_cr=_amount(amount_cr), findings=A.key_findings(df, _amount(amount_cr), statuses))
 
     def compare_tenors(amount_cr):
         amount = _amount(amount_cr)
         c = A.comparison(df, [amount], S.TENOR_GRID, statuses).dropna(subset=["gap"]).sort_values("day")
-        return dict(amount_cr=amount, rows=[dict(tenor=fmt_day(r.day), sber_pct=r.sber, best_peer=r.best_peer, peer_pct=r.best_rate, sber_minus_peer_pp=r.gap)
-                                            for r in c.itertuples()])
+        offer(lambda: C.rate_curve(df, amount, statuses))
+        return dict(
+            amount_cr=amount,
+            rows=[dict(tenor=fmt_day(r.day), sber_pct=r.sber, best_peer=r.best_peer, peer_pct=r.best_rate, sber_minus_peer_pp=r.gap) for r in c.itertuples()],
+        )
 
     def size_sensitivity(days):
         day = _day(days)
         band = A.amount_points(df, statuses)[1]
         c = A.comparison(df, None, [day], statuses).dropna(subset=["sber"])
-        return dict(tenor=fmt_day(day), rows=[dict(amount_bucket=band.get(r.amount), sber_pct=r.sber, best_peer=r.best_peer, peer_pct=r.best_rate, sber_minus_peer_pp=r.gap)
-                                              for r in c.itertuples()])
+        offer(lambda: C.deposit_size(df, day, statuses))
+        return dict(
+            tenor=fmt_day(day),
+            rows=[
+                dict(amount_bucket=band.get(r.amount), sber_pct=r.sber, best_peer=r.best_peer, peer_pct=r.best_rate, sber_minus_peer_pp=r.gap)
+                for r in c.itertuples()
+            ],
+        )
 
     def scorecard():
+        offer(lambda: C.gap_heatmap(df, statuses))
         return dict(sber_win_share_pct=A.scorecard(df, statuses).to_dict("index"))
 
     def data_quality():
@@ -61,7 +86,6 @@ def build_analytics_tools(df: pd.DataFrame, prev: pd.DataFrame = None, include_s
             return dict(note="no changes versus the previous published data (or no previous data)")
         return dict(n_changes=len(d), top=d.head(10).to_dict("records"))
 
-
     SUBJECTS = ("rate_curve", "bank_ranking", "deposit_size", "lead_share", "heatmap", "history")
 
     def plot(subject, amount_cr=5, days=90, banks=""):
@@ -73,10 +97,14 @@ def build_analytics_tools(df: pd.DataFrame, prev: pd.DataFrame = None, include_s
         chosen = [x for x in series if any(n in x.lower() for n in names)]
         if names and not chosen:
             raise ValueError(f"no bank matches {banks!r}; banks in the data: {sorted(set(df.bank))}")
-        build = {"rate_curve": lambda: C.rate_curve(df, a, statuses, banks=[S.SBER] + chosen) if chosen else C.rate_curve(df, a, statuses), "bank_ranking": lambda: C.bank_ranking(df, a, d, statuses),
-                 "deposit_size": lambda: C.deposit_size(df, d, statuses), "lead_share": lambda: C.lead_share(df, a, statuses),
-                 "heatmap": lambda: C.gap_heatmap(df, statuses),
-                 "history": lambda: C.history(history() if history else [], a, d, statuses)}
+        build = {
+            "rate_curve": lambda: C.rate_curve(df, a, statuses, banks=[S.SBER] + chosen) if chosen else C.rate_curve(df, a, statuses),
+            "bank_ranking": lambda: C.bank_ranking(df, a, d, statuses),
+            "deposit_size": lambda: C.deposit_size(df, d, statuses),
+            "lead_share": lambda: C.lead_share(df, a, statuses),
+            "heatmap": lambda: C.gap_heatmap(df, statuses),
+            "history": lambda: C.history(history() if history else [], a, d, statuses),
+        }
         spec = build[subject]()
         if not spec["series"] or not spec["x"]:
             return dict(note="no data available for this chart")
@@ -84,18 +112,27 @@ def build_analytics_tools(df: pd.DataFrame, prev: pd.DataFrame = None, include_s
             sink.append(spec)
         return dict(chart_created=spec["title"], facts=spec["facts"])
 
-    reg.register("plot", "draw a chart that is shown next to the answer; use it for comparison, trend or analytical questions only, never for a simple lookup. "
-                 "subjects: rate_curve (Sber vs peers across tenors), bank_ranking (all banks at one amount and tenor), deposit_size (rate by deposit size at one tenor), "
-                 "lead_share (pie of where Sber leads or trails), heatmap (gap grid), history (rate over time)", plot,
-                 {"subject": "one of the subjects above", "amount_cr": "Rs crore (default 5)", "days": "tenor (default 90)",
-                  "banks": "rate_curve only, optional: bank names to compare with Sberbank, comma separated (e.g. 'HDFC' or 'HDFC,SBI'); leave out for all banks"},
-                 required=["subject"])
+    reg.register(
+        "plot",
+        "draw a chart that is shown next to the answer; use it for comparison, trend or analytical questions; a simple lookup gets its matching chart automatically. "
+        "subjects: rate_curve (Sber vs peers across tenors), bank_ranking (all banks at one amount and tenor), deposit_size (rate by deposit size at one tenor), "
+        "lead_share (pie of where Sber leads or trails), heatmap (gap grid), history (rate over time)",
+        plot,
+        {
+            "subject": "one of the subjects above",
+            "amount_cr": "Rs crore (default 5)",
+            "days": "tenor (default 90)",
+            "banks": "rate_curve only, optional: bank names to compare with Sberbank, comma separated (e.g. 'HDFC' or 'HDFC,SBI'); leave out for all banks",
+        },
+        required=["subject"],
+    )
 
     def query_data(question):
         """New questions the fixed tools do not cover: the same checked, read-only SQL engine as 'Ask the data',
         plus a chart chosen from the result's shape by fixed rules (no AI-written code ever runs)."""
         from src.nl2sql import datasets, semantic
         from src.nl2sql.engine import Engine
+
         q = str(question or "").strip()
         if not q:
             raise ValueError("question is required")
@@ -106,16 +143,31 @@ def build_analytics_tools(df: pd.DataFrame, prev: pd.DataFrame = None, include_s
         if r.get("chart") and sink is not None:
             sink.append(r["chart"])
         meanings = {c: m for v in semantic.load().views.values() for c, m in v["columns"].items()}
-        return dict(query=r["title"], columns=r["columns"], column_meanings={c: meanings[c] for c in r["columns"] if c in meanings},
-                    rows=r["rows"][:25], total_rows=len(r["rows"]),
-                    chart_created=(r["chart"] or {}).get("title"), chart_facts=(r["chart"] or {}).get("facts", []))
+        return dict(
+            query=r["title"],
+            columns=r["columns"],
+            column_meanings={c: meanings[c] for c in r["columns"] if c in meanings},
+            rows=r["rows"][:25],
+            total_rows=len(r["rows"]),
+            chart_created=(r["chart"] or {}).get("title"),
+            chart_facts=(r["chart"] or {}).get("facts", []),
+        )
 
-    reg.register("query_data", "ONLY for questions the other tools and the plot subjects cannot answer (e.g. counts, lists or filters across amounts, "
-                 "tenors or banks, such as 'which amounts and tenors have High severity'): runs a checked read-only query on the approved data, returns the rows "
-                 "and draws a chart from them automatically", query_data, {"question": "the user's question in plain English, with amount / tenor / bank if known"},
-                 required=["question"])
-    reg.register("get_rates", "all banks' rates for one deposit amount and tenor, best first, with gap vs Sberbank", get_rates,
-                 {"amount_cr": "Rs crore, e.g. 5", "days": "tenor, e.g. 90, '1y', '6m'"})
+    reg.register(
+        "query_data",
+        "ONLY for questions the other tools and the plot subjects cannot answer (e.g. counts, lists or filters across amounts, "
+        "tenors or banks, such as 'which amounts and tenors have High severity'): runs a checked read-only query on the approved data, returns the rows "
+        "and draws a chart from them automatically",
+        query_data,
+        {"question": "the user's question in plain English, with amount / tenor / bank if known"},
+        required=["question"],
+    )
+    reg.register(
+        "get_rates",
+        "all banks' rates for one deposit amount and tenor, best first, with gap vs Sberbank",
+        get_rates,
+        {"amount_cr": "Rs crore, e.g. 5", "days": "tenor, e.g. 90, '1y', '6m'"},
+    )
     reg.register("get_findings", "key findings for one deposit amount (where Sber leads / trails)", get_findings, {"amount_cr": "Rs crore"})
     reg.register("compare_tenors", "Sberbank vs best peer at every tenor for one amount", compare_tenors, {"amount_cr": "Rs crore"})
     reg.register("size_sensitivity", "Sberbank vs best peer at every deposit size for one tenor", size_sensitivity, {"days": "tenor"})

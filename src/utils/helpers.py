@@ -1,4 +1,5 @@
 """Small shared helpers (no business logic)."""
+
 import hashlib
 import json
 from datetime import datetime

@@ -28,6 +28,7 @@ Amount bands (how SBI words them, and how they are stored so that  amount_min_cr
 So a deposit of exactly 25 Cr gets the 3-25 Cr rate and exactly 100 Cr gets the 60-100 Cr rate, as SBI publishes them.
 Tenors follow the project convention: 1 month = 30 days, 1 year = 365 days, 'less than X' = X - 1 day, 'Above X' = X + 1 day.
 """
+
 import argparse
 import base64
 import io
@@ -43,13 +44,13 @@ import pandas as pd
 from src.scrapers.common import http
 
 URL = "https://sbi.bank.in/web/interest-rates/deposit-rates/domestic-bulk-term-deposits"
-BIG = 10 ** 9
-EPS_CR = 1e-6                     # 'included' upper / 'excluded' lower boundary marker (survives the app's 6-decimal rounding)
+BIG = 10**9
+EPS_CR = 1e-6  # 'included' upper / 'excluded' lower boundary marker (survives the app's 6-decimal rounding)
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 TENOR_CELL = re.compile(r"\b(day|days|month|months|year|years)\b", re.I)
 TITLE_RE = re.compile(r"bulk\s+term\s+deposits?", re.I)
 PDF_ROW = re.compile(r"^\s*(\d+\.\d+)\s+(\d+\.\d+)\s+(.+?)\s+(NA|\d+\.\d+)\s+(NA|\d+\.\d+)\s*$")
-RATE_RANGE = (2.0, 12.0)          # anything outside is reported as suspicious
+RATE_RANGE = (2.0, 12.0)  # anything outside is reported as suspicious
 
 
 # --------------------------------------------------------------------------- tenor parsing (same rules as the other scripts)
@@ -89,15 +90,18 @@ def parse_tenor(label):
         lo += m.group(1)
     lo_d = tenor_days(lo, False)
     if above and lo_d is not None:
-        lo_d += 1                                   # 'Above 15 months' = from 15 months + 1 day
+        lo_d += 1  # 'Above 15 months' = from 15 months + 1 day
     return lo_d, tenor_days(hi, True)
 
 
 # --------------------------------------------------------------------------- dates and amount bands
 def find_effective(text):
     """Latest date written next to 'effective / w.e.f. / as on' in `text`. Pass ONE heading or title - never the whole page (other bands have other dates)."""
-    pat = re.compile(r"(?:effective|w\.?e\.?f\.?|with effect from|as (?:of|on)|updated on)\W{0,25}"
-                     r"(\d{1,2}(?:st|nd|rd|th)?[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4})", re.I)
+    pat = re.compile(
+        r"(?:effective|w\.?e\.?f\.?|with effect from|as (?:of|on)|updated on)\W{0,25}"
+        r"(\d{1,2}(?:st|nd|rd|th)?[-/ .](?:\d{1,2}|[A-Za-z]{3,9})[-/ .,]+\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4})",
+        re.I,
+    )
     found = []
     for m in pat.finditer(text or ""):
         raw = re.sub(r"(?<=\d)(?:st|nd|rd|th)", "", m.group(1), flags=re.I)
@@ -115,22 +119,26 @@ def parse_band(title):
     hits = list(re.finditer(r"(\d+(?:\.\d+)?)\s*(?:cr\b|crores?\b)", s, re.I))
     if not hits:
         return None
-    before = lambda m: s[max(0, m.start() - 25):m.start()].lower()
+
+    def before(m):
+        return s[max(0, m.start() - 25) : m.start()].lower()
+
     lo = float(hits[0].group(1))
     lo_excl = bool(re.search(r"(?:above|more than|over|exceeding)\s*(?:₹|rs\.?|inr)?\s*$", before(hits[0])))
     if len(hits) >= 2:
         hi = float(hits[1].group(1))
         hi_excl = bool(re.search(r"(?:below|less than|under)\s*(?:₹|rs\.?|inr)?\s*$", before(hits[1])))
     else:
-        if not (lo_excl or re.search(r"and\s+above|&\s*above|and\s+more|onwards|\+", s[hits[0].end():hits[0].end() + 20], re.I)):
-            return None                             # a single number without 'above' is not a band
+        if not (lo_excl or re.search(r"and\s+above|&\s*above|and\s+more|onwards|\+", s[hits[0].end() : hits[0].end() + 20], re.I)):
+            return None  # a single number without 'above' is not a band
         hi, hi_excl = BIG, True
     if hi <= lo:
         return None
     a_min = lo + EPS_CR if lo_excl else lo
     a_max = hi if (hi >= BIG or hi_excl) else hi + EPS_CR
     label = (f"Above ₹{lo:g}Cr" if lo_excl else f"₹{lo:g}Cr") + (
-        "" if hi >= BIG and lo_excl else " and above" if hi >= BIG else f" to {'below ' if hi_excl else ''}₹{hi:g}Cr")
+        "" if hi >= BIG and lo_excl else " and above" if hi >= BIG else f" to {'below ' if hi_excl else ''}₹{hi:g}Cr"
+    )
     return dict(lo=lo, hi=hi, amount_min_cr=a_min, amount_max_cr=a_max, label=label)
 
 
@@ -168,8 +176,9 @@ def html_rows(tables):
             if ti is None:
                 continue
             left = [num(c) for c in r[:ti]][:2]
-            right = [num(c) for c in r[ti + 1:]][:2]
-            left += [None] * (2 - len(left)); right += [None] * (2 - len(right))
+            right = [num(c) for c in r[ti + 1 :]][:2]
+            left += [None] * (2 - len(left))
+            right += [None] * (2 - len(right))
             rows.append((r[ti], left + right))
         if rows:
             return rows
@@ -190,12 +199,14 @@ def pdf_rows(text):
 def pdf_to_text(data):
     try:
         import pdfplumber
+
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             return "\n".join((p.extract_text() or "") for p in pdf.pages)
     except ImportError:
         pass
     try:
         from pypdf import PdfReader
+
         return "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(data)).pages)
     except ImportError:
         sys.exit("Install a PDF reader:  pip install pdfplumber")
@@ -219,8 +230,12 @@ def checks(rows):
 
 
 def to_rows(band, rows, kind, effective, source):
-    names = ["callable_public", "callable_" + ("fi" if kind == "pdf" else "senior"),
-             "noncallable_public", "noncallable_" + ("fi" if kind == "pdf" else "senior")]
+    names = [
+        "callable_public",
+        "callable_" + ("fi" if kind == "pdf" else "senior"),
+        "noncallable_public",
+        "noncallable_" + ("fi" if kind == "pdf" else "senior"),
+    ]
     out = []
     for tenor, rates in rows:
         t_lo, t_hi = parse_tenor(tenor)
@@ -228,9 +243,24 @@ def to_rows(band, rows, kind, effective, source):
             if r is None:
                 continue
             prod, who = nm.split("_")
-            out.append(dict(source_id=f"sbi_bulk_{prod}", bank="SBI", product=prod, customer=who, status="official_rate_table", effective=effective,
-                            amount_band=band["label"], tenor_label=tenor, amount_min_cr=band["amount_min_cr"], amount_max_cr=band["amount_max_cr"],
-                            tenor_min_days=t_lo, tenor_max_days=t_hi, rate_pct=r, source_url=source))
+            out.append(
+                dict(
+                    source_id=f"sbi_bulk_{prod}",
+                    bank="SBI",
+                    product=prod,
+                    customer=who,
+                    status="official_rate_table",
+                    effective=effective,
+                    amount_band=band["label"],
+                    tenor_label=tenor,
+                    amount_min_cr=band["amount_min_cr"],
+                    amount_max_cr=band["amount_max_cr"],
+                    tenor_min_days=t_lo,
+                    tenor_max_days=t_hi,
+                    rate_pct=r,
+                    source_url=source,
+                )
+            )
     return out
 
 
@@ -238,6 +268,7 @@ def to_rows(band, rows, kind, effective, source):
 class _Sections(HTMLParser):
     """Splits the page at every heading that names a bulk-deposit band. Each section keeps its own tables and links.
     HTML comments are ignored, so the OLD rate tables SBI leaves commented out in the page are never read."""
+
     HEADINGS = ("h1", "h2", "h3", "h4", "h5")
 
     def __init__(self):
@@ -279,11 +310,13 @@ class _Sections(HTMLParser):
                 self._cur = dict(heading=text, tables=[], links=[])
                 self.sections.append(self._cur)
             elif text:
-                self._cur = None                    # any other heading (footer, related links ...) ends the band's section
+                self._cur = None  # any other heading (footer, related links ...) ends the band's section
         elif tag in ("td", "th") and self._cell is not None and self._row is not None:
-            self._row.append("".join(self._cell).strip()); self._cell = None
+            self._row.append("".join(self._cell).strip())
+            self._cell = None
         elif tag == "tr" and self._row is not None and self._table is not None:
-            self._table.append(self._row); self._row = None
+            self._table.append(self._row)
+            self._row = None
         elif tag == "table" and self._table is not None:
             if self._cur is not None:
                 self._cur["tables"].append(self._table)
@@ -301,9 +334,16 @@ def page_sections(html, base_url=URL):
     p.feed(html)
     out = []
     for s in p.sections:
-        rate_first = sorted(s["links"], key=lambda l: 0 if re.search(r"click here|interest rate|\brates?\b", l[1] + " " + l[0], re.I) else 1)  # stable
-        out.append(dict(heading=s["heading"], band=parse_band(s["heading"]), effective=find_effective(s["heading"]), tables=s["tables"],
-                        pdf_urls=list(dict.fromkeys(urljoin(base_url, h) for h, _ in rate_first))))
+        rate_first = sorted(s["links"], key=lambda link: 0 if re.search(r"click here|interest rate|\brates?\b", link[1] + " " + link[0], re.I) else 1)  # stable
+        out.append(
+            dict(
+                heading=s["heading"],
+                band=parse_band(s["heading"]),
+                effective=find_effective(s["heading"]),
+                tables=s["tables"],
+                pdf_urls=list(dict.fromkeys(urljoin(base_url, h) for h, _ in rate_first)),
+            )
+        )
     return out
 
 
@@ -370,6 +410,7 @@ JS_FETCH = """async (u) => { const r = await fetch(u, {credentials: 'include'});
 
 def run_browser(url, headed, channel, out_dir, stamp, cdp):
     from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         if cdp:
             browser = p.chromium.connect_over_cdp(cdp)
@@ -407,12 +448,12 @@ def run_browser(url, headed, channel, out_dir, stamp, cdp):
 
 
 def http_get(url):
-    return http.get(url, tries=1)                             # shared helper: corporate-proxy certificates handled, verification never off
+    return http.get(url, tries=1)  # shared helper: corporate-proxy certificates handled, verification never off
 
 
 # --------------------------------------------------------------------------- main
 def main(argv=None):
-    for stream in (sys.stdout, sys.stderr):                  # the Windows console cannot print '₹' otherwise
+    for stream in (sys.stdout, sys.stderr):  # the Windows console cannot print '₹' otherwise
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
@@ -428,7 +469,8 @@ def main(argv=None):
     ap.add_argument("--channel", default="", help="msedge or chrome")
     a = ap.parse_args(argv)
 
-    out_dir = Path(a.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(a.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d")
     png, sections, blocks = None, [], []
     if a.html or a.pdf:
@@ -462,8 +504,10 @@ def main(argv=None):
     for b in blocks:
         rows += to_rows(b["band"], b["rows"], b["kind"], b["effective"], b["source"])
     if not rows:
-        sys.exit("No rate rows found. Open the saved sbi_page_*.png / .html (and the PDFs) to see what was read, then re-run with --headed,\n"
-                 "or download the PDFs yourself and use --pdf file1.pdf file2.pdf ...")
+        sys.exit(
+            "No rate rows found. Open the saved sbi_page_*.png / .html (and the PDFs) to see what was read, then re-run with --headed,\n"
+            "or download the PDFs yourself and use --pdf file1.pdf file2.pdf ..."
+        )
     df = pd.DataFrame(rows).drop_duplicates(["amount_band", "tenor_label", "product", "customer"], keep="first")
     df["_o"] = df.amount_min_cr.fillna(-1)
     df = df.sort_values(["_o", "tenor_min_days", "tenor_max_days"], kind="stable").drop(columns="_o").reset_index(drop=True)
@@ -476,8 +520,10 @@ def main(argv=None):
     cover = []
     for b in blocks:
         na = sum(1 for _, rates in b["rows"] if rates[2] is None and rates[3] is None)
-        cover.append(f"{b['band']['label']}: {len(b['rows'])} tenor rows from {'PDF' if b['kind'] == 'pdf' else 'page table'}, effective "
-                     f"{b['effective'] or 'NOT FOUND'}, {na} rows without a non-callable rate (NA)" + ("   <-- EMPTY" if not b["rows"] else ""))
+        cover.append(
+            f"{b['band']['label']}: {len(b['rows'])} tenor rows from {'PDF' if b['kind'] == 'pdf' else 'page table'}, effective "
+            f"{b['effective'] or 'NOT FOUND'}, {na} rows without a non-callable rate (NA)" + ("   <-- EMPTY" if not b["rows"] else "")
+        )
         cover += [f"{b['band']['label']}: {n}" for n in b.get("notes", []) + checks(b["rows"])]
     read = {(b["band"]["amount_min_cr"], b["band"]["amount_max_cr"]) for b in blocks if b["rows"]}
     listed = [s for s in sections if s["band"]]
@@ -486,25 +532,40 @@ def main(argv=None):
         cover.append(f"MISSING: the page lists {len(listed)} amount bands but these were not read: {', '.join(missing)}")
     elif listed:
         cover.append(f"All {len(listed)} amount bands listed on the page were read.")
-    edges = sorted((b["band"]["amount_min_cr"], b["band"]["amount_max_cr"], b["band"]["label"]) for b in blocks if b["rows"] and b["band"]["amount_min_cr"] is not None)
-    for (l1, h1, n1), (l2, h2, n2) in zip(edges, edges[1:]):
+    edges = sorted(
+        (b["band"]["amount_min_cr"], b["band"]["amount_max_cr"], b["band"]["label"]) for b in blocks if b["rows"] and b["band"]["amount_min_cr"] is not None
+    )
+    for (_l1, h1, n1), (l2, _h2, n2) in zip(edges, edges[1:]):
         if abs(h1 - l2) > 1e-9:
             cover.append(f"amount bands do not join: '{n1}' ends at {h1:g} Cr but '{n2}' starts at {l2:g} Cr")
     effs = sorted({b["effective"] for b in blocks if b["effective"]})
     if len(effs) > 1:
         cover.append(f"The bands have different effective dates: {', '.join(effs)} (each band keeps its own date).")
-    info = pd.DataFrame([
-        ("Source page", source), ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
-        ("Effective dates found", ", ".join(effs) or "NOT FOUND"),
-        ("Rows saved", len(df)), ("Amount bands read", len(read)), ("Amount bands listed on the page", len(listed) if listed else "n/a (no page given)"),
-        ("Tenor labels", df.tenor_label.nunique()),
-        ("Rows with unreadable tenor", int(df.tenor_min_days.isna().sum())),
-        ("Status", "SBI official bulk term deposit rates (% p.a.). callable = with premature withdrawal; non-callable = without. "
-                   "'public'/'senior' = 3-25 Cr table; 'fi' = Financial Institutions column of the PDFs (senior citizen benefit is not available above 25 Cr)."),
-        ("Amount rule", "amount_min_cr <= deposit < amount_max_cr. 'Above X' bands start at X + 0.000001 Cr and 'to Y' bands end at Y + 0.000001 Cr, "
-                        "so exactly 25 Cr is in the 3-25 Cr band and exactly 100 Cr in the 60-100 Cr band, as SBI publishes them."),
-        ("Tenor rule", "1 month = 30 days, 1 year = 365 days; 'less than X' ends one day before X; 'Above X' starts one day after X."),
-    ] + [("Coverage check", c) for c in cover], columns=["Item", "Value"])
+    info = pd.DataFrame(
+        [
+            ("Source page", source),
+            ("Run date", datetime.now().strftime("%d-%b-%Y %H:%M")),
+            ("Effective dates found", ", ".join(effs) or "NOT FOUND"),
+            ("Rows saved", len(df)),
+            ("Amount bands read", len(read)),
+            ("Amount bands listed on the page", len(listed) if listed else "n/a (no page given)"),
+            ("Tenor labels", df.tenor_label.nunique()),
+            ("Rows with unreadable tenor", int(df.tenor_min_days.isna().sum())),
+            (
+                "Status",
+                "SBI official bulk term deposit rates (% p.a.). callable = with premature withdrawal; non-callable = without. "
+                "'public'/'senior' = 3-25 Cr table; 'fi' = Financial Institutions column of the PDFs (senior citizen benefit is not available above 25 Cr).",
+            ),
+            (
+                "Amount rule",
+                "amount_min_cr <= deposit < amount_max_cr. 'Above X' bands start at X + 0.000001 Cr and 'to Y' bands end at Y + 0.000001 Cr, "
+                "so exactly 25 Cr is in the 3-25 Cr band and exactly 100 Cr in the 60-100 Cr band, as SBI publishes them.",
+            ),
+            ("Tenor rule", "1 month = 30 days, 1 year = 365 days; 'less than X' ends one day before X; 'Above X' starts one day after X."),
+        ]
+        + [("Coverage check", c) for c in cover],
+        columns=["Item", "Value"],
+    )
 
     xlsx = out_dir / f"sbi_fd_rates_{stamp}.xlsx"
     with pd.ExcelWriter(xlsx, engine="openpyxl") as w:
@@ -519,7 +580,7 @@ def main(argv=None):
         for j, name in enumerate(df.columns, start=1):
             if name in ("amount_min_cr", "amount_max_cr"):
                 for (c,) in rs.iter_rows(min_row=2, min_col=j, max_col=j):
-                    c.number_format = "0.00"                       # shows 25.00 (stored as 25.000001 for the boundary rule)
+                    c.number_format = "0.00"  # shows 25.00 (stored as 25.000001 for the boundary rule)
     print(f"\nSaved {len(df)} rates  ->  {xlsx.resolve()}")
     print("Coverage check:")
     for c in cover:

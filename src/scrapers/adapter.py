@@ -6,6 +6,7 @@ shared for a few minutes so the browser is opened once.
 
 Safety net: the last good scrape of every bank is kept in data/live_cache. If the bank site cannot be read later (network, VPN,
 site down) that copy is used and clearly marked, so a refresh never silently loses a bank."""
+
 import json
 import os
 import shutil
@@ -16,10 +17,10 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
 
 import openpyxl  # noqa: F401  - loaded ONCE here: pandas imports it lazily, and two banks finishing at the same moment in parallel
-                 #   threads could hit a half-imported module ("partially initialized module 'openpyxl'")
+
+#   threads could hit a half-imported module ("partially initialized module 'openpyxl'")
 import pandas as pd
 
 from src.config import settings as S
@@ -39,10 +40,10 @@ def available_scrapers() -> tuple:
     return tuple(sorted(p.stem for p in BANKS_DIR.glob("*.py") if not p.stem.startswith("_")))
 
 
-NAMES = available_scrapers()                  # snapshot at import (tests); scrape_raw() always looks again
+NAMES = available_scrapers()  # snapshot at import (tests); scrape_raw() always looks again
 _LOCK = threading.Lock()
-_RUN_LOCKS: Dict[str, threading.Lock] = {}
-_MEMO: Dict[str, dict] = {}                   # scraper -> {"at": epoch, "res": ScrapeRaw}
+_RUN_LOCKS: dict[str, threading.Lock] = {}
+_MEMO: dict[str, dict] = {}  # scraper -> {"at": epoch, "res": ScrapeRaw}
 MEMO_SECONDS = 600
 
 
@@ -52,7 +53,7 @@ class ScrapeError(RuntimeError):
 
 @dataclass
 class ScrapeRaw:
-    rates: pd.DataFrame                       # the scraper's "Rates" sheet, unchanged
+    rates: pd.DataFrame  # the scraper's "Rates" sheet, unchanged
     out_dir: Path
     log_tail: str = ""
     from_cache: bool = False
@@ -62,16 +63,16 @@ class ScrapeRaw:
 
 @dataclass
 class ScrapeOutput:
-    df: pd.DataFrame                          # canonical rows (src.domain.schema.COLUMNS)
+    df: pd.DataFrame  # canonical rows (src.domain.schema.COLUMNS)
     effective: str = ""
     evidence: dict = field(default_factory=dict)
-    warnings: List[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
     from_cache: bool = False
     seconds: float = 0.0
 
 
 # ------------------------------------------------------------------ running the scraper
-def _command(name: str, out_dir: Path) -> List[str]:
+def _command(name: str, out_dir: Path) -> list[str]:
     cmd = [sys.executable, "-m", f"{BANKS_PKG}.{name}", "--out-dir", str(out_dir)]
     if S.BROWSER_CHANNEL and S.BROWSER_CHANNEL != "chromium":
         cmd += ["--channel", S.BROWSER_CHANNEL]
@@ -87,19 +88,20 @@ def _run_process(name: str, timeout_s: int = 0) -> ScrapeRaw:
     env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     t0 = time.time()
     try:
-        p = subprocess.run(_command(name, out_dir), cwd=str(S.ROOT), env=env, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout_s)
+        p = subprocess.run(
+            _command(name, out_dir), cwd=str(S.ROOT), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout_s
+        )
     except subprocess.TimeoutExpired:
-        raise ScrapeError(f"{name}: the bank page did not finish within {timeout_s}s (timeout)")
+        raise ScrapeError(f"{name}: the bank page did not finish within {timeout_s}s (timeout)") from None
     except FileNotFoundError as e:
-        raise ScrapeError(f"{name}: cannot start the scraper ({e})")
+        raise ScrapeError(f"{name}: cannot start the scraper ({e})") from e
     tail = "\n".join((p.stdout or "").strip().splitlines()[-12:] + (p.stderr or "").strip().splitlines()[-6:])
     files = sorted(out_dir.glob(f"{name}_fd_rates_*.xlsx"))
     if p.returncode != 0 or not files:
         why = (p.stderr or p.stdout or "no output").strip().splitlines()
         raise ScrapeError(f"{name}: scraper stopped ({why[-1][:220] if why else 'no output'})")
     rates = pd.read_excel(files[-1], sheet_name="Rates")
-    problems = validate_rates(rates)                                 # the common contract, checked again by the pipeline
+    problems = validate_rates(rates)  # the common contract, checked again by the pipeline
     if problems:
         raise ScrapeError(f"{name}: output failed the standard schema: {'; '.join(problems)[:300]}")
     return ScrapeRaw(rates, out_dir, tail, seconds=round(time.time() - t0, 1))
@@ -119,11 +121,11 @@ def _save_cache(name: str, raw: ScrapeRaw):
         if pngs:
             shutil.copy(pngs[-1], x.with_suffix(".png"))
         j.write_text(json.dumps(dict(saved=now_iso(), epoch=time.time(), rows=int(len(raw.rates)))), encoding="utf-8")
-    except Exception as e:                                         # a cache problem must never fail a good scrape
+    except Exception as e:  # a cache problem must never fail a good scrape
         log.warning("could not save the scrape cache for %s: %s", name, e)
 
 
-def _load_cache(name: str) -> Optional[ScrapeRaw]:
+def _load_cache(name: str) -> ScrapeRaw | None:
     x, j = _cache_paths(name)
     if not x.exists() or not j.exists():
         return None
@@ -146,7 +148,7 @@ def scrape_raw(name: str, force: bool = False, timeout_s: int = 0) -> ScrapeRaw:
             return memo["res"]
         try:
             raw = _run_process(name, timeout_s)
-            _save_cache(name, raw)                                   # only reached when the output passed the schema check
+            _save_cache(name, raw)  # only reached when the output passed the schema check
         except ScrapeError as e:
             cached = _load_cache(name)
             if cached is None:
@@ -165,7 +167,7 @@ def clear_memo():
 def to_canonical(raw_rates: pd.DataFrame, source, name: str) -> pd.DataFrame:
     """Keep this source's rows and rename the columns to the app's standard table. Original bank labels are preserved."""
     df = raw_rates.copy()
-    flt = dict(source.scrape_filter or {})                         # set per source in config/banks.yaml (`filter`)
+    flt = dict(source.scrape_filter or {})  # set per source in config/banks.yaml (`filter`)
     for col, want in flt.items():
         if col not in df.columns:
             raise ScrapeError(f"{source.id}: filter column '{col}' is not in the {name} scraper output (columns: {', '.join(map(str, df.columns))})")
@@ -173,15 +175,26 @@ def to_canonical(raw_rates: pd.DataFrame, source, name: str) -> pd.DataFrame:
     df = df.dropna(subset=["rate_pct", "amount_min_cr", "amount_max_cr", "tenor_min_days", "tenor_max_days"])
     if df.empty:
         raise ScrapeError(f"{source.id}: no rows left after selecting {flt} (did the bank change its page?)")
-    eff = df["effective"].astype(object).where(df["effective"].notna(), "").astype(str) if "effective" in df.columns else pd.Series("", index=df.index)   # text first, then fill (pandas 4 refuses "" in a float column)
-    out = pd.DataFrame({
-        "source_id": source.id, "bank": source.bank, "product": source.product, "series": f"{source.bank} {source.product}",
-        "status": source.status, "effective": eff.values,
-        "amt_label": df["amount_band"].astype(str).str.strip().values, "tenor_label": df["tenor_label"].astype(str).str.strip().values,
-        "amt_lo": df["amount_min_cr"].astype(float).round(6).values, "amt_hi": df["amount_max_cr"].astype(float).round(6).values,
-        "d_lo": df["tenor_min_days"].astype(int).values, "d_hi": df["tenor_max_days"].astype(int).values,
-        "rate": df["rate_pct"].astype(float).values,
-    })
+    eff = (
+        df["effective"].astype(object).where(df["effective"].notna(), "").astype(str) if "effective" in df.columns else pd.Series("", index=df.index)
+    )  # text first, then fill (pandas 4 refuses "" in a float column)
+    out = pd.DataFrame(
+        {
+            "source_id": source.id,
+            "bank": source.bank,
+            "product": source.product,
+            "series": f"{source.bank} {source.product}",
+            "status": source.status,
+            "effective": eff.values,
+            "amt_label": df["amount_band"].astype(str).str.strip().values,
+            "tenor_label": df["tenor_label"].astype(str).str.strip().values,
+            "amt_lo": df["amount_min_cr"].astype(float).round(6).values,
+            "amt_hi": df["amount_max_cr"].astype(float).round(6).values,
+            "d_lo": df["tenor_min_days"].astype(int).values,
+            "d_hi": df["tenor_max_days"].astype(int).values,
+            "rate": df["rate_pct"].astype(float).values,
+        }
+    )
     out = out.drop_duplicates(["amt_label", "tenor_label"], keep="first")
     return out[COLUMNS].reset_index(drop=True)
 
@@ -193,11 +206,18 @@ def scrape(source, run_id: str = "", evidence_dir=None, force: bool = False) -> 
     df = to_canonical(raw.rates, source, name)
     warnings = []
     if raw.from_cache:
-        warnings.append(f"the bank site could not be read now; using the last good read from {raw.cached_at[:16].replace('T', ' ')}"
-                        + (f" ({raw.log_tail[:160]})" if raw.log_tail else ""))
-    evidence = dict(url=source.url, retrieved_at=raw.cached_at or now_iso(), n_tables=int(df.amt_label.nunique()), title=f"{source.bank} (scraper: {name})",
-                    effective_detected=_latest(df.effective))
-    try:                                                          # screenshot proof for the review screen
+        warnings.append(
+            f"the bank site could not be read now; using the last good read from {raw.cached_at[:16].replace('T', ' ')}"
+            + (f" ({raw.log_tail[:160]})" if raw.log_tail else "")
+        )
+    evidence = dict(
+        url=source.url,
+        retrieved_at=raw.cached_at or now_iso(),
+        n_tables=int(df.amt_label.nunique()),
+        title=f"{source.bank} (scraper: {name})",
+        effective_detected=_latest(df.effective),
+    )
+    try:  # screenshot proof for the review screen
         if evidence_dir is not None:
             d = Path(evidence_dir) / run_id / "evidence"
             d.mkdir(parents=True, exist_ok=True)

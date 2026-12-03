@@ -1,4 +1,5 @@
 """Bank registry, safe PDF discovery and administrator source management."""
+
 import pytest
 
 from src.tools import discover
@@ -9,7 +10,10 @@ PAGE = """<html><a href="/docs/domestic-fixed-deposit-interest-rates-3-crores-an
 <a href="/docs/domestic-fixed-deposit-interest-rates-3-crores-and-above-05-october-2026.pdf">Rates 3 crore and above (old)</a>
 <a href="/docs/senior-citizen-tax-saver.pdf">Senior citizen tax saver</a>
 <a href="https://evil.example/bulk-rates.pdf">Bulk rates</a><a href="/about">About us</a></html>"""
-mk = lambda html, ct="text/html": (lambda u: dict(url=u, content_type=ct, body=html.encode()))
+
+
+def mk(html, ct="text/html"):
+    return lambda u: dict(url=u, content_type=ct, body=html.encode())
 
 
 def test_picks_latest_dated_pdf_and_ignores_other_hosts_and_irrelevant_links():
@@ -34,7 +38,10 @@ def test_page_without_rate_pdf_reports_none():
     assert discover.resolve("https://www.axis.bank.in/fd", ALLOWED, fetch=mk('<a href="/about">About</a>'))["status"] == "none"
 
 
-@pytest.mark.parametrize("url", ["http://www.axis.bank.in/x", "https://evil.example/x", "https://user:pw@www.axis.bank.in/x", "https://axis.bank.in.evil.example/x", "file:///etc/passwd"])
+@pytest.mark.parametrize(
+    "url",
+    ["http://www.axis.bank.in/x", "https://evil.example/x", "https://user:pw@www.axis.bank.in/x", "https://axis.bank.in.evil.example/x", "file:///etc/passwd"],
+)
 def test_unsafe_addresses_are_refused(url):
     with pytest.raises(discover.FetchRefused):
         discover.check_url(url, ALLOWED)
@@ -57,7 +64,9 @@ def test_file_date_formats():
 
 
 def test_refusal_message_when_site_blocks_us():
-    def blocked(u): raise discover.FetchRefused("the site refused automated access (HTTP 403)")
+    def blocked(u):
+        raise discover.FetchRefused("the site refused automated access (HTTP 403)")
+
     r = discover.resolve("https://www.axis.bank.in/fd", ALLOWED, fetch=blocked)
     assert r["status"] == "refused" and "403" in r["reason"]
 
@@ -68,7 +77,5 @@ def test_registry_has_all_banks_and_new_ones_start_disabled():
     allsrc = {s.id: s for s in src.load_sources(include_disabled=True)}
     active = {s.id for s in src.load_sources()}
     assert "axis_callable" in allsrc and "rbl_callable" in active
-    assert "pnbhousing_fd" in allsrc and "pnbhousing_fd" not in active     # separate institution: registered, never collected
-    assert all(s.status == "proxy" for s in allsrc.values() if s.bank == "HSBC")   # personal page is never presented as corporate
-
-
+    assert "pnbhousing_fd" in allsrc and "pnbhousing_fd" not in active  # separate institution: registered, never collected
+    assert all(s.status == "proxy" for s in allsrc.values() if s.bank == "HSBC")  # personal page is never presented as corporate

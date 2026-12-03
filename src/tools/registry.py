@@ -1,6 +1,8 @@
 """Tool registry: name + description + callable. Errors become observations the LLM can react to."""
+
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any
 
 from src.utils.helpers import dumps
 
@@ -10,13 +12,13 @@ class Tool:
     name: str
     description: str
     fn: Callable[..., Any]
-    params: Dict[str, str] = field(default_factory=dict)         # arg name -> short description
-    required: List[str] = field(default_factory=list)
+    params: dict[str, str] = field(default_factory=dict)  # arg name -> short description
+    required: list[str] = field(default_factory=list)
 
 
 class ToolRegistry:
     def __init__(self):
-        self._tools: Dict[str, Tool] = {}
+        self._tools: dict[str, Tool] = {}
 
     def register(self, name, description, fn, params=None, required=None):
         self._tools[name] = Tool(name, description, fn, params or {}, required if required is not None else list((params or {}).keys()))
@@ -35,7 +37,7 @@ class ToolRegistry:
             lines.append(f"- {t.name}({args}) - {t.description}")
         return "\n".join(lines)
 
-    def call(self, name: str, args: Dict[str, Any]) -> Tuple[bool, str]:
+    def call(self, name: str, args: dict[str, Any]) -> tuple[bool, str]:
         tool = self._tools.get(name)
         if tool is None:
             return False, f"ERROR: unknown tool '{name}'. Available tools: {', '.join(self._tools)}"
@@ -47,6 +49,6 @@ class ToolRegistry:
             return False, f"ERROR: tool '{name}' has no argument(s) {unknown}. Usage: {name}({', '.join(tool.params)})"
         try:
             result = tool.fn(**args)
-        except Exception as e:                                   # tool errors are information for the agent
+        except Exception as e:  # tool errors are information for the agent
             return False, f"ERROR: {type(e).__name__}: {e}"
         return True, result if isinstance(result, str) else dumps(result)

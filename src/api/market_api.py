@@ -22,7 +22,8 @@ from src.config import settings as S
 from src.domain import market as M
 from src.domain import market_charts as MC
 from src.domain.buckets import amount_buckets, bucket_for, label_for
-from src.domain.parsing import fmt_day
+from src.domain.periods import band_of
+from src.domain.periods import label_for as fmt_day
 from src.utils.helpers import clean
 
 router = APIRouter(prefix="/api/market", dependencies=[Depends(require_viewer)])
@@ -103,7 +104,11 @@ class Ctx:
         a = amount if amount in self.amounts else bucket_for(self.buckets, amount).rep
         if a not in self.amounts:
             a = min(self.amounts, key=lambda x: abs(x - amount))
-        return (a, None) if tenor is None else (a, min(self.tenors, key=lambda x: abs(x - tenor)))
+        if tenor is None:
+            return a, None
+        band = band_of(tenor)  # a typed / asked period belongs to its band: 90 days -> '31-90 days' (compared at that band's day)
+        inside = [x for x in self.tenors if band and band.lo <= x <= band.hi]
+        return a, (inside[0] if inside else min(self.tenors, key=lambda x: abs(x - tenor)))
 
 
 def ctx(
@@ -179,7 +184,7 @@ def options(mode: str = "live", date: str | None = None):
             peers=[b for b in banks if b != "Sberbank"],
             amounts=[b.rep for b in buckets],
             amount_bands=[dict(value=b.rep, lo=b.lo, hi=None if b.hi == float("inf") else b.hi, label=b.label) for b in buckets],
-            tenors=[dict(days=d, label=fmt_day(d)) for d in S.MARKET_TENORS],
+            tenors=[dict(days=d, label=fmt_day(d), band_lo=getattr(band_of(d), "lo", d), band_hi=getattr(band_of(d), "hi", d)) for d in S.MARKET_TENORS],
             policies=list(M.POLICIES),
             default_policy="callable",
             positions=list(M.POSITIONS),

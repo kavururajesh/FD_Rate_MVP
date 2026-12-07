@@ -79,13 +79,13 @@ def test_sberbank_pricing_matches_the_reference_workbook_sheet1(client):
     d = client.get("/api/market/pricing", params=dict(mode="raw", amount=4, tenor=90)).json()["charts"]
     size = d["by_size"]
     assert size["x"][-3:] == ["₹50–75 Cr", "₹75–100 Cr", "₹100 Cr+"]  # split at Sberbank's own Rs 75 Cr step
-    assert size["series"][0]["values"] == [0.75, 6.0, 6.0, 7.0, 7.0, 7.0, 7.0, 7.7, 7.7, 7.7, 8.25, 8.5]  # 31-90 days, the 12 standard slabs
+    assert size["series"][0]["values"] == [0.75] + [6.0] * 11  # 31-90 days, the 12 standard slabs: Sberbank publishes two rates (below / from Rs 3 Cr), the 3 Cr+ rate applies to every higher slab
     assert not any("more than one rate" in f for f in size["facts"])  # each Sberbank slab now has one rate
-    assert "7.75 percentage points" in size["facts"][0]
+    assert "5.25 percentage points" in size["facts"][0]
     curves = {s["name"]: dict(zip(d["size_curves"]["x"], s["values"])) for s in d["size_curves"]["series"]}
     small, big = curves["Sberbank < ₹3 Cr"], curves["Sberbank ₹100 Cr+"]
     assert small["120d"] == 5.0 and small["210d"] == 1.25  # 91-180d 5%, 181-240d only 1.25%
-    assert big["240d"] == 8.5 and big["270d"] == 4.5 and big["1y"] == 4.0  # Rs100Cr+: 8.5% to 240d, then 4.5%, then 4%
+    assert big["240d"] == 6.0 and big["270d"] == 4.5 and big["1y"] == 4.0  # Rs 3 Cr and above (every higher slab): 6% to 240d, then 4.5%, then 4%
     assert {"89d", "90d", "91d"} <= set(d["detail"]["x"])  # the 89-90-91 day boundary is visible
     # the competitor that overtakes Sberbank depends on the other banks' latest Raw rates (refreshed with raw-update)
     assert "loses the lead at" in d["detail"]["facts"][0] and "Sberbank 6%" in d["detail"]["facts"][0]

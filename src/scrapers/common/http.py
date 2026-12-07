@@ -22,24 +22,44 @@ class _OSTrustAdapter(HTTPAdapter):
         super().init_poolmanager(*a, **k)
 
 
+# A bank site sometimes drops a connection at random ("ConnectionResetError 10054 - an existing connection was forcibly closed",
+# Bank of Baroda does this now and then). That is not a time-out: waiting longer never helps, trying again on a NEW connection does.
+RESET_WAITS_S = (1.5, 4.0, 9.0)  # pause before each further attempt: 4 attempts in all
+
+
+def _transient(e: Exception) -> bool:
+    """A dropped / reset connection or a time-out - worth another attempt. A certificate error is not (it has its own path)."""
+    return isinstance(e, (requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.ChunkedEncodingError)) and not isinstance(
+        e, requests.exceptions.SSLError
+    )
+
+
 def fetch(url: str, timeout: float = 60, headers: dict[str, str] | None = None, stream: bool = False) -> requests.Response:
-    """One GET (no status check). On a certificate error, one retry through the operating-system certificate store."""
+    """One GET (no status check). A reset or dropped connection is retried on a fresh connection (waits of 1.5, 4 and 9 s).
+    On a certificate error, one retry through the operating-system certificate store."""
     hdr = {"User-Agent": UA, "Accept-Language": "en-IN,en;q=0.9", **(headers or {})}
-    try:
-        return requests.get(url, headers=hdr, timeout=timeout, stream=stream)
-    except requests.exceptions.SSLError:
-        if importlib.util.find_spec("truststore") is None:
-            raise RuntimeError(
-                "certificate problem behind the corporate proxy: run  pip install truststore  "
-                "(uses the Windows certificate store), or set REQUESTS_CA_BUNDLE to the bank's CA file"
-            ) from None
-        session = requests.Session()
-        session.mount("https://", _OSTrustAdapter())
-        return session.get(url, headers=hdr, timeout=timeout, stream=stream)
+    for attempt in range(len(RESET_WAITS_S) + 1):
+        try:
+            with requests.Session() as session:  # a new connection every attempt, never a half-dead pooled one
+                return session.get(url, headers=hdr, timeout=timeout, stream=stream)
+        except requests.exceptions.SSLError:
+            if importlib.util.find_spec("truststore") is None:
+                raise RuntimeError(
+                    "certificate problem behind the corporate proxy: run  pip install truststore  "
+                    "(uses the Windows certificate store), or set REQUESTS_CA_BUNDLE to the bank's CA file"
+                ) from None
+            session = requests.Session()
+            session.mount("https://", _OSTrustAdapter())
+            return session.get(url, headers=hdr, timeout=timeout, stream=stream)
+        except Exception as e:
+            if not _transient(e) or attempt >= len(RESET_WAITS_S):
+                raise
+            time.sleep(RESET_WAITS_S[attempt])
+    raise RuntimeError("unreachable")  # pragma: no cover
 
 
-def get(url: str, timeout: float = 60, tries: int = 2, headers: dict[str, str] | None = None) -> requests.Response:
-    """GET that must succeed: HTTP errors raise; a temporary problem (network, 429, 5xx) gets one quiet retry."""
+def get(url: str, timeout: float = 90, tries: int = 3, headers: dict[str, str] | None = None) -> requests.Response:
+    """GET that must succeed: HTTP errors raise; a temporary problem (network, 429, 5xx) gets quiet retries (on top of fetch's connection retries)."""
     last = None
     for attempt in range(tries):
         try:
@@ -51,5 +71,5 @@ def get(url: str, timeout: float = 60, tries: int = 2, headers: dict[str, str] |
         except Exception as e:
             last = e
             if attempt + 1 < tries:
-                time.sleep(2)
+                time.sleep(3 * (attempt + 1))
     raise last

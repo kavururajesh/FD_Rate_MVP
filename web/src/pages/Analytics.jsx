@@ -3,7 +3,7 @@ import { useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import MarketFilters from '../components/MarketFilters.jsx'
 import { DataTable, Drawer, Pill, Tabs, useToast } from '../components/ui.jsx'
-import { periodLabel, useDebounced, useStored } from '../util.js'
+import { labelToDays, periodLabel, useDebounced, useStored } from '../util.js'
 import { ChartBox, NoPeers, Shell, bps, rate, useAsk, usePage } from './common.jsx'
 
 const TABS = [['position', 'Market position'], ['banks', 'Bank comparison'], ['sber', 'Sberbank pricing'], ['pricing', 'Pricing what-if']]
@@ -11,7 +11,7 @@ const FILTERS = ['amount', 'tenor', 'policy', 'bank', 'status']
 const HINT = { period: 'Click a period to drill into it', cell: 'Click a cell to drill into that amount and period', size: 'Click a bar to drill into that deposit size', bank: "Click a bank for its rates at every period" }
 
 /** '90d' -> 90, '1y' -> 365, '540d' -> 540 (the chart axis labels). */
-const toDays = (label) => { const m = /^(\d+)\s*([dy])$/.exec(String(label).trim()); return m ? +m[1] * (m[2] === 'y' ? 365 : 1) : null }
+const toDays = labelToDays
 
 /* ---------- 1. Market position: Sberbank vs the market across periods + the amount x period gap heatmap ---------- */
 function Position({ mode, f, theme, askChart, drill }) {
@@ -103,7 +103,7 @@ export default function Analytics({ mode, f, setF, opts, theme }) {
   const noPeers = f.banks && f.banks.length === 0
   const [askChart, , panel] = useAsk(f, mode, tab === 'pricing' ? { adj_bps: adj } : {})
   const bands = opts.amount_bands || []
-  const nearTenor = (d) => opts.tenors.reduce((a, t) => (Math.abs(t.days - d) < Math.abs(a.days - d) ? t : a), opts.tenors[0]).days
+  const nearTenor = (d) => (opts.tenors.find((t) => d >= t.band_lo && d <= t.band_hi) || opts.tenors.reduce((a, t) => (Math.abs(t.days - d) < Math.abs(a.days - d) ? t : a), opts.tenors[0])).days
   const drill = {
     period: (label) => { const d = toDays(label); if (d == null) return; const t = nearTenor(d); setF({ ...f, tenor: t }); toast(`Drilled into ${periodLabel(t)} - every chart and Ask AI now use it`) },
     size: (label) => { const b = bands.find((x) => x.label === label); if (!b) return; setF({ ...f, amount: b.value }); toast(`Drilled into ${b.label}`) },

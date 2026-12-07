@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from src.api import web
 from src.api.routes import create_app
 from src.config import settings as S
+from src.domain.periods import band_of
 from src.domain import raw_workbook
 from src.llm.offline import OfflineLLM, ScriptedLLM
 from src.service import FDService
@@ -24,10 +25,11 @@ def client(store, files, tmp_path, monkeypatch):
 def test_overview_numbers_match_the_dataset(client):
     j = client.get("/api/market/overview", params=dict(mode="raw", amount=10, tenor=365)).json()
     h = j["headline"]
-    assert j["source"]["mode"] == "raw" and h["amount"] == 10 and h["tenor_days"] == 365
+    AT = band_of(365).at  # '1 year to under 2 years' is compared at its own day (config/period_bands.yaml)
+    assert j["source"]["mode"] == "raw" and h["amount"] == 10 and h["tenor_days"] == AT == 450
     # independent check straight from the standard table: Sberbank corporate at 10 Cr / 1y
     df = raw_workbook.load()[1]
-    s = df[(df.series == S.SBER) & (df.amt_lo <= 10) & (df.amt_hi > 10) & (df.d_lo <= 365) & (df.d_hi >= 365)]
+    s = df[(df.series == S.SBER) & (df.amt_lo <= 10) & (df.amt_hi > 10) & (df.d_lo <= AT) & (df.d_hi >= AT)]
     assert h["sb_rate"] == float(s.rate.iloc[0])
     assert set(j["charts"]) == {"curve", "position", "heatmap", "lead_cost"} and j["findings"]
 
@@ -43,7 +45,7 @@ def test_filters_are_validated(client):
 def test_simulator_matches_formula_and_moves_rank(client):
     base = client.get("/api/market/simulate", params=dict(mode="raw", amount=10, tenor=365, adj_bps=0)).json()["scenario"]
     up = client.get("/api/market/simulate", params=dict(mode="raw", amount=10, tenor=365, adj_bps=100)).json()["scenario"]
-    assert up["adj_cost_lakh"] == round(10 * 100 * 365 / 36500, 2) == 10.0
+    assert up["adj_cost_lakh"] == round(10 * 100 * 450 / 36500, 2) == 12.33  # compared at the band's day (450 days)
     assert up["proj_rank"] <= base["sb_rank"] and up["sb_rank"] == base["sb_rank"]
 
 

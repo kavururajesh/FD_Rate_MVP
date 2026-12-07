@@ -1,3 +1,4 @@
+import { setPeriodBands } from './util.js'
 /* Calls to the local server. Every call sends the selected dataset (Raw or Live). */
 async function call(url, opts) {
   let r
@@ -16,7 +17,7 @@ const post = (url, body) => call(url, { method: 'POST', headers: { 'Content-Type
 /** Every call carries the global Raw / Live choice (mode), so all screens and AI answers use the same data set. */
 export const api = {
   meta: (mode) => call('/api/meta?' + qs({ mode })),
-  mOptions: (mode, date) => call('/api/market/options?' + qs({ mode, date })),
+  mOptions: (mode, date) => call('/api/market/options?' + qs({ mode, date })).then((o) => { setPeriodBands(o?.tenors); return o }),
   m: (name, p) => call(`/api/market/${name}?` + qs(p)),
   mAsk: (b) => post('/api/market/ask', b),
   chat: (question, mode, date) => post('/api/chat', { question, mode, date: date || undefined }),

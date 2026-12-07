@@ -8,7 +8,7 @@ import pandas as pd
 
 from src.config import settings as S
 from src.domain.charts import _spec
-from src.domain.parsing import fmt_day
+from src.domain.periods import label_for as fmt_day
 
 
 def _n(v):

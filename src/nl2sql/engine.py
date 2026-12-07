@@ -16,6 +16,7 @@ from src.agent.guardrails import unverified_numbers
 from src.agent.planner import extract_json
 from src.config import settings as S
 from src.config.logging_config import get_logger
+from src.domain.periods import band_of
 from src.nl2sql import audit, charting, sandbox, semantic, validator
 from src.nl2sql import params as P
 from src.nl2sql.sandbox import QueryFailed
@@ -191,6 +192,8 @@ class Engine:
                     raise SqlRejected(f"'{k}' must be a number") from None
                 if not 0 < v <= (50 if k == "n" else 10000 if k == "amount" else 3650):
                     raise SqlRejected(f"'{k}' is outside the allowed range")
+                if k == "tenor" and (band := band_of(v)):
+                    v = float(band.at)  # '90 days' belongs to the '31-90 days' band: answered at that band's compare-at day, like every screen
             vals[k] = v
         return vals
 

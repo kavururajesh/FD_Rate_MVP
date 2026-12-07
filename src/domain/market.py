@@ -20,7 +20,7 @@ import pandas as pd
 
 from src.config import settings as S
 from src.domain.buckets import Bucket, amount_buckets, describe_subranges, label_for, rates_in_bucket, subranges_in_bucket
-from src.domain.parsing import fmt_day
+from src.domain.periods import label_for as fmt_day
 
 POLICIES = ("callable", "noncallable", "best")
 POSITIONS = ("Leader", "Competitive", "Lagging", "Not comparable")

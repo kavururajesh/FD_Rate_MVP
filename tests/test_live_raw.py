@@ -103,7 +103,7 @@ def test_dual_mode_api(store, files, raw_dir, monkeypatch):
     assert meta["default_mode"] == "raw" and meta["datasets"]["raw"]["has_data"] and not meta["datasets"]["live"]["has_data"]
     assert c.get("/api/market/overview", params={"mode": "live"}).status_code == 404  # Live has no data yet: a clean message, not an error
     d = c.get("/api/market/overview", params={"mode": "raw", "amount": 10, "tenor": 90}).json()
-    assert d["headline"]["sb_rate"] == 7.0 and d["headline"]["rank"] == 1
+    assert d["headline"]["sb_rate"] == 6.0 and d["headline"]["tenor_days"] == 66  # 90 days -> the "31-90 days" band (Sberbank 6% at Rs 3 Cr and above)
     assert c.get("/api/market/overview", params={"mode": "nonsense"}).status_code == 422
     ch = c.post("/api/chat", json={"question": "Compare Sberbank with other banks at 10 cr across tenors", "mode": "raw"}).json()
     assert ch["grounded"] and ch["chart"]

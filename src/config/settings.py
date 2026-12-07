@@ -125,7 +125,9 @@ AMOUNT_BUCKETS_FILE = Path(_env("AMOUNT_BUCKETS_FILE", str(ROOT / "config" / "am
 
 
 # ---------------- Market-intelligence thresholds (business-approved defaults; change here or in .env, no code change) ----------------
-MARKET_TENORS = [int(x) for x in _env("MARKET_TENORS", "7,14,30,45,90,180,270,365,730,1095,1825,3650").split(",")]  # days
+from src.domain.periods import representative_days as _period_days  # noqa: E402
+
+MARKET_TENORS = [int(x) for x in _env("MARKET_TENORS", ",".join(str(d) for d in _period_days())).split(",")]  # days: the compare-at day of each deposit-period band (config/period_bands.yaml)
 COMPETITIVE_TOLERANCE_PP = float(_env("COMPETITIVE_TOLERANCE_PP", "0.25"))  # within this of the peer median = "Competitive"
 SEVERITY_LOW_BPS = float(_env("SEVERITY_LOW_BPS", "25"))  # |gap to median| <= this = Low
 SEVERITY_MEDIUM_BPS = float(_env("SEVERITY_MEDIUM_BPS", "100"))  # <= this = Medium, above = High

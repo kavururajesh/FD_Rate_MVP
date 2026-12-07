@@ -5,6 +5,7 @@ import json
 import pandas as pd
 import pytest
 
+from src.domain.periods import band_of
 from src.config import settings as S
 from src.domain import market as M
 from src.domain import raw_workbook
@@ -163,7 +164,7 @@ def test_position_answer_matches_the_market_calculation(tables):
     assert out["tier"] == "verified" and out["engine"] == "rules" and len(out["rows"]) == 1
     df = raw_workbook.load()[1]
     s = M.scenarios(df, [10], S.MARKET_TENORS, S.DEFAULT_STATUSES)["scen"]  # exact Rs 10 Cr, as asked
-    exp = s[(s.amount == 10) & (s.tenor_days == 365)].iloc[0]
+    exp = s[(s.amount == 10) & (s.tenor_days == band_of(365).at)].iloc[0]
     row = dict(zip(out["columns"], out["rows"][0]))
     assert row["sberbank_rate_pct"] == exp.sb_rate and row["position"] == exp.position and row["peer_median_pct"] == pytest.approx(exp.peer_median)
 
@@ -173,7 +174,7 @@ def test_top_banks_are_sorted_and_agree_with_the_table(tables):
     rates = [r[out["columns"].index("rate_pct")] for r in out["rows"]]
     assert len(rates) == 4 and rates == sorted(rates, reverse=True)
     b = tables.rebuild([25])["bank_rates"]  # exact Rs 25 Cr, as asked
-    assert rates[0] == b[(b.amount_cr == 25) & (b.tenor_days == 365)].rate_pct.max()
+    assert rates[0] == b[(b.amount_cr == 25) & (b.tenor_days == band_of(365).at)].rate_pct.max()
 
 
 def test_missing_values_are_defaulted_and_said_out_loud(tables):

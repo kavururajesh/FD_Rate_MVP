@@ -17,7 +17,7 @@
 collection:                    # how a refresh runs
   workers: 4                   # banks read at the same time (1 = one by one)
   per_host: 1                  # simultaneous requests to the SAME website (politeness)
-  retries: 1                   # extra attempts after a temporary network error (timeout, reset, HTTP 5xx/429)
+  retries: 2                   # extra attempts after a temporary network error (timeout, reset, HTTP 5xx/429)
   total_deadline_s: 900        # a refresh never waits longer than this for a hung bank
   scraper_timeout_s: 300       # default limit for one scraper run (a bank can override it with timeout_s)
   cache_max_age_h: 72          # if a bank cannot be read, its last VERIFIED scrape (up to this age) is used and flagged
@@ -198,6 +198,7 @@ banks:
   rate_page: https://bankofbaroda.bank.in/interest-rate-and-service-charges/deposits-interest-rates/fixed-deposits-callable-and-non-callable-upto-ten-crores
   domains: [bankofbaroda.bank.in]
   scraper: bob
+  timeout_s: 600                # Bank of Baroda: the site resets connections now and then (10054); the scraper may take longer while it retries
   verify: {pages: ['https://bankofbaroda.bank.in/interest-rate-and-service-charges/deposits-interest-rates/fixed-deposits-callable-and-non-callable-upto-ten-crores', 'https://bankofbaroda.bank.in/interest-rate-and-service-charges/deposits-interest-rates/fixed-deposits-callable-and-non-callable-above-ten-crores']}
   note: Two pages (3-10 Cr and above 10 Cr). Callable = Domestic Term Deposits, non-callable = Baroda Advantage Fixed Deposit. Verified 261/261 rates.
   sources:

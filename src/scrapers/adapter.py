@@ -107,6 +107,11 @@ def _run_process(name: str, timeout_s: int = 0) -> ScrapeRaw:
     return ScrapeRaw(rates, out_dir, tail, seconds=round(time.time() - t0, 1))
 
 
+def _source_fingerprint() -> str:
+    """The settings that decide which page a scraper reads (today: Sberbank's SBER_RATE_URL). A cached copy is valid only for the same page."""
+    return os.environ.get("SBER_RATE_URL", "").strip()
+
+
 def _cache_paths(name: str):
     d = Path(S.SCRAPER_CACHE_DIR)
     return d / f"{name}.xlsx", d / f"{name}.json"
@@ -120,7 +125,7 @@ def _save_cache(name: str, raw: ScrapeRaw):
         pngs = sorted(raw.out_dir.glob("*.png"))
         if pngs:
             shutil.copy(pngs[-1], x.with_suffix(".png"))
-        j.write_text(json.dumps(dict(saved=now_iso(), epoch=time.time(), rows=int(len(raw.rates)))), encoding="utf-8")
+        j.write_text(json.dumps(dict(saved=now_iso(), epoch=time.time(), rows=int(len(raw.rates)), source=_source_fingerprint())), encoding="utf-8")
     except Exception as e:  # a cache problem must never fail a good scrape
         log.warning("could not save the scrape cache for %s: %s", name, e)
 
@@ -130,6 +135,8 @@ def _load_cache(name: str) -> ScrapeRaw | None:
     if not x.exists() or not j.exists():
         return None
     meta = json.loads(j.read_text(encoding="utf-8"))
+    if meta.get("source", "") != _source_fingerprint():  # the rate page was changed in the settings: never reuse a copy of the old page
+        return None
     if time.time() - meta.get("epoch", 0) > S.SCRAPER_CACHE_MAX_AGE_H * 3600:
         return None
     return ScrapeRaw(pd.read_excel(x, sheet_name="Rates"), x.parent, from_cache=True, cached_at=meta.get("saved", ""))

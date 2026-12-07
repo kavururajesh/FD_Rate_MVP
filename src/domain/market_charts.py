@@ -97,6 +97,11 @@ def gap_heatmap(scen: pd.DataFrame, metric: str = "gap_median_bps") -> dict:
         facts.append(
             f"{int((scen[metric] >= 0).sum()) if metric != 'bps_to_lead' else int((scen[metric] == 0).sum())} of {len(vals)} cases Sberbank is at or above the market."
         )
+    missing = int(scen.sb_rate.isna().sum()) if "sb_rate" in scen else 0
+    if missing == len(scen) and len(scen):  # an empty heatmap must say why - never an unexplained blank
+        facts.insert(0, "No Sberbank rate to compare in this view: the bank's page could not be read in the last refresh, so its older rates are hidden. Switch 'Older rates' on to see its last verified rates.")
+    elif missing:
+        facts.insert(0, f"{missing} of {len(scen)} cells are N/A: Sberbank publishes no rate for that amount and period, and no rate is estimated.")
     return _spec(
         "heatmap",
         lbl,

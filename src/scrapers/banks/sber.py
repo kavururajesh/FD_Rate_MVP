@@ -18,6 +18,7 @@ Nothing is sent anywhere. It only reads Sber's public tariff page.
 """
 
 import argparse
+import os
 import re
 import sys
 from datetime import datetime
@@ -25,7 +26,11 @@ from pathlib import Path
 
 import pandas as pd
 
-URL = "https://sber.bank.in/customer-information/tariffs-and-conditions"
+# Which Sberbank page is the rate source is a business decision, so it is a setting (SBER_RATE_URL in .env), not hard-coded:
+#   tariffs page (default): https://sber.bank.in/customer-information/tariffs-and-conditions
+#   corporate FD page     : https://sber.bank.in/bank-services/fixed-deposit-for-corporate-clients  (two amount categories)
+# Both show a "Tenor | amount band ..." table, which the generic reader below handles. Run src/tools/diagnose_sber.py on the Sber network first.
+URL = os.environ.get("SBER_RATE_URL", "").strip() or "https://sber.bank.in/customer-information/tariffs-and-conditions"
 ACCORDION = "Fixed Deposit Rates"
 BIG = 10**9
 TENOR_CELL = re.compile(r"\b(day|days|month|months|year|years)\b", re.I)

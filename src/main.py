@@ -6,6 +6,7 @@ approve RUN_ID  approve a staged run
 audit-slabs [raw|live|RUN_ID]  prove every published rate is read exactly at every amount/period boundary; lists each bank's bands by deposit type
 new-bank ID "Name" URL [html|pdf]  create the scraper file and a switched-off config entry for a new bank (see docs/Adding_A_Bank.md)
 verify-sources [RUN_ID] [SOURCE_ID,..]  re-open every bank page / PDF and check each stored rate against it (Sberbank excluded; callable and non-callable separately)
+export-matrix [RUN_ID]  one Excel workbook: every bank, Callable / Non-Callable, 12 amount slabs x deposit periods (for manual checking)
 raw-update [RUN_ID]  refresh the Raw data (the workbook's 6 banks) from the latest Live check; previous file backed up
 ask "question"  ask the analyst
 check SOURCE_ID open one source and show its tables (use before enabling a live source)
@@ -131,6 +132,14 @@ def main(argv=None):
         print("  file:", res["file"], "| backup:", res["backup"] or "-")
         if res["file"] != res["active"]:
             print("  note: the app reads", res["active"], "- an uploaded Raw file takes precedence")
+        return 0
+    if cmd == "export-matrix":
+        from src.tools import export_matrix
+
+        res = export_matrix.build(rest[0] if rest else None)
+        print(f"Standardized rate matrix of every bank ({res['sheets']} sheets): {res['workbook']}")
+        print("  ", res["note"])
+        print(res["summary"].to_string(index=False))
         return 0
     if cmd == "approve" and rest:
         svc.approve(rest[0])

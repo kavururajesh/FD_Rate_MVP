@@ -29,7 +29,11 @@ def _heading(ctx_text: str) -> str:
 
 def collect(ctx):
     for key, url in PAGES.items():
-        page = ctx.get_text(url, f"{key}.html")
+        try:
+            page = ctx.get_text(url, f"{key}.html")
+        except Exception as e:  # the site resets plain connections now and then (10054); a real browser is not reset
+            ctx.note(f"{key} page: plain download failed ({str(e)[:80]}); read through the browser instead")
+            page = ctx.render(url, f"{key}.html")
         got = {}
         for t in H.tables(page):
             head = _heading(t["context"])

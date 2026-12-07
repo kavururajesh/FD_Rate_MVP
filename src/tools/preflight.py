@@ -19,6 +19,31 @@ def _get(url):
     return http.fetch(url, timeout=25, headers={"User-Agent": S.USER_AGENT, "Accept": "text/html,application/pdf,*/*"}, stream=True)
 
 
+def _browser_open(url):
+    """Open the page in the installed Edge (a real browser). Bank of Baroda answers a plain script request with 'ConnectionResetError 10054'
+    now and then but not a browser. -> (status code, error text)."""
+    try:
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as p:
+            browser = None
+            for ch in ([S.BROWSER_CHANNEL] if S.BROWSER_CHANNEL not in ("", "chromium") else []) + [None]:
+                try:
+                    browser = p.chromium.launch(headless=True, **({"channel": ch} if ch else {}))
+                    break
+                except Exception:
+                    continue
+            if browser is None:
+                return 0, "no browser available"
+            try:
+                resp = browser.new_context(user_agent=S.USER_AGENT).new_page().goto(url, wait_until="domcontentloaded", timeout=45000)
+                return (resp.status if resp else 0), ""
+            finally:
+                browser.close()
+    except Exception as e:
+        return 0, str(e).splitlines()[0][:140]
+
+
 def check_one(src) -> Dict:
     try:
         r = _get(src.url)
@@ -28,6 +53,11 @@ def check_one(src) -> Dict:
         msg = "Reachable" if ok else HINTS.get(code, f"The bank answered with an error ({code}).")
         return dict(id=src.id, bank=src.bank, product=src.product, url=src.url, ok=ok, code=code, message=msg)
     except Exception as e:
+        if any(k in str(e) for k in ("10054", "Connection aborted", "Connection reset", "forcibly closed", "RemoteDisconnected")):
+            code, _err = _browser_open(src.url)  # the plain connection was cut: try the way a person does, in a browser, before calling it blocked
+            if 0 < code < 400:
+                return dict(id=src.id, bank=src.bank, product=src.product, url=src.url, ok=True, code=code,
+                            message="Reachable (the bank reset a plain connection, so the page was opened in the browser)")
         return dict(id=src.id, bank=src.bank, product=src.product, url=src.url, ok=False, code=0,
                     message=("Cannot connect: check the network or VPN. " + str(e).splitlines()[0][:140]))
 

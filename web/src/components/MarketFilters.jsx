@@ -1,17 +1,25 @@
 /* Filter bar: deposit amount, period, type and banks to compare. */
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import { periodLabel, statusLabel, useStored } from '../util.js'
 
-export const DEFAULT_F = { policy: 'callable', banks: null, statuses: null, amount: 15, tenor: 90, position: '', severity: '', group: '' }
+export const DEFAULT_F = { policy: 'callable', banks: null, statuses: null, amount: 15, tenor: 90, position: '', severity: '', group: '', date: null }
 
-export function useMarketFilters() { return useStored('fd.mkt.v1', DEFAULT_F) }
+/** The filters. Everything is remembered between visits EXCEPT the date: the application always opens on today (date = null). */
+export function useMarketFilters() {
+  const [stored, setStored] = useStored('fd.mkt.v1', DEFAULT_F)
+  const [date, setDate] = useState(null)
+  const f = useMemo(() => ({ ...stored, date }), [stored, date])
+  const setF = useCallback((nf) => { const { date: d = null, ...rest } = nf; setDate(d); setStored(rest) }, [setStored])
+  return [f, setF]
+}
 
 /** Query-string parameters the market API understands. */
 export function marketParams(f, mode) {
   const p = { mode, policy: f.policy }
   if (f.banks) p.banks = f.banks.join(',')
   if (f.statuses) p.statuses = f.statuses.join(',')
+  if (mode === 'live' && f.date) p.date = f.date          // a chosen past day; no date = today
   return p
 }
 
@@ -36,9 +44,16 @@ export default function MarketFilters({ opts, f, setF, show = ['bank', 'amount',
   // fixed amount buckets, each valued at a representative deposit amount (value); an older saved amount selects the bucket that contains it
   const bands = opts.amount_bands || opts.amounts.map((a) => ({ value: a, lo: a, hi: null, label: `₹${a} Cr` }))
   const band = bands.find((b) => b.value === f.amount) || bands.find((b) => (b.lo ?? b.value) <= f.amount && (b.hi == null || f.amount < b.hi)) || bands[bands.length - 1]
+  const snap = opts.snapshot
+  const days = snap?.kind === 'live' ? snap.dates || [] : []
+  const dayLabel = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
   return (
     <div className={`filters ${shut ? 'collapsed' : ''}`} role="search" aria-label="Filters">
       <button className="btn filters-toggle" onClick={() => setShut(!shut)} aria-expanded={!shut}><span><Icon name="filter" size={16} /> Filters · {band.label} · {periodLabel(f.tenor)}</span><Icon name="down" size={15} /></button>
+      {snap?.kind === 'live' && <div className="field"><label htmlFor="f-date">Rates as of</label>
+        <select id="f-date" value={f.date || ''} onChange={(e) => set({ date: e.target.value || null })} title="Today by default. Pick any day that has a validated daily snapshot to see that day's exact rates, rankings and analytics">
+          <option value="">Today{snap.is_today || !snap.data_date ? '' : ` (latest verified: ${dayLabel(snap.data_date)})`}</option>
+          {days.filter((d) => d !== snap.today).map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}</select></div>}
       {has('amount') && <div className="field"><label htmlFor="f-amt">Deposit amount</label>
         <select id="f-amt" value={band.value} onChange={(e) => set({ amount: +e.target.value })} title="Each bank is compared at its exact published rate for a typical deposit in this range (shown in brackets)">{bands.map((b) => <option key={b.value} value={b.value}>{b.label} (compared at ₹{b.value} Cr)</option>)}</select></div>}
       {has('tenor') && <div className="field"><label htmlFor="f-ten">Deposit period</label>

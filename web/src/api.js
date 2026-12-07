@@ -16,10 +16,10 @@ const post = (url, body) => call(url, { method: 'POST', headers: { 'Content-Type
 /** Every call carries the global Raw / Live choice (mode), so all screens and AI answers use the same data set. */
 export const api = {
   meta: (mode) => call('/api/meta?' + qs({ mode })),
-  mOptions: (mode) => call('/api/market/options?' + qs({ mode })),
+  mOptions: (mode, date) => call('/api/market/options?' + qs({ mode, date })),
   m: (name, p) => call(`/api/market/${name}?` + qs(p)),
   mAsk: (b) => post('/api/market/ask', b),
-  chat: (question, mode) => post('/api/chat', { question, mode }),
+  chat: (question, mode, date) => post('/api/chat', { question, mode, date: date || undefined }),
   chatReset: () => call('/api/chat', { method: 'DELETE' }),
   linkCheck: () => post('/api/links/check'),                 // optional add-on (LINK_CHECK)
 }

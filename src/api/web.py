@@ -36,7 +36,29 @@ def _mode(mode: str | None) -> str:
     return mode or "live"
 
 
-def _need_data(mode="live", run_id=None):
+def data_info(mode="live", date=None) -> dict:
+    """Which dataset answers the request: its real date, whether it is today's, and a freshness warning. Raw is one fixed reference set."""
+    if _mode(mode) == "raw":
+        man = svc.manifest("raw")
+        return dict(kind="raw", requested=None, data_date="", is_today=False, exact=True, warning="", run_id=man.get("run_id"), dates=[])
+    try:
+        return dict(kind="live", **svc.resolve_date(date))
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from None
+
+
+def _snapshot(mode, datasets):
+    try:
+        return data_info(mode) if datasets["live"]["has_data"] or mode == "raw" else None
+    except HTTPException:
+        return None
+
+
+def _need_data(mode="live", run_id=None, date=None):
+    if date and _mode(mode) == "live" and not run_id:
+        run_id = data_info(mode, date)["run_id"]  # a chosen day -> that day's validated snapshot
     rid, df, prev = svc.data(run_id, _mode(mode))
     if df is None or df.empty:
         raise HTTPException(
@@ -86,6 +108,7 @@ def meta(mode: str = "live"):
         source_mode=S.SOURCE_MODE,
         run_id=rid,
         updated=man.get("created", ""),
+        snapshot=_snapshot(mode, datasets),
         suggestions=[
             "Compare Sberbank with other banks at 10 cr across tenors",
             "What is the best rate for 10 cr for 90 days?",
@@ -122,6 +145,7 @@ def meta(mode: str = "live"):
 class ChatIn(BaseModel):
     question: str
     mode: str = "live"
+    date: str | None = None  # a historical day (YYYY-MM-DD); None = today / the last verified dataset
 
 
 def follow_ups(question: str, banks: list[str]) -> list[str]:
@@ -152,8 +176,9 @@ def chat(body: ChatIn, user: dict = Depends(require_viewer)):
     if not q:
         raise HTTPException(422, "empty question")
     mode = _mode(body.mode)
-    a = svc.ask(q, mode=mode, user=user["name"])
-    _, df, _ = svc.data(mode=mode)
+    rid = data_info(mode, body.date)["run_id"] if body.date and mode == "live" else None
+    a = svc.ask(q, run_id=rid, mode=mode, user=user["name"])
+    _, df, _ = svc.data(rid, mode)
     banks = sorted(set(df.bank)) if df is not None and not df.empty else []
     nxt = follow_ups(q, banks) if a.status not in ("no_data",) else []
     return clean(

@@ -134,7 +134,7 @@ function exportFigure(spec, h) {
   const { traces, layout, height } = build(spec, LIGHT)
   const H = Math.max(h || 0, height, 420)
   return { data: traces, layout: { ...layout, height: H, width: 1300, paper_bgcolor: '#FFFFFF', plot_bgcolor: '#FFFFFF',
-    title: { text: `<b>${esc(spec.title)}</b>`, x: 0.01, xanchor: 'left', font: { size: 18, color: LIGHT.text } }, margin: { ...(layout.margin || {}), t: 70 } } }
+    title: { text: `<b>${esc(spec.title)}</b>` + (spec.stamp ? `<br><span style="font-size:12px;color:#5B6B62">${esc(spec.stamp)}</span>` : ''), x: 0.01, xanchor: 'left', font: { size: 18, color: LIGHT.text } }, margin: { ...(layout.margin || {}), t: spec.stamp ? 86 : 70 } } }
 }
 
 /* Runs inside the downloaded HTML: click a point -> a drill-down table built from the data embedded in the file (no app or network needed). */
@@ -197,7 +197,7 @@ main{max-width:1320px;margin:24px auto;padding:0 16px}.card{background:#fff;bord
 .brand{color:#21A038;font-weight:700;letter-spacing:.06em;font-size:12px;text-transform:uppercase}.meta{color:#5B6B62;font-size:13px;margin:4px 0 14px}
 ul{background:#E8F5EC;border-radius:10px;padding:12px 16px 12px 34px;margin:14px 0 10px;line-height:1.55}.tip{color:#5B6B62;font-size:12.5px;margin:8px 0}#drill{display:none;margin-top:14px}#drill h3{font-size:15px;margin:14px 0 6px}table{border-collapse:collapse;width:100%;max-width:760px;font-size:13.5px}th,td{padding:6px 10px;border-bottom:1px solid #DDE7E1;text-align:left}th{color:#5B6B62;font-size:12px;text-transform:uppercase;letter-spacing:.04em}td+td,th+th{text-align:right}</style>
 <script>${src}</script></head><body><main><div class="brand">Sberbank India · Corporate FD Rate Intelligence</div>
-<div class="meta">Exported ${esc(new Date().toLocaleString())} · hover for exact values, drag to zoom, double-click to reset, click a point to drill down</div>
+<div class="meta">${spec.stamp ? esc(spec.stamp) + ' · ' : ''}Exported ${esc(new Date().toLocaleString())} · hover for exact values, drag to zoom, double-click to reset, click a point to drill down</div>
 <div class="card"><div id="chart"></div>${facts ? `<ul>${facts}</ul>` : ''}<div id="drill"></div></div>
 <p class="tip">This file works offline - no internet connection or application needed.</p></main>
 <script>Plotly.newPlot('chart', ${json(fig.data)}, ${json(fig.layout)}, ${json(CONFIG)});

@@ -37,8 +37,12 @@ def amount_label(a: float) -> str:
 
 
 def product_class(product: str) -> str:
+    """Deposit type of a product: 'callable' (early withdrawal allowed) or 'noncallable' (early withdrawal restricted).
+    Every configured product belongs to exactly one - the two are never mixed or substituted. 'any' only for an unrecognised product name."""
     p = str(product).lower()
-    return "noncallable" if p.startswith("non") else "callable" if p.startswith("callable") else "any"
+    if p.startswith("non"):  # noncallable, nonwithdrawable
+        return "noncallable"
+    return "callable" if p.startswith(("callable", "withdrawable", "corporate")) else "any"
 
 
 def _freshness(effective, today: date) -> (object, str):
@@ -163,6 +167,9 @@ def pick_products(rows: pd.DataFrame, policy: str = "callable") -> pd.DataFrame:
     if rows.empty:
         return rows.assign(product_note="")
     r = rows if policy == "best" else rows[rows.pclass.isin([policy, "any"])]
+    absent = pd.DataFrame()
+    if policy != "best":  # a bank with NO product of this deposit type stays in the table as 'Not Available' - never filled with the other type
+        absent = rows[~rows.bank.isin(set(r.bank))].drop_duplicates(["bank", "amount", "tenor_days"])
     groups: dict[tuple, list] = {}
     for rec in r.to_dict("records"):  # plain dicts: grouping ~360 small groups is far faster than pandas groupby + sort
         groups.setdefault((rec["bank"], rec["amount"], rec["tenor_days"]), []).append(rec)
@@ -179,6 +186,24 @@ def pick_products(rows: pd.DataFrame, policy: str = "callable") -> pd.DataFrame:
             pick = next(x for x in have if x["rate"] == top)
             note = "best of: " + ", ".join(f"{x['product']} {x['rate']:g}%" for x in have)
         out.append({**pick, "product_note": note})
+    for rec in absent.to_dict("records"):
+        none = {k: None for k in ("rate", "effective", "days_old", "bucket_rate_min", "bucket_rate_max")}
+        out.append(
+            {
+                **rec,
+                **none,
+                "product": f"No {policy} deposit published",
+                "series": f"{rec['bank']} (no {policy})",
+                "pclass": policy,
+                "freshness": "Unknown",
+                "match_quality": "Not offered",
+                "n_match": 0,
+                "matched_records": "",
+                "bucket_rates": 0,
+                "bucket_detail": "",
+                "product_note": "Not Available",
+            }
+        )
     return pd.DataFrame(out, columns=list(r.columns) + ["product_note"])
 
 

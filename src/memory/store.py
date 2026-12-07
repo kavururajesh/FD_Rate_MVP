@@ -100,10 +100,19 @@ class Store:
             created = {r["run_id"]: r["created"] for r in con.execute("SELECT run_id, created FROM runs")}
         return [(i, created.get(i), self.load_rates(i)) for i in ids]
 
+    def snapshot_days(self):
+        """The daily snapshots: [{date, run_id, created}], newest first - for each calendar day, the LAST validated (published) run of that day.
+        These are kept permanently (see prune): history is never overwritten or generated, only added to."""
+        with closing(self._conn()) as con:
+            rows = con.execute("SELECT run_id, created FROM runs WHERE status='published' ORDER BY created ASC").fetchall()
+        by_day = {str(r["created"])[:10]: dict(date=str(r["created"])[:10], run_id=r["run_id"], created=r["created"]) for r in rows}
+        return sorted(by_day.values(), key=lambda d: d["date"], reverse=True)
+
     def prune(self, keep=KEEP_RUNS):
+        """Drops old working runs (blocked / rejected / duplicates of the same day) but NEVER a day's validated snapshot."""
         with closing(self._conn()) as con, con:
             ids = [r["run_id"] for r in con.execute("SELECT run_id FROM runs ORDER BY created DESC")]
-            keep_ids = set(ids[:keep]) | set(self.published_ids()[:1])
+            keep_ids = set(ids[:keep]) | {d["run_id"] for d in self.snapshot_days()}
             for rid in ids:
                 if rid not in keep_ids:
                     for t in ("runs", "rates", "source_results", "traces"):

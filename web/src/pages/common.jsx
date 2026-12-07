@@ -1,16 +1,16 @@
 /* Helpers shared by the pages: chart box, loading and empty states. */
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { api } from '../api.js'
 import AskPanel, { AskButton } from '../components/Ask.jsx'
 import { HelpButton } from '../components/Help.jsx'
 import Icon from '../components/Icon.jsx'
 import { marketParams } from '../components/MarketFilters.jsx'
 import { ChartCard, Empty, Skeleton } from '../components/ui.jsx'
-import { useQuery } from '../util.js'
+import { StampCtx, useQuery } from '../util.js'
 
 export const CHART_H = 360                     // one height for every line / bar chart, so cards line up
 
-export const rate = (v) => (v == null ? '–' : `${(+v).toFixed(2)}%`)
+export const rate = (v) => (v == null ? 'Not Available' : `${(+v).toFixed(2)}%`)  // no published rate for this deposit type / amount / period
 export const bps = (v) => (v == null ? '–' : `${v > 0 ? '+' : ''}${(+v).toFixed(0)}`)
 
 /** Fetch one market view with the global filters + the Raw / Live data set. */
@@ -30,7 +30,9 @@ export function useAsk(f, mode, extra = {}) {
 }
 
 /** A chart card with Help (?) and Ask AI in the top-right corner. */
-export function ChartBox({ id, spec, theme, onAsk, height = CHART_H, subtitle, onPoint, drill }) {
+export function ChartBox({ id, spec: raw, theme, onAsk, height = CHART_H, subtitle, onPoint, drill }) {
+  const stamp = useContext(StampCtx)
+  const spec = raw && stamp ? { ...raw, stamp } : raw
   if (!spec) return <div className="card card-pad"><Skeleton h={height} /></div>
   // no value at all (for example Sberbank has only older rates in this data set): say why, never show an empty chart
   const empty = spec.series?.length > 0 && spec.series.every((s) => (s.values || []).every((v) => v == null) && !(s.segments || []).length)

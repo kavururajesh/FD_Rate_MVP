@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useEffect, useRef, useState } from 'react'
+
+/** One line saying which deposit type and which day the numbers on screen are for - printed on every downloaded chart. */
+export const StampCtx = createContext('')
 
 /** Fetch with keep-previous-data so filters never blank the screen. */
 export function useQuery(fn, deps) {

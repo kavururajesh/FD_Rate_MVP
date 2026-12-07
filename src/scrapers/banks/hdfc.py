@@ -179,7 +179,7 @@ def fetch_with_browser(url, headed, channel, out_dir, stamp, wait_min=0, cdp="")
                 break
             body = page.inner_text("body").lower()
             if any(k in body for k in ("captcha", "verify you are human", "are you a robot", "access denied", "unusual traffic")) and not shown:
-                print("  The site is asking for a human check. Solve it in the open browser window yourself.\n" f"  Waiting up to {wait_min} minutes ...")
+                print(f"  The site is asking for a human check. Solve it in the open browser window yourself.\n  Waiting up to {wait_min} minutes ...")
                 shown = True
             page.wait_for_timeout(3000)
         text = page.inner_text("body")

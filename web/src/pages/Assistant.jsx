@@ -36,7 +36,7 @@ function Message({ m, theme, onFollow, last }) {
   )
 }
 
-export default function Assistant({ meta, theme, mode, setMode }) {
+export default function Assistant({ meta, theme, mode, setMode, f }) {
   const [chat, setChat] = useState(() => { try { return JSON.parse(sessionStorage.getItem('fd.chat') || '[]') } catch { return [] } })
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -59,7 +59,7 @@ export default function Assistant({ meta, theme, mode, setMode }) {
     if (!question || busy) return
     setText(''); setBusy(true); setChat((c) => [...c, { role: 'user', text: question }])
     try {
-      const a = await api.chat(question, mode)
+      const a = await api.chat(question, mode, f?.date)
       setChat((c) => [...c, { role: 'bot', ...a }])
     } catch (e) {
       setChat((c) => [...c, { role: 'bot', text: `Sorry, I could not answer that. ${e.message}`, grounded: true }])

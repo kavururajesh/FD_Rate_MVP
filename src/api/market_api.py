@@ -56,13 +56,14 @@ def _floats(s: str | None, default):
 class Ctx:
     """One request's resolved filters + computed scenario tables."""
 
-    def __init__(self, mode, policy, statuses, banks, amounts, tenors, adj_bps=0.0, amount=None):
+    def __init__(self, mode, policy, statuses, banks, amounts, tenors, adj_bps=0.0, amount=None, date=None):
         if policy not in M.POLICIES:
             raise HTTPException(422, f"policy must be one of {M.POLICIES}")
         if not ADJ_MIN <= adj_bps <= ADJ_MAX or adj_bps % ADJ_STEP:
             raise HTTPException(422, f"adj_bps must be between {ADJ_MIN} and {ADJ_MAX} in steps of {ADJ_STEP}")
         self.mode, self.policy = web._mode(mode), policy
-        self.rid, self.df, _ = web._need_data(self.mode)
+        self.rid, self.df, _ = web._need_data(self.mode, date=date)
+        self.info = web.data_info(self.mode, date)
         self.statuses = web._statuses(self.df, statuses)
         self.banks = [b for b in banks.split(",") if b] if banks else None
         wanted = _floats(amounts, [])  # empty = every fixed bucket at its representative amount
@@ -81,7 +82,16 @@ class Ctx:
         self.grid = on_grid if len(on_grid) else self.scen  # page-wide charts and tables: the fixed buckets only
 
     def filters(self):
-        return dict(mode=self.mode, policy=self.policy, statuses=self.statuses, banks=self.banks or "all", amounts=self.amounts, tenors=self.tenors)
+        return dict(
+            mode=self.mode,
+            policy=self.policy,
+            statuses=self.statuses,
+            banks=self.banks or "all",
+            amounts=self.amounts,
+            tenors=self.tenors,
+            date=self.info.get("data_date") or None,
+            warning=self.info.get("warning") or None,
+        )
 
     def band(self, amount) -> str:
         """'₹5–10 Cr' for a bucket's representative amount, otherwise the exact amount."""
@@ -105,8 +115,9 @@ def ctx(
     tenors: str | None = None,
     adj_bps: float = 0.0,
     amount: float | None = None,
+    date: str | None = None,
 ) -> Ctx:
-    return Ctx(mode, policy, statuses, banks, amounts, tenors, adj_bps, amount)
+    return Ctx(mode, policy, statuses, banks, amounts, tenors, adj_bps, amount, date)
 
 
 def _table(scen, position=None, severity=None, group=None, limit=500):
@@ -155,12 +166,15 @@ def _with_note(findings, text):
 
 
 @router.get("/options")
-def options(mode: str = "live"):
-    _, df, _ = web._need_data(mode)
+def options(mode: str = "live", date: str | None = None):
+    _, df, _ = web._need_data(mode, date=date)
+    snap = web.data_info(mode, date)
     banks = sorted(df.bank.unique(), key=lambda b: (b != "Sberbank", b))
     buckets = amount_buckets()
     return clean(
         dict(
+            snapshot=snap,
+            sber_offers=sorted({M.product_class(p) for p in df[df.bank == "Sberbank"]["product"]}),  # deposit types Sberbank really publishes
             banks=banks,
             peers=[b for b in banks if b != "Sberbank"],
             amounts=[b.rep for b in buckets],
@@ -197,7 +211,15 @@ def overview(amount: float = 10, tenor: int = 90, position: str | None = None, s
         dict(
             filters=c.filters(),
             selected=dict(amount=amount, band=c.band(amount), tenor=tenor),
-            source=dict(mode=c.mode, run_id=c.rid, as_of=q["as_of"], updated=q["updated"]),
+            source=dict(
+                mode=c.mode,
+                run_id=c.rid,
+                as_of=web._asof(c.df[c.df.series == S.SBER]) or q["as_of"],
+                updated=q["updated"],
+                data_date=c.info.get("data_date") or None,
+                is_today=c.info.get("is_today"),
+                warning=c.info.get("warning") or None,
+            ),
             headline=M.headline(sel if len(sel) else c.scen, amount, tenor),
             findings=_with_note(MC.findings(scen), M.slab_note(c.rows, amount, tenor)),
             charts=dict(
@@ -293,9 +315,17 @@ def compare(amount: float = 10, tenor: int = 90, c: Ctx = Depends(ctx)):
 
 
 @router.get("/pricing")
-def pricing(amount: float = 10, tenor: int = 90, mode: str = "live", policy: str = "callable", statuses: str | None = None, banks: str | None = None):
+def pricing(
+    amount: float = 10,
+    tenor: int = 90,
+    mode: str = "live",
+    policy: str = "callable",
+    statuses: str | None = None,
+    banks: str | None = None,
+    date: str | None = None,
+):
     """Sberbank's own pricing (the reference workbook's Sheet1 charts), on every published period boundary (60, 75, 89, 90, 91, 120 days ...)."""
-    c = Ctx(mode, policy, statuses, banks, None, ",".join(str(d) for d in S.TENOR_GRID), 0.0, amount)
+    c = Ctx(mode, policy, statuses, banks, None, ",".join(str(d) for d in S.TENOR_GRID), 0.0, amount, date)
     amount, _ = c.pick(amount)
     tenor = min(c.tenors, key=lambda x: abs(x - tenor))
     reps = [b.rep for b in c.buckets if b.rep in c.amounts]
@@ -322,6 +352,7 @@ def slabs(
     policy: str = "callable",
     statuses: str | None = None,
     banks: str | None = None,
+    date: str | None = None,
 ):
     """Every bank's ORIGINAL slabs at one tenor, as a step chart + table: inside the fixed bucket that contains `amount` (scope=bucket)
     or across all amounts (scope=all). Nothing is averaged; open-ended slabs stop at the highest boundary any bank shown publishes."""
@@ -329,7 +360,7 @@ def slabs(
         raise HTTPException(422, f"policy must be one of {M.POLICIES}")
     if scope not in ("bucket", "all"):
         raise HTTPException(422, "scope must be bucket or all")
-    _, df, _ = web._need_data(web._mode(mode))
+    _, df, _ = web._need_data(web._mode(mode), date=date)
     st = web._statuses(df, statuses)
     chosen = [b for b in banks.split(",") if b] if banks else None
     if scope == "all":
@@ -359,6 +390,7 @@ class Ask(BaseModel):
     position: str | None = None  # the same scenario filters as the page (overview / heatmap)
     severity: str | None = None
     group: str | None = None
+    date: str | None = None  # historical day (YYYY-MM-DD); None = today
 
 
 @router.post("/ask")
@@ -366,7 +398,7 @@ def ask(b: Ask):
     q = b.question.strip()
     if not q or len(q) > 600:
         raise HTTPException(422, "question must be 1-600 characters")
-    c = ctx(b.mode, b.policy, b.statuses, b.banks, b.amounts, b.tenors, b.adj_bps, b.amount)  # same filters (and simulator change) as the page
+    c = ctx(b.mode, b.policy, b.statuses, b.banks, b.amounts, b.tenors, b.adj_bps, b.amount, b.date)  # same filters (and simulator change) as the page
     amount, tenor = c.pick(b.amount, b.tenor)
     scen = M.filter_scen(c.grid, b.position, b.severity, b.group)
     scen = scen if len(scen) else c.grid  # same fallback as the overview page

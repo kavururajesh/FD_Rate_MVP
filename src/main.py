@@ -3,6 +3,9 @@ web             start the web app (React) at http://localhost:8000
 api             start the REST API (same server)
 refresh         run the data agents once (prints the live trace)
 approve RUN_ID  approve a staged run
+audit-slabs [raw|live|RUN_ID]  prove every published rate is read exactly at every amount/period boundary; lists each bank's bands by deposit type
+new-bank ID "Name" URL [html|pdf]  create the scraper file and a switched-off config entry for a new bank (see docs/Adding_A_Bank.md)
+verify-sources [RUN_ID] [SOURCE_ID,..]  re-open every bank page / PDF and check each stored rate against it (Sberbank excluded; callable and non-callable separately)
 raw-update [RUN_ID]  refresh the Raw data (the workbook's 6 banks) from the latest Live check; previous file backed up
 ask "question"  ask the analyst
 check SOURCE_ID open one source and show its tables (use before enabling a live source)
@@ -58,6 +61,62 @@ def main(argv=None):
         ctx = svc.refresh(callback=lambda e: print(f"[{e.agent}] {e.kind}: {e.text[:200]}"))
         print(f"\nRun {ctx.run_id}: {ctx.status}\n{ctx.brief}")
         return 2 if ctx.status == "blocked" else 0  # non-zero exit lets a scheduler flag a failed refresh
+    if cmd == "audit-slabs":
+        import pandas as pd
+
+        from src.domain import raw_workbook, slab_audit
+
+        which = rest[0] if rest else "live"
+        if which == "raw":
+            df = raw_workbook.load()[1]
+        elif which == "live":
+            df = svc.data(None, "live")[1]
+        else:  # a run id: also works for a blocked run that is not published
+            df = svc.store.load_rates(which)
+        if df is None or df.empty:
+            print(f"no {which} data to audit")
+            return 1
+        summary, finds = slab_audit.audit(df)
+        pd.set_option("display.width", 220)
+        pd.set_option("display.max_colwidth", 160)
+        print(f"Slab audit of the {which} data: {len(df)} rates, {len(summary)} tables (each bank and deposit type on its own)\n")
+        print(summary.to_string(index=False))
+        print("\nAmount bands each bank publishes (callable and non-callable kept apart):\n")
+        print(slab_audit.bands_report(df)[["bank", "deposit_type", "n_bands", "bands"]].to_string(index=False))
+        print("\nFINDINGS:", "none - every published rate is read back exactly at every boundary" if finds.empty else "")
+        if not finds.empty:
+            print(finds.to_string(index=False))
+        return 0 if finds.empty else 3
+    if cmd == "new-bank":
+        from src.tools import scaffold
+
+        if len(rest) < 3:
+            print('usage: python -m src.main new-bank ID "Bank name" URL [html|pdf]')
+            return 1
+        made = scaffold.new_bank(rest[0], rest[1], rest[2], rest[3] if len(rest) > 3 else "html")
+        print(f"created {made['scraper']}\nadded a switched-off entry to {made['config']}")
+        print(
+            f"next: write collect() in the new file, test it with  python -m src.main check {rest[0]}_callable,\nthen set enabled: true. Guide: docs/Adding_A_Bank.md"
+        )
+        return 0
+    if cmd == "verify-sources":
+        from src.tools import source_verify
+
+        rid = rest[0] if rest else next((r for r in svc.store.list_runs(50).query("mode == 'live'").run_id), None)
+        only = rest[1].split(",") if len(rest) > 1 else None
+        if not rid:
+            print("no Live check found - run run_refresh.bat first")
+            return 1
+        results = source_verify.verify(svc.store.load_rates(rid), source_verify.specs_from_config(), only)
+        print(f"Source check of run {rid} (Sberbank excluded)", end="\n\n")
+        print(source_verify.report(results).to_string(index=False))
+        for r in results:
+            for u in r.unmatched[:5]:
+                print(f"  {r.source_id}: not found in the source -> {u}")
+        bad = [r for r in results if not r.ok]
+        print()
+        print("RESULT:", "every stored rate was found in its bank's page / PDF" if not bad else f"{len(bad)} source(s) need a look")
+        return 0 if not bad else 3
     if cmd == "raw-update":
         from src.domain import raw_workbook
 

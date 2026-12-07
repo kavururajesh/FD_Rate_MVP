@@ -7,7 +7,7 @@ import { Empty, Skeleton, ToastHost } from './components/ui.jsx'
 import Analytics from './pages/Analytics.jsx'
 import Assistant from './pages/Assistant.jsx'
 import Overview from './pages/Overview.jsx'
-import { fmtDate, useQuery, useStored } from './util.js'
+import { StampCtx, fmtDate, useQuery, useStored } from './util.js'
 
 // [key, label, icon, subtitle]  - the MVP has exactly three screens
 const NAV = [
@@ -29,7 +29,21 @@ class Boundary extends Component {
 }
 
 /** Says where the numbers come from, so a Raw (reference) rate is never read as today's market rate. */
-function DataNotice({ meta, mode }) {
+function DataNotice({ meta, mode, opts, f }) {
+  if (!meta.has_data) return null
+  const snap = opts?.snapshot
+  const when = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+  const notes = []
+  if (mode === 'live' && snap?.warning) notes.push(<div key="w" className="data-notice warn" role="alert"><Icon name="info" size={16} /><span><b>Freshness warning.</b> {snap.warning} These are not today's rates.</span></div>)
+  else if (mode === 'live' && snap?.exact && !snap.is_today) notes.push(<div key="h" className="data-notice warn" role="note"><Icon name="info" size={16} /><span><b>Historical view.</b> Rates, rankings and analytics as of <b>{when(snap.data_date)}</b>, exactly as verified on that day. They are not today's rates.</span></div>)
+  if (opts && f && f.policy !== 'best') {
+    const offers = opts.sber_offers || []
+    if (offers.length && !offers.includes(f.policy)) notes.push(<div key="t" className="data-notice" role="note"><Icon name="info" size={16} /><span><b>Sberbank rate: Not Available.</b> Sberbank does not publish a {f.policy === 'noncallable' ? 'non-callable' : 'callable'} deposit, so nothing is substituted. It will appear here automatically once it is officially published.</span></div>)
+  }
+  return <>{notes}{dataNoticeRest(meta, mode)}</>
+}
+
+function dataNoticeRest(meta, mode) {
   if (!meta.has_data) return null
   if (mode === 'raw') return (
     <div className="data-notice warn" role="note"><Icon name="info" size={16} />
@@ -59,7 +73,7 @@ export default function App() {
   const { data: meta, error, reload } = useQuery(() => api.meta(mode), [mode])
   const [f, setF] = useMarketFilters()
   const fresh = meta?.mode === mode && meta?.has_data                   // only once the selected data set's own state has loaded
-  const { data: opts } = useQuery(() => (fresh ? api.mOptions(mode) : Promise.resolve(null)), [mode, fresh])
+  const { data: opts } = useQuery(() => (fresh ? api.mOptions(mode, mode === 'live' ? f.date : null) : Promise.resolve(null)), [mode, fresh, f.date])
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   useEffect(() => { const h = () => setPage(route()); window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h) }, [])
   const switchMode = useCallback((m) => setMode(m), [setMode])
@@ -71,7 +85,11 @@ export default function App() {
   const ds = meta.datasets || {}
   const ready = fresh && opts
   const Page = { overview: Overview, analytics: Analytics, assistant: Assistant }[cur[0]]
+  const snap = opts?.snapshot
+  const typeName = { callable: 'Callable deposits', noncallable: 'Non-callable deposits', best: 'Best rate of each bank' }[f.policy] || ''
+  const stamp = mode === 'raw' ? `${typeName} · Raw reference data` : `${typeName} · rates as of ${snap?.data_date || '–'}${snap?.warning ? ' (last verified, not today)' : snap?.exact && !snap.is_today ? ' (historical)' : ''}`
   return (
+    <StampCtx.Provider value={stamp}>
     <ToastHost>
       <div className="app">
         <aside className="sidebar" aria-label="Main navigation">
@@ -92,7 +110,7 @@ export default function App() {
                 <span className={`dot ${ds[k]?.has_data ? '' : 'amber'}`} />{label}</button>))}</div>
             <button className="btn ghost icon-only" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} title="Switch theme"><Icon name={theme === 'dark' ? 'sun' : 'moon'} /></button>
           </header>
-          <DataNotice meta={meta} mode={mode} />
+          <DataNotice meta={meta} mode={mode} opts={opts} f={f} />
           <main className={cur[0] === 'assistant' ? '' : 'content'}>
             <Boundary k={cur[0]}>
               {cur[0] !== 'assistant' && !meta.has_data ? <NoData meta={meta} mode={mode} setMode={switchMode} />
@@ -104,5 +122,6 @@ export default function App() {
         <nav className="mobile-nav" aria-label="Main navigation">{NAV.map(([k, label, icon]) => <a key={k} href={`#/${k}`} className={cur[0] === k ? 'active' : ''}><Icon name={icon} />{label}</a>)}</nav>
       </div>
     </ToastHost>
+    </StampCtx.Provider>
   )
 }

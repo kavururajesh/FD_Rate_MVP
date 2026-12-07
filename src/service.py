@@ -101,6 +101,53 @@ class FDService:
     def manifest(self, mode="live"):
         return (self.raw_data()[0] if mode == "raw" else self.files.manifest()) or {}
 
+    def resolve_date(self, requested: str | None = None) -> dict:
+        """Which validated daily snapshot answers `requested` (YYYY-MM-DD; None = today).
+        * a day that has a snapshot -> exactly that snapshot;
+        * today with no snapshot yet -> the last verified dataset, with its REAL date and a freshness warning;
+        * any other day without a snapshot -> LookupError (history is never generated or estimated)."""
+        from datetime import date as _d
+
+        today = _d.today().isoformat()
+        want = requested or today
+        try:
+            _d.fromisoformat(want)
+        except ValueError:
+            raise ValueError("date must look like 2026-12-03") from None
+        if want > today:
+            raise LookupError(f"{want} is in the future - no rates exist for it")
+        days = self.store.snapshot_days()
+        info = dict(requested=want, today=today, dates=[d["date"] for d in days])
+        hit = next((d for d in days if d["date"] == want), None)
+        if hit:
+            return dict(
+                info,
+                run_id=hit["run_id"],
+                data_date=want,
+                exact=True,
+                is_today=want == today,
+                days_old=(_d.fromisoformat(today) - _d.fromisoformat(want)).days,
+                warning="",
+            )
+        if want == today:  # nothing validated yet today: show the last verified dataset under ITS date
+            rid, df = self.files.load_current()
+            last = days[0] if days else None
+            if last and (rid is None or rid == last["run_id"] or df is None):
+                rid, dd = last["run_id"], last["date"]
+            else:
+                man = self.files.manifest() or {}
+                dd = str(man.get("created", ""))[:10] or (last["date"] if last else "")
+            if rid is None and last is None:
+                raise LookupError("no validated rate snapshot exists yet")
+            age = (_d.fromisoformat(today) - _d.fromisoformat(dd)).days if dd else None
+            warn = (
+                "Today's validated rates are not available yet. Showing the last verified dataset"
+                + (f" from {dd}" + (f" ({age} day{'s' if age != 1 else ''} old)" if age else "") if dd else "")
+                + "."
+            )
+            return dict(info, run_id=rid, data_date=dd, exact=False, is_today=False, days_old=age, warning=warn)
+        raise LookupError(f"No validated rates were collected on {want}. Available dates: {', '.join(info['dates'][:10]) or 'none yet'}")
+
     def data(self, run_id=None, mode="live"):
         """(run_id, rates, previous rates) for one dataset: mode 'live' = data/current (latest successful refresh), 'raw' = converted workbook."""
         if mode == "raw":

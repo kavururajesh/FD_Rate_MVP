@@ -88,9 +88,10 @@ FIXTURE_DIR = ROOT / "samples"  # local page snapshots + reference workbook (kep
 RAW_STANDARD = Path(_env("RAW_STANDARD", str(ROOT / "samples" / "raw_standard.csv")))  # the Raw data set in OUR standard format (this is what the app reads)
 RAW_WORKBOOK = Path(_env("RAW_WORKBOOK", str(ROOT / "samples" / "reference_workbook.xlsx")))  # shared reference workbook (converted to our standard format)
 RAW_DIR = DATA_DIR / "raw"  # converted raw dataset: data/raw/current/rates.csv (+ manifest.json)
-SCRAPER_HEADED = _bool(
-    "SCRAPER_HEADED", True
-)  # True = a visible Edge window opens while a bank page is read (more reliable on bank sites; also good for demos)
+SCRAPER_HEADED = _bool("SCRAPER_HEADED", False)  # False (default) = bank pages are read in a hidden browser; True = a visible Edge window opens (demos, diagnosis)
+# Banks whose site refuses a hidden browser get a visible window, only for that bank (HDFC answers a hidden browser with HTTP 403, so it is listed by
+# default; it needs a desktop session on the machine). SCRAPER_HEADED_BANKS= (empty) switches this off; add more banks separated by commas.
+SCRAPER_HEADED_BANKS = {x.strip().lower() for x in _env("SCRAPER_HEADED_BANKS", "hdfc").split(",") if x.strip()}
 SCRAPER_TIMEOUT_S = int(_coll("SCRAPER_TIMEOUT_S", "scraper_timeout_s", 300))  # one bank scrape may run this long (a bank may override: timeout_s)
 SCRAPER_CACHE_DIR = DATA_DIR / "live_cache"  # last good scrape of every bank (used when a bank site is down)
 SCRAPER_CACHE_MAX_AGE_H = int(_coll("SCRAPER_CACHE_MAX_AGE_H", "cache_max_age_h", 72))  # a cached (verified) scrape older than this is not reused
@@ -99,6 +100,15 @@ SCRAPER_CACHE_MAX_AGE_H = int(_coll("SCRAPER_CACHE_MAX_AGE_H", "cache_max_age_h"
 DB_PATH = Path(_env("DB_PATH", str(DATA_DIR / "fd_agent.db")))
 CURRENT_DIR = DATA_DIR / "current"  # the one live dataset (rates.csv + manifest + evidence)
 STAGING_DIR = DATA_DIR / "staging"  # new data lives here until it is validated and promoted
+# Daily e-mail report (python -m src.main daily-report --send). Nothing is sent unless these are set.
+SMTP_HOST = _env("SMTP_HOST", "")
+SMTP_PORT = int(_env("SMTP_PORT", "587"))
+SMTP_USER = _env("SMTP_USER", "")
+SMTP_PASSWORD = _env("SMTP_PASSWORD", "")
+REPORT_FROM = _env("REPORT_FROM", "")
+REPORT_TO = _env("REPORT_TO", "")  # one address or several separated by commas
+# How long a day's approved snapshot is kept, in days. 0 = for ever (the business has not fixed a limit yet); e.g. 1095 = three years
+SNAPSHOT_RETENTION_DAYS = int(_env("SNAPSHOT_RETENTION_DAYS", "0"))
 KEEP_RUNS = int(_env("KEEP_RUNS", "60"))  # compact rate history (numbers only) kept for trend charts
 
 # ---------------- Agent behaviour ----------------
@@ -116,6 +126,11 @@ AUTO_PUBLISH_CLEAN = _bool(
 MAX_RATE_MOVE_PP = float(_env("MAX_RATE_MOVE_PP", "1.0"))  # a bigger move vs the published rate needs human review
 
 # ---------------- Finance domain ----------------
+# A bank whose page cannot be read: reuse its newest earlier rates (marked stale) when they are at most this old; never invent a rate
+CARRY_MAX_DAYS = int(_env("CARRY_MAX_DAYS", "14"))
+# Business-confirmed rates (config/confirmed/<source>.csv + .json) stand in for an unreadable page only while the confirmation is this fresh
+CONFIRMED_DIR = Path(_env("CONFIRMED_DIR", str(ROOT / "config" / "confirmed")))
+CONFIRMED_MAX_AGE_DAYS = int(_env("CONFIRMED_MAX_AGE_DAYS", "1"))
 SBER = "Sberbank corporate"
 NO_LIMIT, EPS = 1e9, 1e-9
 STATUSES = ["current", "proxy", "default_table", "stale"]

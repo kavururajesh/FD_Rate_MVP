@@ -42,8 +42,8 @@ def test_every_documented_column_exists_and_nothing_extra(tables):
         assert set(tables[view].columns) == set(d["columns"]), view
 
 
-def test_only_three_views_are_exposed(tables):
-    assert set(SCHEMA) == {"scenarios", "bank_rates", "rates"} == set(tables)
+def test_only_the_approved_views_are_exposed(tables):
+    assert set(SCHEMA) == {"scenarios", "bank_rates", "rates", "rate_history", "snapshots"} == set(tables)
 
 
 # ---------------- validator ----------------
@@ -152,9 +152,11 @@ def test_parameter_reading():
 def test_all_reviewed_queries_validate_and_run(tables):
     eng = Engine(OfflineLLM())
     bank = tables["bank_rates"].bank.dropna().iloc[1]
+    df = raw_workbook.load()[1]
+    dated = datasets.build(df, snapshots=[("2026-12-08", "a", df), ("2026-12-09", "b", df)])  # two stored days, for the date-wise queries
     for qid, _vq in SEM.queries.items():
         out = dict(question="t", rows=[], columns=[], answer="", note="", used_llm=False)
-        eng._run_tool(qid, dict(bank=bank), tables, out, "verified")
+        eng._run_tool(qid, dict(bank=bank, date="2026-12-09"), dated if "rate_history" in _vq.sql or "snapshots" in _vq.sql else tables, out, "verified")
         assert out["columns"], qid
         assert "LIMIT" in out["sql"].upper()
 

@@ -6,6 +6,7 @@ import pandas as pd
 from src.config import settings as S
 from src.domain import market as M
 from src.domain.buckets import amount_buckets
+from src.domain.periods import band_of
 
 SCEN = {
     "scenario_id": "scenario_id",
@@ -65,30 +66,94 @@ RATES = {
 }
 
 
+HISTORY = ["snapshot_date", "bank", "amount_cr", "tenor_days", "tenor_label", "rate_pct", "gap_to_sberbank_bps"]
+DEFAULT_HISTORY_AMOUNTS = (10.0,)  # used when a question about history names no amount
+DEFAULT_HISTORY_TENORS = (365,)  # ... and no tenor
+_HISTORY_CACHE: dict = {}  # a stored snapshot never changes, so its answers are computed once per (snapshot, amount, tenor)
+
+
+def _cell(df: pd.DataFrame, run_id: str, amount: float, day: int, statuses) -> list:
+    """Every bank's rate for one amount and tenor in one snapshot: [(bank, rate)]. Records that disagree for the same cell are left out, never averaged."""
+    key = (run_id, amount, day, tuple(statuses))
+    if key not in _HISTORY_CACHE:
+        d = df[df.status.isin(statuses)]
+        m = d[(d.amt_lo <= amount) & (amount < d.amt_hi) & (d.d_lo <= day) & (day <= d.d_hi)]
+        out = []
+        for bank, b in m.groupby("bank"):  # one rate per bank: its callable product when it has one (the dashboard's default), else the other
+            g = b[b["product"] == "callable"] if (b["product"] == "callable").any() else b[b["product"] == sorted(set(b["product"]))[0]]
+            if g.rate.round(4).nunique() == 1:  # records that disagree for the same cell are left out, never averaged
+                out.append((str(bank), float(g.rate.iloc[0])))
+        _HISTORY_CACHE[key] = out
+        if len(_HISTORY_CACHE) > 200000:
+            _HISTORY_CACHE.clear()
+    return _HISTORY_CACHE[key]
+
+
+def history_view(snapshots: list, amounts=None, tenors=None, statuses=None) -> pd.DataFrame:
+    """One row per snapshot date, bank, amount and tenor - the table behind every 'how did the rate change' question.
+    snapshots = [(snapshot_date, run_id, rates DataFrame)]. Same rate-picking rules as the dashboard; a day with no snapshot simply has no rows."""
+    statuses = statuses or S.DEFAULT_STATUSES
+    rows = []
+    for date, run_id, df in snapshots:
+        for amount in amounts or DEFAULT_HISTORY_AMOUNTS:
+            for tenor in tenors or DEFAULT_HISTORY_TENORS:
+                band = band_of(tenor)
+                day = int(band.at) if band else int(tenor)
+                cell = _cell(df, run_id, float(amount), day, statuses)
+                sber = next((r for b, r in cell if b == "Sberbank"), None)
+                for bank, rate in cell:
+                    gap = None if sber is None or bank == "Sberbank" else round((sber - rate) * 100, 1)
+                    rows.append((str(date)[:10], bank, float(amount), day, band.label if band else f"{day}d", rate, gap))
+    return pd.DataFrame(rows, columns=HISTORY)
+
+
 def _pick(df: pd.DataFrame, mapping: dict[str, str]) -> pd.DataFrame:
     out = df.reindex(columns=list(mapping)).rename(columns=mapping)
     return out.replace([float("inf"), float("-inf")], pd.NA) if len(out) else out
 
 
 class Tables(dict):
-    """The three views, plus how to rebuild them with an exact amount a question asks about (so '12 Cr' is matched exactly)."""
+    """The approved views, plus how to rebuild them with an exact amount a question asks about (so '12 Cr' is matched exactly),
+    the stored snapshot dates, and a quick way to fill rate_history for one amount and tenor."""
 
-    def __init__(self, views, rebuild=None):
+    def __init__(self, views, rebuild=None, snapshots=None, statuses=None):
         super().__init__(views)
         self.rebuild = rebuild
+        self.snapshots = snapshots or []
+        self.dates = sorted({str(d)[:10] for d, _, _ in self.snapshots})
+        self._statuses = statuses
+
+    def with_history(self, amount: float, tenor: int) -> "Tables":
+        """A copy whose rate_history holds every stored snapshot at this exact amount and tenor (the other views are shared, not rebuilt)."""
+        t = Tables(dict(self), self.rebuild, self.snapshots, self._statuses)
+        t["rate_history"] = history_view(self.snapshots, [amount], [tenor], self._statuses)
+        return t
 
 
 def build(
-    df: pd.DataFrame, policy: str = "callable", statuses: list | None = None, banks: list | None = None, extra_amounts: list | None = None
+    df: pd.DataFrame,
+    policy: str = "callable",
+    statuses: list | None = None,
+    banks: list | None = None,
+    extra_amounts: list | None = None,
+    snapshots: list | None = None,
+    extra_tenors: list | None = None,
 ) -> dict[str, pd.DataFrame]:
-    """{'scenarios','bank_rates','rates'} for one dataset. The bank column shows 'Sberbank' for the Sberbank series, like the market pages.
-    Amounts: every fixed bucket at its representative amount, plus any exact amount a question asks about (extra_amounts)."""
+    """{'scenarios','bank_rates','rates','rate_history'} for one dataset. The bank column shows 'Sberbank' for the Sberbank series, like the market pages.
+    Amounts: every fixed bucket at its representative amount, plus any exact amount a question asks about (extra_amounts).
+    snapshots = [(date, run_id, rates)] of the stored daily snapshots: they fill rate_history (empty when there is only the current data set)."""
     statuses = statuses or S.DEFAULT_STATUSES
     amounts = [b.rep for b in amount_buckets()] + [float(a) for a in (extra_amounts or [])]
     r = M.scenarios(df, amounts, S.MARKET_TENORS, statuses, policy, 0.0, banks)
     scen, rows = r["scen"], r["rows"]
     rates = df[df.status.isin(statuses or S.DEFAULT_STATUSES)] if "status" in df else df
+    hist = history_view(snapshots or [], [float(a) for a in (extra_amounts or [])] or None, extra_tenors or None, statuses)
+    snaps = pd.DataFrame(
+        [(str(d)[:10], len(set(x.series)), len(x)) for d, _, x in (snapshots or [])], columns=["snapshot_date", "banks", "rate_rows"]
+    )
     return Tables(
-        dict(scenarios=_pick(scen, SCEN), bank_rates=_pick(rows, BANK), rates=_pick(rates, RATES)),
-        rebuild=lambda more: build(df, policy, statuses, banks, list(extra_amounts or []) + list(more)),
+        dict(scenarios=_pick(scen, SCEN), bank_rates=_pick(rows, BANK), rates=_pick(rates, RATES), rate_history=hist, snapshots=snaps),
+        rebuild=lambda more, tenors=None: build(df, policy, statuses, banks, list(extra_amounts or []) + list(more), snapshots, list(extra_tenors or []) + list(tenors or [])),
+        snapshots=snapshots,
+        statuses=statuses,
     )

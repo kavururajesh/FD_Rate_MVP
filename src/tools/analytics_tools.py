@@ -136,7 +136,11 @@ def build_analytics_tools(
         q = str(question or "").strip()
         if not q:
             raise ValueError("question is required")
-        tables = datasets.build(df, statuses=list(statuses))
+        snaps = {}  # one snapshot per calendar day (the latest published of that day), oldest first - the basis of every date-wise question
+        for rid, created, d in (history() if history else []):
+            if d is not None and len(d):
+                snaps[str(created or rid)[:10]] = (str(created or rid)[:10], rid, d)
+        tables = datasets.build(df, statuses=list(statuses), snapshots=[snaps[k] for k in sorted(snaps)])
         r = Engine(llm, summarize=False).ask(q, tables, user="assistant")
         if r["tier"] not in ("verified", "generated") or not r["rows"]:
             return dict(note=r["answer"] or "the data has no answer to this question", suggestions=r.get("suggestions", [])[:4])
@@ -155,9 +159,9 @@ def build_analytics_tools(
 
     reg.register(
         "query_data",
-        "ONLY for questions the other tools and the plot subjects cannot answer (e.g. counts, lists or filters across amounts, "
-        "tenors or banks, such as 'which amounts and tenors have High severity'): runs a checked read-only query on the approved data, returns the rows "
-        "and draws a chart from them automatically",
+        "for questions the other tools cannot answer: counts, lists or filters across amounts, tenors or banks (such as 'which amounts and tenors have "
+        "High severity'), and EVERY question about a past day or change over time (a date, 'yesterday', 'last week', 'since 3 Dec', a trend, a rank history, "
+        "'what changed'): runs a checked read-only query on the approved data including the stored daily snapshots, returns the rows and draws a chart from them automatically",
         query_data,
         {"question": "the user's question in plain English, with amount / tenor / bank if known"},
         required=["question"],

@@ -57,7 +57,7 @@ def _floats(s: str | None, default):
 class Ctx:
     """One request's resolved filters + computed scenario tables."""
 
-    def __init__(self, mode, policy, statuses, banks, amounts, tenors, adj_bps=0.0, amount=None, date=None):
+    def __init__(self, mode, policy, statuses, banks, amounts, tenors, adj_bps=0.0, amount=None, date=None, day=None):
         if policy not in M.POLICIES:
             raise HTTPException(422, f"policy must be one of {M.POLICIES}")
         if not ADJ_MIN <= adj_bps <= ADJ_MAX or adj_bps % ADJ_STEP:
@@ -72,6 +72,11 @@ class Ctx:
         if not wanted and amount is not None and float(amount) not in reps:
             wanted = reps + [float(amount)]  # a specific amount is matched exactly, next to the buckets
         self.tenors = [int(t) for t in _floats(tenors, S.MARKET_TENORS)]
+        if day is not None and not 1 <= day <= 3650:
+            raise HTTPException(422, "day must be between 1 and 3650")
+        self.exact_day = day  # an exact deposit period typed by the user: read at that very day, not at its band's compare-at day
+        if day is not None and day not in self.tenors:
+            self.tenors.append(int(day))
         self.adj = adj_bps
         r = _scenarios(self.rid, self.df, wanted, self.tenors, self.statuses, policy, adj_bps, self.banks)
         self.rows, self.scen = r["rows"], r["scen"]
@@ -106,6 +111,8 @@ class Ctx:
             a = min(self.amounts, key=lambda x: abs(x - amount))
         if tenor is None:
             return a, None
+        if self.exact_day is not None and tenor == self.exact_day:
+            return a, tenor
         band = band_of(tenor)  # a typed / asked period belongs to its band: 90 days -> '31-90 days' (compared at that band's day)
         inside = [x for x in self.tenors if band and band.lo <= x <= band.hi]
         return a, (inside[0] if inside else min(self.tenors, key=lambda x: abs(x - tenor)))
@@ -121,8 +128,9 @@ def ctx(
     adj_bps: float = 0.0,
     amount: float | None = None,
     date: str | None = None,
+    day: int | None = None,
 ) -> Ctx:
-    return Ctx(mode, policy, statuses, banks, amounts, tenors, adj_bps, amount, date)
+    return Ctx(mode, policy, statuses, banks, amounts, tenors, adj_bps, amount, date, day)
 
 
 def _table(scen, position=None, severity=None, group=None, limit=500):
@@ -206,6 +214,13 @@ def options(mode: str = "live", date: str | None = None):
     )
 
 
+def _period(c, amount, tenor):
+    """The selected deposit period with its exact days, and every bank's rates inside those days (see market.period_ranges)."""
+    b = band_of(tenor)
+    lo, hi = (b.lo, b.hi) if b else (tenor, tenor)
+    return dict(label=b.label if b else fmt_day(tenor), from_day=lo, to_day=hi, compared_at=tenor, exact=c.exact_day is not None, banks=M.period_ranges(c.df, c.rows, amount, tenor, lo, hi))
+
+
 @router.get("/overview")
 def overview(amount: float = 10, tenor: int = 90, position: str | None = None, severity: str | None = None, group: str | None = None, c: Ctx = Depends(ctx)):
     amount, tenor = c.pick(amount, tenor)
@@ -226,6 +241,7 @@ def overview(amount: float = 10, tenor: int = 90, position: str | None = None, s
                 warning=c.info.get("warning") or None,
             ),
             headline=M.headline(sel if len(sel) else c.scen, amount, tenor),
+            period=_period(c, amount, tenor),
             findings=_with_note(MC.findings(scen), M.slab_note(c.rows, amount, tenor)),
             charts=dict(
                 curve=_note(MC.curve(c.scen, amount), M.slab_note(c.rows, amount)),

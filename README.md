@@ -50,6 +50,16 @@ Each refresh reads every bank page or PDF, checks the rates and puts them in one
 
 Use the office network: some bank sites refuse connections from a VPN. "Check connection" on the Overview tab shows which pages open.
 
+## Raw data of every bank
+Raw is the reference data set the app reads in Raw mode (`samples/raw_standard.csv`, our 13-column standard table). It holds **all banks**.
+```
+python -m src.main raw-update       copy every bank read fresh in the latest Live check into Raw (old file backed up in samplesrchive)
+python -m src.main export-raw       Excel + CSV of Raw for checking by hand  ->  exportsaw_data_<date>```
+- A bank that could not be read fresh (status `stale`) keeps its previous Raw rows, so Raw never loses a bank. **Sberbank** keeps its own Raw
+  table (the two amount bands read from its official page: under Rs 3 Cr, and Rs 3 Cr and above) whenever Live cannot open its page.
+- `raw-update --workbook-only` limits the update to the six banks of the original shared workbook.
+- The Excel has a Summary sheet (status and effective date per table), a Sberbank sheet, an All rates sheet and one sheet per bank table.
+
 ## Banks and official sources (`config/banks.yaml`)
 16 banks: Sberbank, AU SFB, Axis, Bank of Baroda, Bank of Maharashtra, Canara, HDFC, HSBC, ICICI, IDFC FIRST, IndusInd, Kotak Mahindra,
 PNB, Punjab & Sind, RBL and SBI. Each bank has one reader in `src/scrapers/banks/`. Notes:

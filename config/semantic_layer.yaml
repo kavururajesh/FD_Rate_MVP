@@ -73,6 +73,22 @@ views:
       tenor_from_days: "band starts at this many days (included)"
       tenor_to_days: "band ends at this many days (included)"
       rate_pct: "rate, % p.a."
+  rate_history:
+    description: "One row per stored daily snapshot, bank, amount and tenor: how each bank's rate looked on each stored day. Use this for any question about a past date, a change over time, a trend or a comparison between two days. It holds the amount and tenor the question asks about (default 10 Cr, 1 year)."
+    columns:
+      snapshot_date: "the calendar day of the stored snapshot, text YYYY-MM-DD (only days that were refreshed and approved exist)"
+      bank: "bank name (Sberbank is 'Sberbank')"
+      amount_cr: "deposit amount, Rs crore"
+      tenor_days: "tenor in days (the compare-at day of its period band)"
+      tenor_label: "tenor band as text"
+      rate_pct: "rate on that day, % p.a."
+      gap_to_sberbank_bps: "Sberbank minus this bank on that day, bps (empty for Sberbank itself)"
+  snapshots:
+    description: "One row per stored daily snapshot. Use this to say which days exist."
+    columns:
+      snapshot_date: "the calendar day, text YYYY-MM-DD"
+      banks: "number of banks (sources) in that snapshot"
+      rate_rows: "number of published rate rows in that snapshot"
 
 # Tier 2: fixed, reviewed queries with named parameters. They run without any language model.
 # params: amount (Rs crore), tenor (days), bank (name), n (count). Defaults are used when the question does not say.
@@ -147,3 +163,77 @@ verified_queries:
     triggers: [coverage, missing, no rate, gaps in data, how many banks, data quality]
     sql: >
       SELECT scenario_id, banks_ranked, peer_count, position FROM scenarios ORDER BY banks_ranked ASC, scenario_id LIMIT 20
+  - id: rate_trend
+    title: "Sberbank and the best peer over the stored days"
+    triggers: [trend, history, historical, over time, so far, timeline, day by day, daily, evolution, how has, has changed over]
+    params: {amount: 10, tenor: 365}
+    sql: >
+      SELECT snapshot_date, MAX(CASE WHEN bank = 'Sberbank' THEN rate_pct END) AS sberbank_rate_pct,
+             MAX(CASE WHEN bank <> 'Sberbank' THEN rate_pct END) AS best_peer_pct
+      FROM rate_history WHERE amount_cr = :amount AND tenor_days = :tenor GROUP BY snapshot_date ORDER BY snapshot_date
+  - id: bank_trend
+    weight: 2
+    title: "One bank against Sberbank over the stored days"
+    triggers: [trend, history, historical, over time, timeline, day by day, evolution, how has]
+    needs: [bank]
+    params: {amount: 10, tenor: 365}
+    sql: >
+      SELECT snapshot_date, MAX(CASE WHEN bank = :bank THEN rate_pct END) AS bank_rate_pct,
+             MAX(CASE WHEN bank = 'Sberbank' THEN rate_pct END) AS sberbank_rate_pct
+      FROM rate_history WHERE amount_cr = :amount AND tenor_days = :tenor GROUP BY snapshot_date ORDER BY snapshot_date
+  - id: sberbank_rank_history
+    weight: 2
+    title: "Sberbank's rank on each stored day"
+    triggers: [rank history, ranking history, rank over time, rank trend, rank each day, our rank, sberbank rank]
+    params: {amount: 10, tenor: 365}
+    sql: >
+      WITH r AS (SELECT snapshot_date, bank, rate_pct, RANK() OVER (PARTITION BY snapshot_date ORDER BY rate_pct DESC) AS rnk,
+                        COUNT(*) OVER (PARTITION BY snapshot_date) AS banks_ranked
+                 FROM rate_history WHERE amount_cr = :amount AND tenor_days = :tenor)
+      SELECT snapshot_date, rnk AS sberbank_rank, banks_ranked, rate_pct AS sberbank_rate_pct FROM r WHERE bank = 'Sberbank' ORDER BY snapshot_date
+  - id: rate_on_date
+    weight: 2
+    title: "Every bank's rate on one stored day"
+    triggers: [what was, was the, as of, rate on, rates on, on that day, back on, who paid, paid]
+    needs: [date]
+    params: {amount: 10, tenor: 365, n: 20}
+    sql: >
+      SELECT bank, rate_pct, gap_to_sberbank_bps FROM rate_history
+      WHERE snapshot_date = :date AND amount_cr = :amount AND tenor_days = :tenor ORDER BY rate_pct DESC, bank LIMIT :n
+  - id: rate_changes
+    weight: 2
+    title: "Which rates changed between two stored days"
+    triggers: [change, changed, moved, difference, increase, decrease, went up, went down, since, versus, vs, compared, yesterday, last week, last month, ago]
+    needs: [date]
+    params: {amount: 10, tenor: 365, n: 20}
+    sql: >
+      WITH a AS (SELECT bank, rate_pct FROM rate_history WHERE snapshot_date = :date_from AND amount_cr = :amount AND tenor_days = :tenor),
+           b AS (SELECT bank, rate_pct FROM rate_history WHERE snapshot_date = :date_to AND amount_cr = :amount AND tenor_days = :tenor)
+      SELECT b.bank, a.rate_pct AS rate_from_pct, b.rate_pct AS rate_to_pct, ROUND(b.rate_pct - a.rate_pct, 2) AS change_pp
+      FROM b LEFT JOIN a ON a.bank = b.bank
+      ORDER BY ABS(COALESCE(b.rate_pct - a.rate_pct, 0)) DESC, b.bank LIMIT :n
+  - id: stored_days
+    title: "Which days have a stored snapshot"
+    triggers: [which days, what days, stored days, available dates, snapshot dates, how many days, how far back, history available]
+    sql: >
+      SELECT snapshot_date, banks, rate_rows FROM snapshots ORDER BY snapshot_date DESC LIMIT 60
+  - id: bank_on_date
+    weight: 3
+    title: "One bank's rate on one stored day, next to Sberbank"
+    triggers: [what was, was the, as of, rate on, rates on, on that day, back on, paid]
+    needs: [date, bank]
+    params: {amount: 10, tenor: 365}
+    sql: >
+      SELECT snapshot_date, bank, rate_pct, gap_to_sberbank_bps FROM rate_history
+      WHERE snapshot_date = :date AND amount_cr = :amount AND tenor_days = :tenor AND (bank = :bank OR bank = 'Sberbank')
+      ORDER BY rate_pct DESC
+  - id: bank_changes
+    weight: 3
+    title: "One bank's rate on two stored days, next to Sberbank"
+    triggers: [change, changed, moved, difference, increase, decrease, went up, went down, since, versus, vs, compared, yesterday, last week, last month, ago]
+    needs: [date, bank]
+    params: {amount: 10, tenor: 365}
+    sql: >
+      SELECT snapshot_date, bank, rate_pct, gap_to_sberbank_bps FROM rate_history
+      WHERE snapshot_date IN (:date_from, :date_to) AND amount_cr = :amount AND tenor_days = :tenor AND (bank = :bank OR bank = 'Sberbank')
+      ORDER BY snapshot_date, bank

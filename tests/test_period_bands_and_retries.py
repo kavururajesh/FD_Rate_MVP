@@ -67,3 +67,13 @@ def test_connection_check_visits_one_page_at_a_time_per_bank_site(monkeypatch):
     monkeypatch.setattr(preflight.time, "sleep", lambda s: None)
     out = preflight.check_all()
     assert [r["url"] for r in out] == list(dict.fromkeys(r["url"] for r in out)) and len(seen) == len(out)
+
+
+def test_bank_pages_are_read_in_a_hidden_browser_unless_a_bank_is_listed(monkeypatch, tmp_path):
+    from src.scrapers import adapter
+
+    assert S.SCRAPER_HEADED is False
+    assert "--headed" not in adapter._command("sbi", tmp_path)
+    assert S.SCRAPER_HEADED_BANKS == {"hdfc"} and "--headed" in adapter._command("hdfc", tmp_path)  # HDFC refuses a hidden browser (403): its own window by default
+    monkeypatch.setattr(S, "SCRAPER_HEADED_BANKS", {"hdfc"})
+    assert "--headed" in adapter._command("hdfc", tmp_path) and "--headed" not in adapter._command("sbi", tmp_path)

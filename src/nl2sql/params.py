@@ -1,6 +1,7 @@
 """Reads amount, tenor, bank and count out of a plain-English question. Strict: a value is used only if it is clearly written."""
 
 import re
+from datetime import date, timedelta
 
 _WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
 _NUM = r"(\d+(?:\.\d+)?|" + "|".join(_WORDS) + r")"
@@ -49,6 +50,54 @@ def bank(q: str, banks: list[str]) -> str | None:
     return best[1] if best else None
 
 
+_MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def dates(q: str, today: date | None = None) -> list[str]:
+    """Calendar days written in a question, as ISO dates, in the order they appear: 2026-12-05, 5 Dec (2026), Dec 5, yesterday, today,
+    N days/weeks/months ago, last week, last month. A day without a year means the latest such day not in the future."""
+    today, low, found = today or date.today(), q.lower(), []
+
+    def add(pos, d):
+        found.append((pos, d))
+
+    for m in re.finditer(r"\b(\d{4})-(\d{2})-(\d{2})\b", low):
+        try:
+            add(m.start(), date(int(m.group(1)), int(m.group(2)), int(m.group(3))))
+        except ValueError:
+            pass
+    mon = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+    pats = [(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+{mon}(?:,?\s+(\d{{4}}))?\b", "dmy"), (rf"\b{mon}\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b", "mdy")]
+    for pat, kind in pats:
+        for m in re.finditer(pat, low):
+            dd, mm, yy = (m.group(1), m.group(2), m.group(3)) if kind == "dmy" else (m.group(2), m.group(1), m.group(3))
+            try:
+                y = int(yy) if yy else today.year
+                d = date(y, _MONTHS[mm[:3]], int(dd))
+                if not yy and d > today:
+                    d = date(y - 1, d.month, d.day)
+                add(m.start(), d)
+            except ValueError:
+                pass
+    for m in re.finditer(r"\b(\d+)\s+(day|week|month)s?\s+ago\b", low):
+        n = int(m.group(1)) * {"day": 1, "week": 7, "month": 30}[m.group(2)]
+        add(m.start(), today - timedelta(days=n))
+    for word, back in (("yesterday", 1), ("last week", 7), ("last month", 30), ("today", 0)):
+        for m in re.finditer(r"\b" + word + r"\b", low):
+            add(m.start(), today - timedelta(days=back))
+    seen, out = set(), []
+    for _, d in sorted(found):
+        if d.isoformat() not in seen:
+            seen.add(d.isoformat())
+            out.append(d.isoformat())
+    return out
+
+
 def extract(q: str, banks: list[str]) -> dict[str, object]:
     out = dict(amount=amount(q), tenor=tenor(q), n=count(q), bank=bank(q, banks))
+    days = dates(q)
+    if days:
+        out["date"] = days[0]
+    if len(days) >= 2:
+        out["date_from"], out["date_to"] = days[0], days[-1]
     return {k: v for k, v in out.items() if v is not None}

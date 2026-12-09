@@ -53,7 +53,10 @@ def test_layout_drift_is_healed_and_flagged(store, browser, fixture_site, files)
     assert not [x for x in evaluate(ctx.df) if x["source"] == "sber_corporate" and not x["exact"]]
 
 
-def test_failed_source_is_carried_forward_and_sber_failure_blocks(store, browser, fixture_site, files):
+def test_failed_source_is_carried_forward_and_sber_failure_blocks(store, browser, fixture_site, files, tmp_path, monkeypatch):
+    from src.config import settings as S
+
+    monkeypatch.setattr(S, "CONFIRMED_DIR", tmp_path / "no_confirmations")  # no business confirmation: our own page failing must block
     stage(store, browser, fixture_site, files)
     FDService(store, OfflineLLM(), files).approve("run1")
     srcs = load_sources()

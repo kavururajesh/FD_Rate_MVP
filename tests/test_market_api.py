@@ -129,3 +129,29 @@ def test_heatmap_chart_and_ask_ai_use_the_page_filters(client, monkeypatch):
     client.post("/api/market/ask", json=dict(question="Summarise", mode="raw", scope="dashboard", position="Lagging"))
     sent = llm.calls[0][1][1]["content"]
     assert '"position":"Lagging"' in sent and '"Leader"' not in sent.split('"scenarios"')[1]  # only the filtered scenarios reach the AI
+
+
+def test_overview_lists_each_banks_exact_rates_inside_the_selected_period(client):
+    j = client.get("/api/market/overview", params=dict(mode="raw", amount=10, tenor=90)).json()
+    p = j["period"]
+    assert (p["label"], p["from_day"], p["to_day"], p["compared_at"]) == ("31-90 days", 31, 90, 66)
+    sber = next(b for b in p["banks"] if b["bank"] == "Sberbank")
+    assert sber["ranges"] and all(31 <= r["from_day"] <= r["to_day"] <= 90 for r in sber["ranges"])  # only days inside the band, never outside
+    for b in p["banks"]:
+        days = [(r["from_day"], r["to_day"]) for r in b["ranges"]]
+        assert days == sorted(days) and all(a[1] < n[0] for a, n in zip(days, days[1:]))  # no overlap
+        assert all(r["rate"] > 0 for r in b["ranges"])
+    # the headline rate (read at day 66) must be one of the rates listed for the day ranges that contain day 66
+    h = j["headline"]["sb_rate"]
+    assert any(r["from_day"] <= 66 <= r["to_day"] and r["rate"] == h for r in sber["ranges"])
+
+
+def test_exact_day_is_read_at_that_very_day_not_at_the_band_day(client):
+    band = client.get("/api/market/overview", params=dict(mode="raw", amount=10, tenor=90)).json()
+    exact = client.get("/api/market/overview", params=dict(mode="raw", amount=10, tenor=90, day=90)).json()
+    assert band["selected"]["tenor"] == 66 and exact["selected"]["tenor"] == 90 and exact["period"]["exact"] and exact["period"]["compared_at"] == 90
+    # Sberbank's exact 90-day rate is the one published for a range that contains day 90
+    sber = next(b for b in exact["period"]["banks"] if b["bank"] == "Sberbank")
+    last = [r for r in sber["ranges"] if r["from_day"] <= 90 <= r["to_day"]]
+    assert last and exact["headline"]["sb_rate"] == last[0]["rate"]
+    assert client.get("/api/market/overview", params=dict(mode="raw", amount=10, tenor=90, day=0)).status_code == 422

@@ -165,19 +165,30 @@ def load(rebuild: bool = False):
     return json.loads(mf.read_text(encoding="utf-8")), pd.read_csv(d / "rates.csv")
 
 
-def update_from_live(live: pd.DataFrame, target: Path | None = None) -> dict:
-    """Refresh the Raw data set with the latest Live rates of the Raw workbook's own sources (the 6 banks / 9 tables above).
+def update_from_live(live: pd.DataFrame, target: Path | None = None, all_banks: bool = False) -> dict:
+    """Refresh the Raw data set with the latest Live rates.
 
-    Only sources read fresh in that check are replaced; a source that was carried forward (status 'stale') keeps its
-    previous Raw rows, so Raw never loses a bank. The previous file is kept as a dated backup, and the result passes the
-    same checks as any Raw file before it is written."""
+    all_banks=False: only the Raw workbook's own sources (the 6 banks / 9 tables above).
+    all_banks=True : every bank in the Live check, so Raw holds ALL banks. A bank that Raw does not have yet is added; if the
+                     Live check only carried it forward (status 'stale') it is added with that status, never as a fresh rate.
+
+    Only sources read fresh in that check replace their Raw rows. A source that was carried forward (status 'stale') keeps its
+    previous Raw rows - this is how Sberbank's own Raw table (read from its official page) survives a Live check that could not
+    open its page - so Raw never loses a bank. The previous file is kept as a dated backup, and the result passes the same
+    checks as any Raw file before it is written."""
     target = Path(target or S.RAW_STANDARD)
-    ids = [m["id"] for m in RAW_SOURCES.values()]
     old = read_standard(target) if target.exists() else convert(S.RAW_WORKBOOK)
+    ids = [m["id"] for m in RAW_SOURCES.values()]
+    if all_banks:
+        ids = sorted(set(ids) | set(live.source_id) | set(old.source_id))
     fresh = live[live.source_id.isin(ids) & (live.status != "stale")]
     updated = sorted(set(fresh.source_id))
-    kept = sorted(set(ids) - set(updated))
-    new = pd.concat([fresh[COLUMNS], old[old.source_id.isin(kept)][COLUMNS]], ignore_index=True)
+    kept = sorted(set(old.source_id) - set(updated))  # every bank Raw already holds stays unless it was read fresh
+    parts = [fresh[COLUMNS], old[old.source_id.isin(kept)][COLUMNS]]
+    added_stale = sorted(s for s in set(live.source_id) - set(updated) - set(kept) if s in ids) if all_banks else []
+    if added_stale:
+        parts.append(live[live.source_id.isin(added_stale)][COLUMNS])
+    new = pd.concat(parts, ignore_index=True)
     new["effective"] = new["effective"].fillna("").astype(str)
     problems = validate_standard(new)
     if problems:
@@ -190,4 +201,4 @@ def update_from_live(live: pd.DataFrame, target: Path | None = None) -> dict:
     new.sort_values(["source_id", "d_lo", "amt_lo"]).to_csv(target, index=False)
     if target.resolve() == active_path().resolve():
         load(rebuild=True)
-    return dict(updated=updated, kept=kept, rows=int(len(new)), file=str(target), backup=str(backup) if backup else "", active=str(active_path()))
+    return dict(updated=updated, kept=kept, added_stale=added_stale, rows=int(len(new)), file=str(target), backup=str(backup) if backup else "", active=str(active_path()))

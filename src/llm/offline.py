@@ -18,6 +18,12 @@ def _j(thought, action=None, args=None, final=None):
     return json.dumps(d)
 
 
+def _ask_dates(q):
+    from src.nl2sql import params
+
+    return params.dates(q.replace("yesterday", ""))  # a written day (5 Dec, 2026-12-05, 3 days ago); 'yesterday' alone is handled by the word list
+
+
 def _history(messages):
     calls, obs = [], []
     for m in messages:
@@ -87,6 +93,8 @@ class OfflineLLM:
         days = self._days(ql)
         if calls and calls[-1][0] == "plot" and "chart_created" in obs[-1]:
             return _j("The chart is ready.", final=self._plot_text(_load(obs[-1]) or {}))
+        if not calls and (_ask_dates(q) or any(w in ql for w in ("as of", "back on", "since", "last week", "last month", "days ago", "week ago", "historical", "rank history"))):
+            return _j("A past day is asked about: use the stored daily snapshots.", "query_data", {"question": q})
         if not calls:
             plot = self._plot_choice(ql, amount, days)
             if plot:
@@ -224,6 +232,11 @@ class OfflineLLM:
                 + ". Sources: "
                 + ", ".join(f"{s['Bank / product']} ({s['Status']}, {s['Effective date']})" for s in d["sources"])
             )
+        if tool == "query_data":
+            cols, rows = d.get("columns") or [], d.get("rows") or []
+            first = ", ".join(f"{c} {v:g}" if isinstance(v, float) else f"{c} {v}" for c, v in zip(cols, rows[0]))
+            more = f" ({d.get('total_rows', len(rows))} rows in all)" if d.get("total_rows", 0) > 1 else ""
+            return f"{d.get('query', 'Result')}: {first}{more}." + (" " + d["chart_facts"][0] if d.get("chart_facts") else "")
         if tool == "recent_changes":
             return f"{d['n_changes']} rate cells changed. Biggest: " + "; ".join(
                 f"{c['series']} {c['tenor_label']} {c['amt_label']}: {c['old']:g}% to {c['new']:g}%"

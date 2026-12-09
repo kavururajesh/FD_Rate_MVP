@@ -23,7 +23,7 @@ def band(text: str):
     """'₹5 करोड़ से अधिक ₹10 करोड़ तक' -> above 5 .. 10 included;  '₹3 करोड़ से ₹5 करोड़ तक' -> 3 .. 5 included;  '₹100 करोड़ से अधिक' -> above 100."""
     ms = list(_CR.finditer(text))
     if not ms:
-        return None
+        return band_en(text)
     if len(ms) >= 2:
         a, b = ms[-2], ms[-1]
         lo, hi = float(a.group(1)), float(b.group(1))
@@ -41,6 +41,28 @@ def band(text: str):
     if "अधिक" not in text[ms[-1].end() :]:
         return None
     return dict(lo=lo, hi=BIG, amount_min_cr=lo + EPS_CR, amount_max_cr=BIG, label=f"Above Rs {lo:g} Cr")
+
+
+def band_en(text: str):
+    """English slab headers the bank now prints ('3 Cr to 5 Cr', 'Above 5 Cr. to 10 Cr.', 'Above 50 to 75 Cr', 'Above 100 Cr'; a stray 'Cr' or quote
+    mark from the PDF layout may precede them). 'Above' excludes the lower bound; the upper bound is included."""
+    nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)]
+    above = bool(re.search(r"(?i)above", text))
+    if len(nums) >= 2:
+        lo, hi = nums[0], nums[1]
+        if hi <= lo:
+            return None
+        return dict(
+            lo=lo,
+            hi=hi,
+            amount_min_cr=lo + EPS_CR if above else lo,
+            amount_max_cr=hi + EPS_CR,
+            label=f"{'Above ' if above else ''}Rs {lo:g} Cr to Rs {hi:g} Cr",
+        )
+    if len(nums) == 1 and above:
+        lo = nums[0]
+        return dict(lo=lo, hi=BIG, amount_min_cr=lo + EPS_CR, amount_max_cr=BIG, label=f"Above Rs {lo:g} Cr")
+    return None
 
 
 def tenor(label: str) -> str:

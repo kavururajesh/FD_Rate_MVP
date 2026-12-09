@@ -38,7 +38,7 @@ function build(spec, c) {
         line: { color: st ? st.color : hl ? c.brand : bankColor(s.name) || PEERS[i++ % PEERS.length], width: st ? st.w : hl ? 5 : 2.6, dash: st ? st.dash : /\(/.test(s.name) ? 'dot' : 'solid', shape: 'linear' },
         marker: { size: hl ? 9 : 6, line: { color: c.surface, width: 1 } }, hovertemplate: `%{x}: ${hoverFmt}<extra>${s.name}</extra>`, opacity: hl ? 1 : 0.9 })
     })
-    layout = { xaxis: { type: 'category', title: { text: spec.x_title }, automargin: true }, yaxis: { title: { text: spec.y_title }, ticksuffix: isPct ? '%' : '', rangemode: 'normal', ...(isRank ? { autorange: 'reversed', dtick: 1 } : {}) }, hovermode: spec.series.length > 1 && !isRank ? 'x unified' : 'closest', hoverdistance: -1, legend: { orientation: 'h', y: -0.28 } }   // line charts: a tooltip for the nearest period wherever the mouse is (not on bars - it breaks bar clicks)
+    layout = { xaxis: { type: 'category', title: { text: spec.x_title, standoff: 10 }, automargin: true, tickangle: spec.x.some((x) => String(x).length > 12) ? -45 : 'auto' }, yaxis: { title: { text: spec.y_title }, ticksuffix: isPct ? '%' : '', rangemode: 'normal', ...(isRank ? { autorange: 'reversed', dtick: 2 } : {}) }, hovermode: spec.series.length > 1 && !isRank ? 'x unified' : 'closest', hoverdistance: -1, legend: { orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom' }, margin: { l: 56, r: 24, t: 56, b: 60 } }   // the legend sits above the lines so it never meets the long, rotated period names; line charts: a tooltip for the nearest period wherever the mouse is (not on bars - it breaks bar clicks)
     height = 420
   } else if (spec.kind === 'bar') {
     const s = spec.series[0]
@@ -55,14 +55,14 @@ function build(spec, c) {
     traces.push({ type: 'bar', x: spec.x, y: s.values, marker: { color: spec.x.map((_, k) => SIZE[k % SIZE.length]), line: { width: 0 }, cornerradius: 6 },
       text: s.values.map(num), textposition: 'outside', cliponaxis: false, textfont: { size: 13 }, hovertemplate: '%{x}: %{y:.2f}%<extra></extra>' })
     const hi = Math.max(1, ...s.values.filter((v) => v != null))
-    layout = { xaxis: { type: 'category', title: { text: spec.x_title } }, yaxis: { title: { text: spec.y_title }, ticksuffix: '%', range: [0, hi * 1.18] }, bargap: 0.3 }
+    layout = { xaxis: { type: 'category', title: { text: spec.x_title, standoff: 14 }, tickangle: -35, automargin: true }, yaxis: { title: { text: spec.y_title }, ticksuffix: '%', range: [0, hi * 1.18] }, bargap: 0.3 }
     height = 380
   } else if (spec.kind === 'bar_line') {
     spec.series.forEach((s) => {
-      if (s.type === 'bar') traces.push({ type: 'bar', x: spec.x, y: s.values, name: s.name, marker: { color: c.brand, cornerradius: 4 }, text: s.values.map(num), textposition: 'outside', cliponaxis: false, hovertemplate: `%{x}: ₹%{y:.2f} lakh<extra>${s.name}</extra>` })
+      if (s.type === 'bar') traces.push({ type: 'bar', x: spec.x, y: s.values, name: s.name, marker: { color: c.brand, cornerradius: 4 }, text: s.values.map((v) => (v ? num(v) : '')), textposition: 'outside', cliponaxis: false, hovertemplate: `%{x}: ₹%{y:.2f} lakh<extra>${s.name}</extra>` })
       else traces.push({ type: 'scatter', mode: 'lines+markers', x: spec.x, y: s.values, name: s.name, text: s.labels, line: { color: '#F59E0B', width: 3 }, marker: { size: 7 }, hovertemplate: s.labels ? '%{text}: %{y:.2f}%<extra></extra>' : '%{x}: %{y:.2f}<extra></extra>' })
     })
-    layout = { xaxis: { type: 'category', title: { text: spec.x_title } }, yaxis: { title: { text: spec.y_title }, ticksuffix: isPct ? '%' : '' }, legend: { orientation: 'h', y: -0.25 }, bargap: 0.3 }
+    layout = { xaxis: { type: 'category', title: { text: spec.x_title, standoff: 10 }, automargin: true, tickangle: -45 }, yaxis: { title: { text: spec.y_title }, ticksuffix: isPct ? '%' : '' }, legend: { orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom' }, margin: { l: 56, r: 70, t: 56, b: 60 }, bargap: 0.3 }
   } else if (spec.kind === 'pie') {
     const s = spec.series[0]
     const total = s.values.reduce((a, b) => a + b, 0) || 1
@@ -100,17 +100,20 @@ function build(spec, c) {
     // ticks already say '₹ Cr', so no axis title: with many banks the legend below would overlap it
     layout = { xaxis: { type: spec.log_x ? 'log' : 'linear', tickprefix: '₹', ticksuffix: ' Cr',
       range: spec.log_x ? [Math.log10(xmin), Math.log10(x1)] : [x0, x1], ...(spec.log_x ? { tickvals: ticks } : {}) },
-      yaxis: { title: { text: spec.y_title }, ticksuffix: '%' }, hovermode: 'closest', legend: { orientation: 'h', yanchor: 'top', y: -0.12 } }
+      yaxis: { title: { text: spec.y_title }, ticksuffix: '%' }, hovermode: 'closest', legend: { orientation: 'h', yanchor: 'top', y: -0.12 }, margin: { l: 56, r: 56, t: 30, b: 56 } }
     height = 440
   } else if (spec.kind === 'heatmap') {
     const z = spec.series.map((s) => s.values)
     const m = Math.max(1, ...z.flat().filter((v) => v != null).map(Math.abs))
     const u = spec.unit || 'pp', d = u === 'bps' ? 0 : 2, seq = /needed/i.test(spec.title)
+    const na = z.map((r) => r.map((v) => (v == null ? 1 : null)))   // cells with no value: shown as a grey 'N/A' (never an empty-looking gap)
+    if (na.flat().some((v) => v != null)) traces.push({ type: 'heatmap', z: na, x: spec.x, y: spec.series.map((s) => s.name), xgap: 2, ygap: 2, showscale: false, hoverinfo: 'skip',
+      colorscale: [[0, '#E3E8E5'], [1, '#E3E8E5']], text: na.map((r) => r.map((v) => (v == null ? '' : 'N/A'))), texttemplate: '%{text}', textfont: { size: 11, color: '#6B7A72' } })
     traces.push({ type: 'heatmap', z, x: spec.x, y: spec.series.map((s) => s.name), zmin: seq ? 0 : -m, zmax: m, xgap: 2, ygap: 2,
       text: z.map((r) => r.map((v) => (v == null ? '' : (v > 0 && !seq ? '+' : '') + v.toFixed(d)))), texttemplate: '%{text}', textfont: { size: 12 },
       colorscale: seq ? [[0, c.surface], [0.5, '#FBC58A'], [1, '#E8590C']] : [[0, '#D64545'], [0.25, '#F2A0A0'], [0.5, c.surface], [0.75, '#94D7A8'], [1, '#178A32']], colorbar: { title: { text: u }, thickness: 12, len: 0.8 }, hovertemplate: `%{y}, %{x}: %{z:+.${d}f} ${u}<extra></extra>` })
-    layout = { yaxis: { autorange: 'reversed', type: 'category', automargin: true, dtick: 1 }, xaxis: { type: 'category', side: 'top' }, margin: { t: 40 } }
-    height = Math.max(400, 90 + 22 * spec.series.length)          // one readable row per amount bucket
+    layout = { yaxis: { autorange: 'reversed', type: 'category', automargin: true, dtick: 1 }, xaxis: { type: 'category', side: 'bottom', tickangle: -35, automargin: true }, margin: { l: 56, r: 24, t: 20, b: 150 } }   // period names under the grid, clear of the chart toolbar
+    height = Math.max(440, 190 + 24 * spec.series.length)          // one readable row per amount bucket
   }
   const base = {
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', autosize: true,

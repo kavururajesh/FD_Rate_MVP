@@ -38,7 +38,7 @@ def scraped(monkeypatch):
 
 def test_raw_workbook_converts_to_standard_table(raw_dir):
     df = raw_workbook.convert()
-    assert list(df.columns) == COLUMNS and len(df) > 1000 and df.series.nunique() == 9
+    assert list(df.columns) == COLUMNS and len(df) > 1000 and df.series.nunique() >= 9  # the workbook's 9 tables, plus any bank Raw holds since
     assert df.rate.between(0, 15).all() and (df.amt_lo < df.amt_hi).all() and (df.d_lo <= df.d_hi).all()
     mf, rates = raw_workbook.load()
     assert mf["mode"] == "raw" and len(rates) == len(df)
@@ -117,12 +117,13 @@ def test_preflight_explains_blocked_pages(monkeypatch):
 
 
 def test_app_reads_the_standard_format_file_and_it_covers_the_shared_workbook(raw_dir):
-    """samples/raw_standard.csv is what the app uses: the shared workbook's 9 tables (6 banks), refreshed with raw-update.
+    """samples/raw_standard.csv is what the app uses: the shared workbook's 9 tables (6 banks) plus every other bank, refreshed with raw-update.
     The workbook itself still converts cleanly, and a table not refreshed since (Sberbank) still equals the workbook."""
     assert raw_workbook.active_path() == Path(S.RAW_STANDARD)
     std = raw_workbook.read_standard(S.RAW_STANDARD)
     conv = raw_workbook.convert(S.RAW_WORKBOOK)
-    assert set(std.source_id) == set(conv.source_id) == {m["id"] for m in raw_workbook.RAW_SOURCES.values()}
+    wb_ids = {m["id"] for m in raw_workbook.RAW_SOURCES.values()}
+    assert set(conv.source_id) == wb_ids and wb_ids <= set(std.source_id)  # Raw also holds the banks added after the workbook
     key = ["amt_label", "tenor_label"]
     latest = std.groupby("source_id").effective.max()
     for sid in sorted(latest[latest <= "2026-10-21"].index):  # tables not refreshed since the workbook (latest date unchanged)

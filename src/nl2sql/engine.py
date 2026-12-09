@@ -162,9 +162,12 @@ class Engine:
         for vq in self.sem.queries.values():
             if any(n not in found for n in vq.needs):
                 continue
-            s = sum(1 for t in vq.triggers if re.search(r"(?<![a-z0-9])" + re.escape(t) + (r"" if " " not in t and len(t) >= 3 else r"(?![a-z0-9])"), low))
-            if "bank" in vq.needs and "bank" in found:
+            s = sum(len(t.split()) for t in vq.triggers if re.search(r"(?<![a-z0-9])" + re.escape(t) + (r"" if " " not in t and len(t) >= 3 else r"(?![a-z0-9])"), low))
+            s *= vq.weight  # a phrase of several words is a stronger sign than one word
+            if s and "bank" in vq.needs and "bank" in found:
                 s += 1
+            if s and "date" in vq.needs and "date" in found:
+                s += 2  # a question that names a day belongs to the date-wise queries
             if s:
                 scored.append((s, vq.id))
         scored.sort(key=lambda x: -x[0])
@@ -183,8 +186,14 @@ class Engine:
         vals = {}
         for k in want:
             v = (supplied or {}).get(k, found.get(k, vq.params.get(k)))
+            if k == "date_from" and not v:
+                v = found.get("date")  # "since 3 Dec": that day against the latest snapshot
+            if v is None and k in ("date", "date_from", "date_to"):
+                v = ""  # filled from the stored snapshots below
             if v is None:
                 raise SqlRejected(f"the question needs a value for '{k}'")
+            if k in ("date", "date_from", "date_to"):
+                v = self._snap_date(k, v, found, supplied, vals)
             if k in ("amount", "tenor", "n"):
                 try:
                     v = float(v)
@@ -197,12 +206,50 @@ class Engine:
             vals[k] = v
         return vals
 
+    def _snap_date(self, key, v, found, supplied, vals):
+        """A stored snapshot day for a date the person asked about. No snapshot that exact day -> the latest one before it (said in the answer);
+        nothing before it -> refused. Never a day that was not stored, never an invented rate."""
+        days = list(getattr(self, "_dates", []))
+        if len(days) < 1:
+            raise SqlRejected("no earlier daily snapshots are stored yet, so a date-wise comparison is not possible")
+        asked = str(v or "")
+        if key == "date_to" and not asked:
+            asked = days[-1]
+        if key == "date" and not asked:
+            asked = days[-1]
+        if key == "date_from" and not asked:
+            later = vals.get("date_to") or days[-1]
+            before = [d for d in days if d < later]
+            if not before:
+                raise SqlRejected(f"only one daily snapshot is stored ({days[-1]}), so there is nothing earlier to compare with")
+            asked = before[-1]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", asked):
+            raise SqlRejected(f"'{asked}' is not a date (use YYYY-MM-DD)")
+        if asked in days:
+            return asked
+        earlier = [d for d in days if d < asked]
+        if not earlier:
+            raise SqlRejected(f"there is no stored snapshot on or before {asked}; stored days run from {days[0]} to {days[-1]}")
+        self._date_notes.append(f"No snapshot was stored on {asked}; the latest one before it, {earlier[-1]}, is used.")
+        return earlier[-1]
+
     def _run_tool(self, qid: str, found: dict, tables, out, tier, supplied=None):
         vq = self.sem.queries.get(qid)
         if not vq:
             raise SqlRejected("unknown reviewed query")
+        self._dates, self._date_notes = list(getattr(tables, "dates", [])), []
+        if "rate_history" in vq.sql or "$date" in vq.sql:
+            need = 2 if ("$date_from" in vq.sql or "$date" not in vq.sql) else 1  # a trend or a change needs two days, one chosen day needs one
+            if len(self._dates) < need:
+                raise SqlRejected(
+                    f"history needs at least {need} stored daily snapshot{'s' if need > 1 else ''}; "
+                    + (f"only {len(self._dates)} stored ({self._dates[-1]})" if self._dates else "none are stored")
+                    + " - history builds up as each day's refresh is approved"
+                )
         vals = self._values(vq, found, supplied)
-        if "amount" in vals and getattr(self, "builder", None) and vals["amount"] not in set(tables["scenarios"].amount_cr):
+        if "rate_history" in vq.sql and hasattr(tables, "with_history"):
+            tables = tables.with_history(float(vals.get("amount", 10)), int(vals.get("tenor", 365)))  # exact amount and tenor, from every stored snapshot
+        elif "amount" in vals and getattr(self, "builder", None) and vals["amount"] not in set(tables["scenarios"].amount_cr):
             tables = self.builder([vals["amount"]])  # defaulted or AI-supplied amount: matched exactly too
         if "bank" in vals and vals["bank"] not in set(tables["bank_rates"].bank.dropna()):
             raise SqlRejected(f"'{vals['bank']}' is not a bank in this data set")
@@ -210,8 +257,12 @@ class Engine:
         self._execute(checked.sql, tables, out)
         out.update(tier=tier, title=vq.title, sql=checked.sql, params=vals)
         used = {**found, **(supplied or {})}
+        if "date" in used:
+            used.setdefault("date_from", used["date"])  # "since 3 Dec": the person named the start day
         guessed = [f"{k} {vals[k]:g}" if isinstance(vals[k], float) else f"{k} {vals[k]}" for k in vals if k not in used and k != "n"]
         self._finish(out, tables)
+        if self._date_notes:
+            out["answer"] = " ".join(dict.fromkeys(self._date_notes)) + " " + out["answer"]
         if guessed:
             out["assumed"] = guessed
             out["answer"] = f"Assuming {', '.join(guessed)} (not stated in your question; amount in Rs crore, tenor in days). " + out["answer"]

@@ -7,7 +7,10 @@ audit-slabs [raw|live|RUN_ID]  prove every published rate is read exactly at eve
 new-bank ID "Name" URL [html|pdf]  create the scraper file and a switched-off config entry for a new bank (see docs/Adding_A_Bank.md)
 verify-sources [RUN_ID] [SOURCE_ID,..]  re-open every bank page / PDF and check each stored rate against it (Sberbank excluded; callable and non-callable separately)
 export-matrix [RUN_ID]  one Excel workbook: every bank, Callable / Non-Callable, 12 amount slabs x deposit periods (for manual checking)
-raw-update [RUN_ID]  refresh the Raw data (the workbook's 6 banks) from the latest Live check; previous file backed up
+raw-update [RUN_ID] [--workbook-only]  refresh the Raw data of ALL banks from a Live check (Sberbank keeps its own Raw table); previous file backed up
+confirm-rates ID NAME  a person checked the stored table (config\confirmed) against the official page today: stamp it (used only if the page cannot be read)
+daily-report [--send] [YYYY-MM-DD]  the daily e-mail report (HTML + text) of the latest approved snapshot; --send mails it to REPORT_TO
+export-raw          Excel + CSV of the Raw data of every bank (Sberbank included) for checking -> exports/raw_data_<date>/
 ask "question"  ask the analyst
 check SOURCE_ID open one source and show its tables (use before enabling a live source)
 check-all [N]  open EVERY source in parallel (N workers, default from .env) and report which ones are reachable and have tables
@@ -121,17 +124,46 @@ def main(argv=None):
     if cmd == "raw-update":
         from src.domain import raw_workbook
 
-        rid = rest[0] if rest else next((r for r in svc.store.list_runs(50).query("mode == 'live'").run_id), None)
+        args = [a for a in rest if not a.startswith("--")]
+        rid = args[0] if args else next((r for r in svc.store.list_runs(50).query("mode == 'live'").run_id), None)
         if not rid:
             print("no Live check found - run run_refresh.bat first")
             return 1
-        res = raw_workbook.update_from_live(svc.store.load_rates(rid))
+        res = raw_workbook.update_from_live(svc.store.load_rates(rid), all_banks="--workbook-only" not in rest)
         print(f"Raw data updated from Live check {rid}: {res['rows']} rates")
+        if res.get("added_stale"):
+            print("  added as older (stale) rates, not read fresh:", ", ".join(res["added_stale"]))
         print("  refreshed:", ", ".join(res["updated"]) or "none")
         print("  kept from the previous Raw data (not read fresh in that check):", ", ".join(res["kept"]) or "none")
         print("  file:", res["file"], "| backup:", res["backup"] or "-")
         if res["file"] != res["active"]:
             print("  note: the app reads", res["active"], "- an uploaded Raw file takes precedence")
+        return 0
+    if cmd == "confirm-rates":
+        from src.domain import confirmed_rates
+
+        if len(rest) < 2:
+            print('usage: confirm-rates SOURCE_ID "your name" ["evidence, e.g. page checked 2026-12-09"]')
+            return 1
+        meta = confirmed_rates.confirm(rest[0], rest[1], " ".join(rest[2:]))
+        print(f"{rest[0]}: confirmed on {meta['confirmed_on']} by {meta['confirmed_by']} - valid for {S.CONFIRMED_MAX_AGE_DAYS} day(s)")
+        return 0
+    if cmd == "daily-report":
+        from src.tools import daily_report
+
+        day = next((a for a in rest if a[:2] == "20"), None)
+        res = daily_report.build(day=day)
+        print("Daily report:", res["html"])
+        if "--send" in rest:
+            print("Sent to", daily_report.send(res))
+        return 0
+    if cmd == "export-raw":
+        from src.tools import export_raw
+
+        res = export_raw.build()
+        print(f"Raw data of every bank ({res['banks']} banks, {res['rows']} rates): {res['workbook']}")
+        print("  CSV:", res["csv"])
+        print(res["summary"].to_string(index=False))
         return 0
     if cmd == "export-matrix":
         from src.tools import export_matrix

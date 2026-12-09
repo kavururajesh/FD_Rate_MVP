@@ -76,7 +76,7 @@ def _command(name: str, out_dir: Path) -> list[str]:
     cmd = [sys.executable, "-m", f"{BANKS_PKG}.{name}", "--out-dir", str(out_dir)]
     if S.BROWSER_CHANNEL and S.BROWSER_CHANNEL != "chromium":
         cmd += ["--channel", S.BROWSER_CHANNEL]
-    if S.SCRAPER_HEADED:
+    if S.SCRAPER_HEADED or name in S.SCRAPER_HEADED_BANKS:
         cmd += ["--headed"]
     return cmd
 

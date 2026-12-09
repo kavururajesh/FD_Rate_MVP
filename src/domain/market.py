@@ -363,6 +363,28 @@ def slab_note(rows: pd.DataFrame, amount: float, tenor: int | None = None) -> st
     )
 
 
+def period_ranges(df: pd.DataFrame, rows: pd.DataFrame, amount: float, tenor: int, lo: int, hi: int) -> list[dict]:
+    """Each bank's exact published rates inside a deposit-period band, with the exact days they apply to (clipped to the band).
+    The headline compares banks at one day of the band; this lists every rate the bank publishes between the band's first and last day,
+    so a rate change inside the band (for example 31-45 days vs 46-90 days) is never hidden. Days the bank does not publish are left out."""
+    out = []
+    r = rows[(rows.amount == amount) & (rows.tenor_days == tenor) & rows.rate.notna()]
+    for _, b in r.iterrows():
+        t = df[(df.series == b["series"]) & (df.source_id == b["source_id"]) & (df.status == b["status"]) & (df.amt_lo <= amount) & (amount < df.amt_hi)]
+        t = t[(t.d_hi >= lo) & (t.d_lo <= hi)].sort_values("d_lo")
+        segs = []
+        for _, x in t.iterrows():
+            a, z, v = max(int(x.d_lo), lo), min(int(x.d_hi), hi), float(x.rate)
+            if segs and segs[-1]["rate"] == v and a <= segs[-1]["to_day"] + 1:
+                segs[-1]["to_day"] = max(segs[-1]["to_day"], z)
+            else:
+                segs.append(dict(from_day=a, to_day=z, rate=v))
+        for s in segs:
+            s["days"] = f"{s['from_day']}-{s['to_day']} days" if s["from_day"] != s["to_day"] else f"{s['from_day']} days"
+        out.append(dict(bank=b["bank"], ranges=segs, varies=len(segs) > 1))
+    return out
+
+
 def grid_slab_note(rows: pd.DataFrame, bank: str | None = None, tenor: int | None = None) -> str | None:
     """Note for charts that cover every standard slab (heatmap, Sberbank pricing): where a bank pays more than one rate inside a slab."""
     if rows is None or rows.empty or "bucket_detail" not in rows:

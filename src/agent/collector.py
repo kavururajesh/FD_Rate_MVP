@@ -143,7 +143,7 @@ class CollectorAgent:
         from src.scrapers import adapter
 
         try:
-            say("info", f"Opening {source.url} with the {source.scraper} scraper" + (" (browser window will open)" if S.SCRAPER_HEADED else ""))
+            say("info", f"Opening {source.url} with the {source.scraper} scraper" + (" (browser window will open)" if S.SCRAPER_HEADED or source.scraper in S.SCRAPER_HEADED_BANKS else ""))
             out = adapter.scrape(source, run_id, self.evidence_dir)
             prev_src = prev[prev.source_id == source.id] if prev is not None and len(prev) else None
             check = validate_source(out.df, source.expect, prev_src)

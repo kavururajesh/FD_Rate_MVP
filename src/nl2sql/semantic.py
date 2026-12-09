@@ -18,6 +18,7 @@ class VerifiedQuery:
     triggers: list[str] = field(default_factory=list)
     params: dict[str, object] = field(default_factory=dict)
     needs: list[str] = field(default_factory=list)
+    weight: int = 1  # a more specific reviewed query counts its key-word matches double
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,7 @@ def _load(path: str) -> Semantic:
             triggers=[t.lower() for t in q.get("triggers", [])],
             params=dict(q.get("params") or {}),
             needs=list(q.get("needs") or []),
+            weight=int(q.get("weight") or 1),
         )
     return Semantic(glossary=dict(raw.get("glossary") or {}), views=views, queries=qs)
 

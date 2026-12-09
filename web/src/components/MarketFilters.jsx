@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import { periodLabel, statusLabel, useStored } from '../util.js'
 
-export const DEFAULT_F = { policy: 'callable', banks: null, statuses: null, amount: 15, tenor: 90, position: '', severity: '', group: '', date: null }
+export const DEFAULT_F = { policy: 'callable', banks: null, statuses: null, amount: 15, tenor: 90, day: null, position: '', severity: '', group: '', date: null }
 
 /** The filters. Everything is remembered between visits EXCEPT the date: the application always opens on today (date = null). */
 export function useMarketFilters() {
@@ -57,7 +57,9 @@ export default function MarketFilters({ opts, f, setF, show = ['bank', 'amount',
       {has('amount') && <div className="field"><label htmlFor="f-amt">Deposit amount</label>
         <select id="f-amt" value={band.value} onChange={(e) => set({ amount: +e.target.value })} title="Each bank is compared at its exact published rate for a typical deposit in this range (shown in brackets)">{bands.map((b) => <option key={b.value} value={b.value}>{b.label} (compared at ₹{b.value} Cr)</option>)}</select></div>}
       {has('tenor') && <div className="field"><label htmlFor="f-ten">Deposit period</label>
-        <select id="f-ten" value={(opts.tenors.find((t) => f.tenor >= t.band_lo && f.tenor <= t.band_hi) || near(opts.tenors, f.tenor, (t) => t.days)).days} onChange={(e) => set({ tenor: +e.target.value })}>{opts.tenors.map((t) => <option key={t.days} value={t.days}>{t.label}</option>)}</select></div>}
+        <select id="f-ten" value={(opts.tenors.find((t) => f.tenor >= t.band_lo && f.tenor <= t.band_hi) || near(opts.tenors, f.tenor, (t) => t.days)).days} onChange={(e) => set({ tenor: +e.target.value, day: null })}>{opts.tenors.map((t) => <option key={t.days} value={t.days}>{t.label}</option>)}</select></div>}
+      {has('day') && <div className="field"><label htmlFor="f-day">Exact day (optional)</label>
+        <input id="f-day" type="number" min="1" max="3650" placeholder="e.g. 90" value={f.day ?? ''} onChange={(e) => { const v = e.target.value === '' ? null : Math.max(1, Math.min(3650, +e.target.value)); set(v == null ? { day: null } : { day: v, tenor: v }) }} title="Read every bank's rate at exactly this many days instead of the period's compare-at day" /></div>}
       {has('policy') && <div className="field"><label htmlFor="f-pol">Deposit type</label>
         <select id="f-pol" value={f.policy} onChange={(e) => set({ policy: e.target.value })} title="Which deposit product of each bank is compared">
           <option value="callable">Callable (early withdrawal allowed)</option><option value="noncallable">Non-callable (locked in)</option><option value="best">Best rate of each bank</option></select></div>}

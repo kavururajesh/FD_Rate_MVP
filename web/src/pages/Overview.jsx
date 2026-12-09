@@ -2,7 +2,7 @@
 import Icon from '../components/Icon.jsx'
 import { LinkCheckButton } from '../components/LinkCheck.jsx'
 import MarketFilters from '../components/MarketFilters.jsx'
-import { Kpi, Pill } from '../components/ui.jsx'
+import { DataTable, Kpi, Pill } from '../components/ui.jsx'
 import { fmtDate, periodLabel } from '../util.js'
 import { ChartBox, NoPeers, Shell, bps, rate, useAsk, usePage } from './common.jsx'
 
@@ -11,11 +11,11 @@ const POS = { Leader: 'ok', Competitive: 'info', Lagging: 'bad', 'Not comparable
 /** Overview: the headline answer for the selected amount and tenor, key findings, Sberbank's market position and the data in use. */
 export default function Overview({ meta, mode, f, setF, opts, theme }) {
   const noPeers = f.banks && f.banks.length === 0
-  const q = usePage('overview', mode, f, { amount: f.amount, tenor: f.tenor }, !noPeers)
+  const q = usePage('overview', mode, f, { amount: f.amount, tenor: f.tenor, day: f.day }, !noPeers)
   const [askChart, askAll, panel] = useAsk(f, mode)
   return (
     <>
-      <MarketFilters opts={opts} f={f} setF={setF} show={['amount', 'tenor', 'policy', 'bank', 'status']} />
+      <MarketFilters opts={opts} f={f} setF={setF} show={['amount', 'tenor', 'day', 'policy', 'bank', 'status']} />
       {noPeers ? <NoPeers onAll={() => setF({ ...f, banks: null })} /> : (
         <Shell q={q} h={460}>{(d) => {
           const h = d.headline
@@ -44,6 +44,12 @@ export default function Overview({ meta, mode, f, setF, opts, theme }) {
                   <ol className="find-list">{d.findings.map((t, i) => <li key={i}>{t}</li>)}</ol>
                 </div>
                 <ChartBox id="position" spec={d.charts.position} theme={theme} onAsk={askChart} height={300} />
+              </div>
+              <div className="card card-pad">
+                <h3 className="card-title"><Icon name="clock" size={18} />Exact rates inside {d.period.label}</h3>
+                <p className="hint">{d.period.exact ? `Banks are compared at exactly day ${d.period.compared_at}.` : `Banks are compared at day ${d.period.compared_at} of this period; type an exact day in the filters to read every bank at that day.`} This period covers days {d.period.from_day}-{d.period.to_day}. Below, each bank's published rate for every day range inside this period at {d.selected.band}; days a bank does not publish are not listed.</p>
+                <DataTable cols={[{ key: 'bank', label: 'Bank' }, { key: 'text', label: 'Rates by exact days' }]}
+                  rows={d.period.banks.map((b) => ({ bank: b.varies ? `${b.bank} (changes inside period)` : b.bank, text: b.ranges.map((r) => `${r.days}: ${r.rate.toFixed(2)}%`).join('  ·  ') }))} />
               </div>
               <div className="card card-pad data-card">
                 <div className="data-head"><h3 className="card-title"><Icon name="database" size={18} />Data in this view</h3>{meta.link_check && <LinkCheckButton />}</div>

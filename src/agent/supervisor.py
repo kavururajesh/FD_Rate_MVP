@@ -38,6 +38,8 @@ class RunContext:
     finished: bool = False
     carried: list[str] = field(default_factory=list)
     from_workbook: list[str] = field(default_factory=list)
+    confirmed: dict = field(default_factory=dict)  # source id -> business confirmation (page not read, rates checked by a person)
+    last_known: dict = field(default_factory=dict)  # source id -> run its carried-forward rates come from
 
 
 def _default_browser_factory():
@@ -138,14 +140,28 @@ class Supervisor:
 
     # ---------------- finalize / policy ----------------
     def _finalize(self, ctx: RunContext):
-        frames, ctx.carried, ctx.from_workbook = [], [], []
+        frames, ctx.carried, ctx.from_workbook, ctx.confirmed, ctx.last_known = [], [], [], {}, {}
+        notes = []  # warnings found while choosing each source's rows (added to the validation warnings below)
         for s in ctx.sources:
             r = ctx.results.get(s.id)
             if r and r.ok and r.df is not None:
                 frames.append(r.df)
             else:
+                from src.domain import confirmed_rates
+
+                conf, meta, why = confirmed_rates.load(s.id)  # a person checked the official page today: usable, but never published silently
+                if conf is not None:
+                    frames.append(conf)
+                    ctx.confirmed[s.id] = meta
+                    continue
+                if why and "no business-confirmed" not in why:
+                    notes.append(f"{s.bank} {s.product}: {why}")
                 old = ctx.prev[ctx.prev.source_id == s.id].copy() if ctx.prev is not None and len(ctx.prev) else pd.DataFrame(columns=COLUMNS)
                 from_workbook = False
+                if not len(old):  # no published run has it: newest earlier run that holds it (any status), so a bank never just disappears
+                    old, rid = self._last_known(s.id, ctx)
+                    if len(old):
+                        ctx.last_known[s.id] = rid
                 if not len(old):  # never read live: fall back to the shared workbook (kept visible as 'stale')
                     old, from_workbook = self._raw_rows(s.id), True
                 if len(old):
@@ -156,9 +172,16 @@ class Supervisor:
                         ctx.from_workbook.append(s.id)
         ctx.df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLUMNS)
         errors, warnings = validate_dataset(ctx.df, ctx.prev)
+        warnings += notes
         reasons = []
         for s in ctx.sources:
             r = ctx.results.get(s.id)
+            if s.id in ctx.confirmed:
+                m = ctx.confirmed[s.id]
+                msg = f"{s.bank} {s.product}: page could not be read - rates confirmed by {m.get('confirmed_by', 'the business')} on {m['confirmed_on']} against the official page ({m.get('evidence', 'no evidence noted')})"
+                warnings.append(msg)
+                reasons.append(msg + "; approve to publish")
+                continue
             if r is None or not r.ok:
                 own = f"{s.bank} {s.product}" == S.SBER  # our own rates must be fresh: never carry them forward silently
                 (errors if own else warnings).append(  # one unreadable peer must not stop the whole refresh
@@ -167,7 +190,11 @@ class Supervisor:
                         (
                             f" - shared workbook values{self._workbook_date(s.id)} shown instead, marked stale"
                             if s.id in ctx.from_workbook
-                            else " - previous published rates carried forward and marked stale"
+                            else (
+                                f" - rates of run {ctx.last_known[s.id]} carried forward and marked stale"
+                                if s.id in ctx.last_known
+                                else " - previous published rates carried forward and marked stale"
+                            )
                         )
                         if s.id in ctx.carried
                         else ""
@@ -203,6 +230,24 @@ class Supervisor:
         else:
             ctx.status = "published"
             ctx.reasons = []
+
+    def _last_known(self, source_id: str, ctx: "RunContext"):
+        """(rows, run_id) of the newest stored run (any status except rejected, at most CARRY_MAX_DAYS old) that holds this source."""
+        from datetime import datetime, timedelta
+
+        limit = (datetime.now() - timedelta(days=S.CARRY_MAX_DAYS)).isoformat()
+        try:
+            runs = self.store.list_runs(40)
+            for rid, created, status in zip(runs.run_id, runs.created, runs.status):
+                if status == "rejected" or rid == ctx.run_id or str(created) < limit:
+                    continue
+                rows = self.store.load_rates(rid)
+                rows = rows[rows.source_id == source_id]
+                if len(rows):
+                    return rows.copy(), rid
+        except Exception:  # history trouble must never stop a refresh
+            pass
+        return pd.DataFrame(columns=COLUMNS), None
 
     @staticmethod
     def _raw_rows(source_id: str) -> pd.DataFrame:
